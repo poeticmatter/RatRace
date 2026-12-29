@@ -8,6 +8,8 @@ const LOW_TIME_MS = 3000;
 const LONGEST_WAIT_FOR_TICKET_MS = 1500;
 const FIRST_RUN_NOTE = 'The clock starts on your first pick. Get as much money as you can before it hits zero.';
 const ICON = { wife: '💍', kid: '👶', dog: '🐕' };
+const GROWN_ICON = { good: '😇', bad: '😈' };
+const MOST_KIDS_DRAWN = 4; // on the leaderboard, where a row has little room
 const DIVORCE_ICON = '💔';
 
 const store = {
@@ -16,8 +18,8 @@ const store = {
 };
 const leaderboard = globalThis.RatRaceLeaderboard.create({ fingerprint: Rules.rulesFingerprint(), store });
 
-let settings = { ...Rules.DEFAULT_SETTINGS, ...store.get('rr-cfg', {}) };
-let best = store.get('rr-best-seconds', 0);
+let settings = { ...Rules.DEFAULT_SETTINGS, ...store.get('rr-cfg-per-pick', {}) };
+let best = store.get('rr-best-per-pick', 0);
 let run = null;     // the rules' state of the current run
 let session = null; // what the screen adds to it: { seed, ticket, startedAt, picks, isRunning }
 let runCount = 0, isMuted = false, audio, lastBeat = 0;
@@ -27,17 +29,23 @@ const money = value => value < 0 ? '−' + money(-value)
   : '$' + ((value = Math.floor(value)) >= 1e6 ? (value / 1e6).toFixed(1) + 'M'
     : value >= 1e4 ? (value / 1e3).toFixed(1) + 'k' : value.toLocaleString('en-US'));
 const signed = (value, text) => (value < 0 ? '−' : '+') + text;
-const giftNow = gift => `↻ ${signed(gift, Math.abs(gift * Rules.giftFade(run)).toFixed(2))}s`;
-const familyIcons = family => (family.wife ? ICON.wife : '') + ICON.kid.repeat(family.kid) + (family.dog ? ICON.dog : '');
+const signedMoney = value => signed(value, money(Math.abs(value)));
+const signedSeconds = (value, digits = 1) => signed(value, Math.abs(value).toFixed(digits)) + 's';
+const everyPick = text => '↻ ' + text;
+const kidsIcons = count => count > MOST_KIDS_DRAWN ? `${ICON.kid}×${count}` : ICON.kid.repeat(count);
+const familyIcons = family => (family.wife ? ICON.wife : '') + kidsIcons(family.kid) + (family.dog ? ICON.dog : '');
+const livingFamilyIcons = ({ family, children }) => (family.wife ? ICON.wife : '')
+  + children.map(child => GROWN_ICON[child.outcome] ?? ICON.kid).join('') + (family.dog ? ICON.dog : '');
 
+/** Every button has the same four rows, so each kind of number is always in the same place. */
 function face(option) {
-  const rows = [];
-  if (option.member) rows.push(`<b class="w">${ICON[option.member]}</b><b class="t">${giftNow(option.gift)}</b>`);
-  if (option.leaver) rows.push(`<b class="w">${DIVORCE_ICON}</b><b class="bad">${giftNow(option.gift)}</b>`);
-  if (option.income) rows.push(`<b class="${option.income < 0 ? 'bad' : 'i'}">${signed(option.income, money(Math.abs(option.income)))}/s</b>`);
-  if (option.money) rows.push(`<b class="${option.money < 0 ? 'bad' : 'm'}">${signed(option.money, money(Math.abs(option.money)))}</b>`);
-  if (option.seconds) rows.push(`<b class="${option.seconds < 0 ? 'bad' : 't'}">${signed(option.seconds, Math.abs(option.seconds).toFixed(1))}s</b>`);
-  return rows.join('');
+  const row = (kind, text) => `<b class="${kind}">${text}</b>`;
+  const who = option.leaver ? DIVORCE_ICON : ICON[option.member] ?? '';
+  const boost = option.boost ? `<small>${everyPick(signedSeconds(option.boost, 2))}</small>` : '';
+  return row('who', who + boost)
+    + row(option.seconds < 0 ? 'bad' : 't', signedSeconds(option.seconds))
+    + row(option.money < 0 ? 'bad' : 'm', option.money ? signedMoney(option.money) : '')
+    + row(option.income < 0 ? 'bad' : 'i', option.income ? everyPick(signedMoney(option.income)) : '');
 }
 
 function drawPair() {
@@ -47,12 +55,11 @@ function drawPair() {
 
 function draw() {
   $('clock').textContent = (Math.ceil(run.timeLeftMs / 100) / 10).toFixed(1);
-  $('cash').textContent = money(run.milliDollars / 1000);
-  $('inc').textContent = [
-    run.income ? (run.income > 0 ? '+' : '') + money(run.income) + '/s' : '',
-    run.gift ? giftNow(run.gift) : '',
-  ].filter(Boolean).join('   ');
-  $('fam').textContent = familyIcons(run.family);
+  $('cash').textContent = money(run.dollars);
+  const boost = Rules.familyBoost(run);
+  const standing = [run.income && signedMoney(run.income), boost && signedSeconds(boost, 2)].filter(Boolean);
+  $('inc').textContent = standing.length ? everyPick(standing.join('   ')) : '';
+  $('fam').textContent = livingFamilyIcons(run);
   $('fill').style.transform = `scaleY(${Math.min(1, run.timeLeftMs / (run.settings.cap * 1000))})`;
   $('game').classList.toggle('low', run.timeLeftMs < LOW_TIME_MS);
 }
@@ -74,6 +81,11 @@ function wakeAudio() {
   // Browsers only allow sound after a tap, and some block it entirely; the game works without it.
   if (!audio) try { audio = new AudioContext(); } catch { return; }
   audio.resume?.();
+}
+
+function soundGrownUps(outcomes) {
+  if (outcomes.includes('good')) [523, 659, 784].forEach((frequency, step) => setTimeout(() => tone(frequency, .14, 'sine'), 150 + step * 70));
+  if (outcomes.includes('bad')) [311, 233].forEach((frequency, step) => setTimeout(() => tone(frequency, .2, 'sawtooth', .08), 150 + step * 120));
 }
 
 function celebrate(option) {
@@ -128,10 +140,12 @@ function choose(side) {
   // Not measured for the first pick: begin() takes a few ms on a phone, and the server only accepts 0.
   const atMs = isFirstPick ? 0 : lifeMsNow();
   Rules.advanceTo(run, atMs);
+  const wasChild = run.children.map(child => child.outcome === null);
   const chosen = Rules.pick(run, side);
   if (!chosen) return die(); // the clock ran out between two screen refreshes
   session.picks.push([atMs, side]);
   celebrate(chosen);
+  soundGrownUps(run.children.filter((child, index) => wasChild[index]).map(child => child.outcome));
   if (run.isDead) return die();
   drawPair();
   draw();
@@ -141,7 +155,7 @@ function die() {
   session.isRunning = false;
   const estate = Rules.estate(run);
   const isRecord = estate > best;
-  if (isRecord) store.set('rr-best-seconds', best = estate);
+  if (isRecord) store.set('rr-best-per-pick', best = estate);
   draw();
   $('game').classList.remove('playing');
   $('game').classList.add('over');
@@ -276,7 +290,7 @@ addEventListener('keydown', event => {
 // ---- Tuning panel ----
 function saveSetting(id, value) {
   settings = { ...settings, [id]: value };
-  store.set('rr-cfg', settings);
+  store.set('rr-cfg-per-pick', settings);
 }
 
 function buildKnobs() {
@@ -293,7 +307,7 @@ function buildKnobs() {
 $('fatal').onchange = event => saveSetting('fatal', event.target.checked);
 $('reset').onclick = () => {
   settings = { ...Rules.DEFAULT_SETTINGS };
-  store.set('rr-cfg', settings);
+  store.set('rr-cfg-per-pick', settings);
   buildKnobs();
 };
 

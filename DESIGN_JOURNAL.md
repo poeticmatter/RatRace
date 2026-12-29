@@ -19,3 +19,9 @@ Slapjam #4, theme "10 Seconds". Decisions made before 2026-12-29 are in `BRIEF.m
 - **Divorce, offered only after marriage, purely negative: it costs time, and money over time.** AURORE.
 - **The other button is another loss, so she picks which way to be hurt. The wife leaves with her time bonus. She can marry again, any number of times.** AURORE, choosing from Claude's suggestions.
 - **The numbers: 5% of pairs while married, −0.3 to −1s and kid-sized alimony, against −4 to −6s or a big bill. The bill is used when she is too short of time to survive the other.** CLAUDE, waiting for Aurore to play it. The first, harsher divorce was almost never worth taking in simulation.
+- **Divorce gets an upside: each baby with the same wife makes the next one rarer, and divorce brings the chance back.** AURORE.
+- **A wife costs time and money at once and nothing later. A child costs money until it grows up, then gives or takes time at random.** AURORE.
+- **Family time and income are part of the numbers on the buttons, not passive. Every choice shows time. Time, money and money per pick each have a fixed place.** AURORE.
+- **Income is paid per pick, and money nearly always costs time so that mashing doesn't win. Growing up is a permanent change. Each marriage starts with a full, faster-fading boost.** AURORE, choosing from Claude's suggestions.
+- **Babies can also come when single.** AURORE, against Claude's suggestion of only while married.
+- **All the numbers, the dog working like a child that never grows up, no limit on kids, time always on offer under 2 seconds, and the 😇 and 😈 placeholders.** CLAUDE, waiting for Aurore to play it.

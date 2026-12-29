@@ -22,10 +22,13 @@ The metaphor is the rat race: work gives you money, people give you life.
 
 - 10 seconds in total, and some choices add time.
 - Two buttons, with **no words during play**. Numbers and symbols only.
-- Assets pay income every second. They are bought with money or with time.
-- Family gives time and costs money.
+- Assets pay income on every pick. They are bought with money or with time.
+- Every choice shows a time cost or a time boost, always in the same place. Money and money per pick have their own fixed places too.
+- Income and family time are included in the numbers on the buttons, never added separately. With +350 income, a −500 choice shows −150.
+- A wife costs time and money at once and nothing later. Her time boost fades, and starts fresh with each marriage.
+- Each baby with the same wife makes the next one rarer. Divorce brings the chance back. Babies can also come when single.
+- A child costs money until it grows up. Then it gives or takes time for the rest of the run, at random.
 - The run ends in a tiny obituary, with a "survived by" line. Her reference line: "survived by her wife, three kids, and a dog who inherited her estate of $5000".
-- Wildcards are wanted (see Next).
 
 ### How the prototype works now
 
@@ -36,32 +39,34 @@ The numbers are Claude's placeholders.
 | Clock | Starts at 10s and can't go above 10s |
 | Money offers | Grow 7% per **second lived**, compounding |
 | Time offers | Shrink 2% per pick |
-| Income | Flat $/s, added while the clock runs; can go negative |
-| 💍 Wife | One at most. One-off price, only offered when affordable |
-| 💔 Divorce | Only while married, 5% of pairs. Costs a little time, $/s for the rest of the run, and the wife with her ↻. Always against another loss: 4 to 6 seconds, or a one-off bill. She can marry again |
-| 👶 Kids | Six at most. Each costs $/s |
-| 🐕 Dog | One at most. Cheap $/s |
-| ↻ | Time that family gives back on every later pick. Shrinks 2% per pick, so nobody is immortal |
+| Income | $ per pick, included in both buttons; can go negative |
+| 💍 Wife | One at a time, when affordable. +0.8s per pick on the wedding day, shrinking 5% with each pick of the marriage |
+| 💔 Divorce | 6% of pairs while married, with 3 seconds or more left. A little time, alimony per pick for the rest of the run, and the wife with her boost. Always against another loss: 2.5 to 4 seconds, or a one-off bill |
+| 👶 Babies | 30% of pairs for newlyweds, halved by each baby with that wife. 8% when single. No limit |
+| Children | Cost $ per pick and give +0.1s for 8 picks, then grow up: 60% 😇 +0.35s per pick, 40% 😈 −0.25s per pick, and no more cost |
+| 🐕 Dog | One at most. Cheap $ per pick, +0.1s per pick |
+| ↻ | "On every pick". Boosts shrink 2% per pick, losses don't, so nobody is immortal |
 | Fatal picks | A pick that takes you to zero still pays its money (switchable) |
 | Traps | One button is clearly bad. **Off (0%)**, on a slider |
 | Obituary | Random name, age = 20 + seconds lived, then who survived her and what they inherit |
 
-Offers are drawn in this order: divorce 5% if married, then family 30%, otherwise asset 40%, otherwise "big money that costs time" 55%, otherwise a plain pair. The two buttons are shuffled between left and right.
+Offers are drawn in this order: divorce or ring, baby, dog, asset 40%, "big money that costs time" 55%, otherwise a plain pair. The other side of a special offer is always time when she has under 2 seconds left, so there is always a way out. The two buttons are shuffled between left and right.
 
 ## Lesson already learned: don't reintroduce this
 
 Money used to grow per **pick**. Mashing one button then beat thinking by a wide margin, because it raced ahead to the huge late offers. Growth now follows seconds lived. Aurore's own results after the fix: about $8k mashing, $44k thinking.
 
-**Still open:** in simulation, a slow thinker (1.1s a pick) only ties with a steady masher (0.25s a pick), at about $11k to $12k. First-time players and judges will be slow. Traps hurt both groups, so they don't fix this alone. Re-check mashing after every rule change.
+Income is paid per pick, which could bring this back. The guard is that money nearly always costs time. In simulation a masher (0.2 to 0.35s a pick) makes about $1.3k to $1.9k, and a thinker (0.6s a pick) about $12k.
+
+**Still open:** a slow thinker (1.3s a pick) makes about $1.1k, no better than a masher. First-time players and judges will be slow. Re-check mashing after every rule change.
 
 ## Next, in order
 
-1. **Wildcard kids.** Each kid turns out differently, for better or worse. *Ask Aurore:* do you find out right away or later in the run, and what kinds are there? Loose ideas so far: costs double, pays you back later, only changes the obituary.
-2. **Freeze the rules** by midday on Wednesday 30 December.
-3. **Look and sound.** Visual direction is undecided, so ask her. The current yellow, the emoji and the beeps are all placeholders.
-4. **Obituary text.** She writes it. The planned addition is one line about how the person lived, chosen by play style (greedy, cautious, asset hoarder, broke and so on). Set up the slots and the play-style tracking, and leave the lines to her. The names and the "Survived by no one", "went unclaimed" and "debts" lines are placeholders too.
-5. **Watch a new player.** Is ↻ understood without help? Do they press Again unprompted?
-6. **Package and upload,** with hours to spare.
+1. **Freeze the rules** by midday on Wednesday 30 December.
+2. **Look and sound.** Visual direction is undecided, so ask her. The current yellow, the emoji and the beeps are all placeholders.
+3. **Obituary text.** She writes it. The planned addition is one line about how the person lived, chosen by play style (greedy, cautious, asset hoarder, broke and so on). Set up the slots and the play-style tracking, and leave the lines to her. The names and the "Survived by no one", "went unclaimed" and "debts" lines are placeholders too.
+4. **Watch a new player.** Is ↻ understood without help? Do they press Again unprompted?
+5. **Package and upload,** with hours to spare.
 
 Raised but not decided: debt, a "retire" exit you can buy with a rising price, life stages, and whether family is too strong. Don't build these unless she asks.
 

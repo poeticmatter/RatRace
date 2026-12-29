@@ -3,7 +3,7 @@ globalThis.RatRaceObituary = (() => {
   'use strict';
 
   const NAMES = ['Marguerite Bell', 'Odile Marsh', 'Ines Calloway', 'Ruth Pemberton', 'Thea Lindqvist', 'Dalia Roth', 'Wren Adeyemi', 'Colette Finch', 'Noor Haddad', 'Beatrix Stone', 'Yuki Tanabe', 'Paloma Reyes'];
-  const COUNT = ['no', 'one', 'two', 'three', 'four', 'five', 'six'];
+  const COUNT = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
 
   /** The seed picks the name, so the leaderboard shows the same person who died. */
   const nameFor = seed => NAMES[seed % NAMES.length];
@@ -11,7 +11,7 @@ globalThis.RatRaceObituary = (() => {
   function listSurvivors(family) {
     const survivors = [];
     if (family.wife) survivors.push('her wife');
-    if (family.kid) survivors.push(family.kid === 1 ? 'one kid' : COUNT[family.kid] + ' kids');
+    if (family.kid) survivors.push(family.kid === 1 ? 'one kid' : (COUNT[family.kid] ?? family.kid) + ' kids');
     if (family.dog) survivors.push('a dog');
     return survivors;
   }

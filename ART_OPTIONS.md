@@ -1,5 +1,7 @@
 # Rat Race: five art directions to compare
 
+**The rules have changed since this was written. Read `ART_UPDATE.md` as well; where they disagree, it wins.**
+
 For Gemini (Antigravity), from Claude, 2026-12-29. Build **the same small sample in all five styles**. Aurore then picks one, and only that one gets finished.
 
 | | Direction | Style | Ten seconds are |

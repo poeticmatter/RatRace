@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import '../js/rules.js';
 
-const { DEFAULT_SETTINGS, createRun, advanceTo, pick, replay, estate, rulesFingerprint } = globalThis.RatRaceRules;
+const { DEFAULT_SETTINGS, createRun, advanceTo, pick, replay, estate, familyBoost, babyChance, rulesFingerprint } = globalThis.RatRaceRules;
 
 const SEEDS = Array.from({ length: 300 }, (_, index) => index * 7919 + 1);
 
@@ -29,16 +29,16 @@ test('replaying a log gives the same score whatever the screen refresh rate was'
     for (const frameMs of [7, 16, 33, 1000]) {
       const { run, log } = playInFrames(seed, { frameMs, pickEveryMs: 437 });
       const replayed = replay(seed, log);
-      assert.equal(replayed.milliDollars, run.milliDollars);
+      assert.equal(replayed.dollars, run.dollars);
       assert.equal(replayed.lifeMs, run.lifeMs);
       assert.deepEqual(replayed.family, run.family);
     }
   }
 });
 
-test('money stays a whole number of thousandths, so sums are exact', () => {
+test('money stays a whole number of dollars, so sums are exact', () => {
   for (const seed of SEEDS) {
-    assert.ok(Number.isSafeInteger(playInFrames(seed, { frameMs: 16, pickEveryMs: 700 }).run.milliDollars));
+    assert.ok(Number.isSafeInteger(playInFrames(seed, { frameMs: 16, pickEveryMs: 700 }).run.dollars));
   }
 });
 
@@ -60,7 +60,7 @@ test('the same seed always deals the same first pair, and different seeds vary',
 test('a pick that kills still pays its money', () => {
   const run = createRun(1);
   advanceTo(run, 9_900);
-  run.pair = [{ money: 500, seconds: -1, income: 0, member: null, gift: 0 }, run.pair[1]];
+  run.pair = [{ ...run.pair[0], money: 500, seconds: -1 }, run.pair[1]];
   pick(run, 0);
   assert.equal(run.isDead, true);
   assert.equal(estate(run), 500);
@@ -77,45 +77,156 @@ test('time never goes above the cap', () => {
   }
 });
 
-/** Runs stopped at the moment divorce is offered, reached by always taking the ring. */
-function runsOfferedDivorce(count) {
+/** Plays by `chooseSide` and collects what `inspect` returns before each pick. */
+function playThrough(seed, chooseSide, inspect, settings = DEFAULT_SETTINGS) {
+  const run = createRun(seed, settings);
   const found = [];
-  for (let seed = 1; found.length < count; seed++) {
-    const run = createRun(seed);
-    while (!run.isDead && !run.pair.some(option => option.leaver)) {
-      const ringSide = run.pair.findIndex(option => option.member === 'wife');
-      const longerSide = run.pair[0].seconds >= run.pair[1].seconds ? 0 : 1;
-      pick(run, ringSide >= 0 ? ringSide : longerSide);
-      if (!run.pair.some(option => option.leaver)) advanceTo(run, run.lifeMs + 300);
-    }
-    if (!run.isDead) found.push(run);
+  while (!run.isDead) {
+    const seen = inspect(run);
+    if (seen !== undefined) found.push(seen);
+    pick(run, chooseSide(run));
+    advanceTo(run, run.lifeMs + 300);
   }
   return found;
 }
+const longerSide = ({ pair }) => pair[0].seconds >= pair[1].seconds ? 0 : 1;
+const sideWith = (run, wanted) => run.pair.findIndex(wanted);
+/** Takes any family member on offer, and otherwise the button that gives more time. */
+const familySide = run => {
+  const side = sideWith(run, option => option.member);
+  return side >= 0 ? side : longerSide(run);
+};
+/** Stops a run at the first pair that has a wanted option in it, or returns null. */
+function runOffered(seed, wanted, settings) {
+  const run = createRun(seed, settings);
+  while (!run.isDead && sideWith(run, wanted) < 0) {
+    pick(run, familySide(run));
+    advanceTo(run, Math.min(run.lifeMs + 300, run.lifeMs + run.timeLeftMs - 1));
+  }
+  return run.isDead ? null : run;
+}
+const runsOffered = wanted => SEEDS.map(seed => runOffered(seed, wanted)).filter(Boolean);
 
-test('divorce is only offered to the married, and only against another loss', () => {
-  for (const run of runsOfferedDivorce(200)) {
-    assert.equal(run.family.wife, 1);
-    for (const { money, seconds, income } of run.pair) {
-      assert.ok(money <= 0 && seconds <= 0 && income <= 0);
-      assert.ok(money + seconds + income < 0);
+test('every choice shows a time cost or a time boost', () => {
+  for (const seed of SEEDS) {
+    playThrough(seed, familySide, ({ pair }) => { for (const { seconds } of pair) assert.notEqual(seconds, 0); });
+  }
+});
+
+test('a button shows exactly the money and time that a pick gives', () => {
+  for (const seed of SEEDS) {
+    const run = createRun(seed);
+    while (!run.isDead) {
+      const { dollars, timeLeftMs, pair } = run;
+      const side = longerSide(run);
+      pick(run, side);
+      assert.equal(run.dollars, dollars + pair[side].money);
+      if (!run.isDead) assert.equal(run.timeLeftMs, Math.min(10_000, timeLeftMs + Math.round(pair[side].seconds * 1000)));
+      advanceTo(run, run.lifeMs + 300);
     }
   }
 });
 
-test('one side of a divorce pair can always be survived', () => {
-  for (const run of runsOfferedDivorce(200)) {
-    assert.ok(run.pair.some(({ seconds }) => run.timeLeftMs + seconds * 1000 > 0));
+test('income is included in the price on the button', () => {
+  for (const seed of SEEDS) {
+    // Rich enough that income can't change what she can afford, so both are dealt the same offers.
+    const poorer = Object.assign(createRun(seed), { dollars: 1e6 });
+    const richer = Object.assign(createRun(seed), { dollars: 1e6, income: 350 });
+    const side = longerSide(poorer);
+    pick(poorer, side);
+    pick(richer, side);
+    assert.deepEqual(richer.pair.map(({ money }) => money), poorer.pair.map(({ money }) => money + 350));
   }
 });
 
-test('divorce takes the wife and her time away, and leaves alimony', () => {
-  const run = runsOfferedDivorce(200).find(({ timeLeftMs }) => timeLeftMs > 3_000);
-  const { gift, income, family: { kid, dog } } = run;
-  pick(run, run.pair.findIndex(option => option.leaver));
-  assert.deepEqual(run.family, { wife: 0, kid, dog });
-  assert.ok(run.gift < gift);
-  assert.ok(run.income < income);
+test('waiting earns nothing', () => {
+  const run = createRun(1);
+  run.income = 100;
+  advanceTo(run, 5_000);
+  assert.equal(estate(run), 0);
+});
+
+test('a ring costs time and money at once and nothing later', () => {
+  for (const run of runsOffered(option => option.member === 'wife')) {
+    const ring = run.pair.find(option => option.member === 'wife');
+    assert.ok(ring.money - run.income < 0);
+    assert.equal(ring.income, 0);
+  }
+});
+
+test('babies get rarer with each one, and divorce brings the chance back', () => {
+  const chanceAfter = babies => babyChance({ settings: DEFAULT_SETTINGS, marriage: { picks: 0, babies } });
+  const chanceWhenSingle = babyChance({ settings: DEFAULT_SETTINGS, marriage: null });
+  assert.ok(chanceAfter(0) > chanceAfter(1) && chanceAfter(1) > chanceAfter(2));
+  assert.ok(chanceAfter(2) < chanceWhenSingle);
+  assert.ok(chanceWhenSingle < chanceAfter(0));
+});
+
+test('divorce is only offered to the married, and takes the wife and leaves alimony', () => {
+  const runs = runsOffered(option => option.leaver);
+  assert.ok(runs.length > 20);
+  for (const run of runs) {
+    assert.equal(run.family.wife, 1);
+    const side = sideWith(run, option => option.leaver);
+    assert.ok(run.pair[side].income < 0);
+    run.timeLeftMs = 9_000;
+    run.children = []; // so that nobody growing up changes the income too
+    const incomeAfter = run.income + run.pair[side].income;
+    pick(run, side);
+    assert.equal(run.income, incomeAfter);
+    assert.equal(run.family.wife, 0);
+    assert.equal(run.marriage, null);
+  }
+});
+
+test('a new marriage starts at the full boost and fades', () => {
+  const run = runsOffered(option => option.member === 'wife')[0];
+  pick(run, sideWith(run, option => option.member === 'wife'));
+  const onTheWeddingDay = familyBoost({ ...run, children: [], family: { ...run.family, dog: 0 } });
+  const later = familyBoost({ ...run, marriage: { picks: 20, babies: 0 }, children: [], family: { ...run.family, dog: 0 } });
+  assert.equal(onTheWeddingDay, .8);
+  assert.ok(later < onTheWeddingDay / 2);
+});
+
+test('a child who grows up stops costing money and turns out well or badly', () => {
+  for (const [goodkid, outcome] of [[100, 'good'], [0, 'bad']]) {
+    const settings = { ...DEFAULT_SETTINGS, goodkid, childhood: 1 };
+    const run = SEEDS.map(seed => runOffered(seed, option => option.member === 'kid', settings)).find(Boolean);
+    run.timeLeftMs = 9_000;
+    const { income } = run;
+    pick(run, sideWith(run, option => option.member === 'kid'));
+    const [child] = run.children;
+    assert.equal(child.outcome, null);
+    const boostAsChild = familyBoost(run);
+    const nextSide = longerSide(run);
+    const { income: change } = run.pair[nextSide];
+    pick(run, nextSide);
+    assert.equal(child.outcome, outcome);
+    assert.equal(run.income, income + change);
+    if (!run.pair.some(option => option.member)) assert.ok(outcome === 'good' ? familyBoost(run) > boostAsChild - .1 : familyBoost(run) < boostAsChild);
+  }
+});
+
+test('there is always a side that can be survived when the pair is dealt', () => {
+  for (const seed of SEEDS) {
+    const run = createRun(seed, { ...DEFAULT_SETTINGS, goodkid: 100 });
+    while (!run.isDead) {
+      assert.ok(run.pair.some(({ seconds }) => run.timeLeftMs + seconds * 1000 > 0));
+      pick(run, longerSide(run));
+      advanceTo(run, run.lifeMs + 300);
+    }
+  }
+});
+
+test('nobody lives forever, even without spending any time thinking', () => {
+  for (const seed of SEEDS.slice(0, 50)) {
+    const run = createRun(seed);
+    while (!run.isDead && run.picks < 5_000) {
+      pick(run, familySide(run));
+      advanceTo(run, run.lifeMs + 150);
+    }
+    assert.ok(run.isDead);
+  }
 });
 
 test('the rules fingerprint is stable', () => {

@@ -4,7 +4,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import "../../../js/rules.js";
 
 interface RunState {
-  milliDollars: number;
+  dollars: number;
   lifeMs: number;
   family: { wife: number; kid: number; dog: number };
 }

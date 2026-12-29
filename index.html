@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Rat Race numbers test</title>
-<meta name="claude:search" content="A bare prototype of a push-your-luck browser game. The player has ten seconds on a running clock and keeps picking one of two buttons that trade money, time and assets that pay income every second, and build a family that gives time and costs money. Each run ends in a one-line obituary. Bold yellow, ink and pink portrait layout with a big countdown, plus sliders for tuning the numbers.">
+<meta name="claude:search" content="A bare prototype of a push-your-luck browser game. The player has ten seconds on a running clock and keeps picking one of two buttons that trade money, time and assets that pay income on every pick, and build a family that changes how much time each pick gives. Each run ends in a one-line obituary. Bold yellow, ink and pink portrait layout with a big countdown, plus sliders for tuning the numbers.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -27,14 +27,15 @@ button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:tran
 #obit{display:none;max-width:24ch;font-size:22px;line-height:1.35}
 #obit strong{display:block;font-weight:900;font-size:32px;line-height:1.1;margin-bottom:12px}
 .over #obit{display:block}.over :is(#clock,#cash,#inc,#fam){display:none}
-.pair .w{font-size:40px;line-height:1.1}
 #cash.pop{animation:pop .18s}
 @keyframes pop{40%{transform:scale(1.22)}}
 #note{min-height:3em;margin:8px 0 0;max-width:34ch}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;height:36%}
-.pair button{border:0;border-radius:24px;background:var(--ink);color:#fff;padding:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.pair button{border:0;border-radius:24px;background:var(--ink);color:#fff;padding:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 .pair button:active{transform:scale(.96)}
-.pair b{font-weight:900;font-size:clamp(28px,9.4vw,42px);line-height:1.1;white-space:nowrap}
+.pair b{height:1.15em;font-weight:900;font-size:clamp(26px,8.6vw,40px);line-height:1.15;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pair .who small{margin-left:4px;font-size:.55em;vertical-align:middle}
+.pair b:last-child{font-size:clamp(20px,6.4vw,30px)}
 .pair .m{color:var(--sun)}.pair .t{color:#8be9ff}.pair .i{color:#8dffa8}.pair .bad{color:#ff9dbb}
 #again{display:none;height:36%;border:0;border-radius:24px;background:var(--ink);color:#fff;font-weight:900;font-size:32px}
 #again:disabled{opacity:.45}
