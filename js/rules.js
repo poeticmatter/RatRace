@@ -15,6 +15,7 @@ globalThis.RatRaceRules = (() => {
 
   const START_MS = 10_000;
   const MAX_KIDS = 6;
+  const WIFE_GIFT = .3; // seconds on every later pick, for as long as she stays
 
   // Every tunable number lives here.
   const percent = value => value + '%';
@@ -26,6 +27,7 @@ globalThis.RatRaceRules = (() => {
     { id: 'family', label: 'How often family is offered', value: 30, min: 0, max: 100, step: 5, format: percent },
     { id: 'warm', label: 'How much time family gives', value: 100, min: 0, max: 300, step: 25, format: percent },
     { id: 'upkeep', label: 'What family costs', value: 100, min: 0, max: 300, step: 25, format: percent },
+    { id: 'divorce', label: 'How often divorce comes up in a marriage', value: 5, min: 0, max: 50, step: 1, format: percent },
     { id: 'asset', label: 'How often an asset is offered', value: 40, min: 0, max: 100, step: 5, format: percent },
     { id: 'yield', label: 'How well assets pay', value: 100, min: 25, max: 300, step: 25, format: percent },
     { id: 'greed', label: 'How often a button costs time', value: 55, min: 0, max: 100, step: 5, format: percent },
@@ -66,10 +68,11 @@ globalThis.RatRaceRules = (() => {
   const roundTenth = value => Math.round(value * 10) / 10;
 
   // ---- Offers ----
-  // An option is { money, seconds, income, member, gift }:
-  // dollars now, seconds now, dollars per second, who joins, and the seconds they give on every later pick.
+  // An option is { money, seconds, income, member, leaver, gift }:
+  // dollars now, seconds now, dollars per second, who joins, who leaves, and the seconds that
+  // adds to (or takes from) every later pick.
 
-  const option = parts => ({ money: 0, seconds: 0, income: 0, member: null, gift: 0, ...parts });
+  const option = parts => ({ money: 0, seconds: 0, income: 0, member: null, leaver: null, gift: 0, ...parts });
 
   function rollerFor(run) {
     const { settings } = run;
@@ -86,6 +89,10 @@ globalThis.RatRaceRules = (() => {
   /** How much time rewards have shrunk after the picks so far. */
   const giftFade = run => wholePower(1 - run.settings.fade / 100, run.picks);
 
+  /** Dollars per second that someone costs, scaled by the family cost setting. */
+  const upkeepOf = (settings, dollars) =>
+    -Math.max(settings.upkeep ? 1 : 0, Math.round(dollars * settings.upkeep / 100));
+
   function relativeOffer(run, roll) {
     const { settings, family } = run;
     const candidates = [];
@@ -97,11 +104,30 @@ globalThis.RatRaceRules = (() => {
 
     const member = candidates[Math.floor(nextRandom(run) * candidates.length)];
     const warmth = settings.warm / 100;
-    const upkeep = dollars =>
-      -Math.max(settings.upkeep ? 1 : 0, Math.round(dollars * settings.upkeep / 100));
-    if (member === 'wife') return option({ member, money: settings.upkeep ? -ringPrice : 0, gift: .3 * warmth });
-    if (member === 'kid') return option({ member, gift: .25 * warmth, income: upkeep(roll.money(60, 110) / 10) });
-    return option({ member, gift: .1 * warmth, income: upkeep(roll.money(20, 40) / 10) });
+    if (member === 'wife') return option({ member, money: settings.upkeep ? -ringPrice : 0, gift: WIFE_GIFT * warmth });
+    if (member === 'kid') return option({ member, gift: .25 * warmth, income: upkeepOf(settings, roll.money(60, 110) / 10) });
+    return option({ member, gift: .1 * warmth, income: upkeepOf(settings, roll.money(20, 40) / 10) });
+  }
+
+  /**
+   * Two bad options. Divorce is the smaller loss now, but the alimony and the lost time go on for
+   * the rest of the run. The other is one bigger loss: of time, or of money when losing that much
+   * time could leave no way to survive the pair.
+   */
+  function divorcePair(run, roll) {
+    const SPARE_MS = 2_000; // to read the pair and still survive it
+    const { settings } = run;
+    const divorce = option({
+      leaver: 'wife',
+      seconds: -roundTenth(roll.between(.3, 1)),
+      income: upkeepOf(settings, roll.money(60, 110) / 10),
+      gift: -WIFE_GIFT * settings.warm / 100,
+    });
+    const lostSeconds = roundTenth(roll.between(4, 6));
+    const canLoseTime = run.timeLeftMs >= lostSeconds * 1000 + SPARE_MS;
+    return [divorce, canLoseTime && roll.chance(.5)
+      ? option({ seconds: -lostSeconds })
+      : option({ money: -roll.money(400, 800) })];
   }
 
   function familyPair(relative, roll) {
@@ -149,6 +175,7 @@ globalThis.RatRaceRules = (() => {
 
   function regularPair(run, roll) {
     const { settings } = run;
+    if (run.family.wife && roll.chance(settings.divorce / 100)) return divorcePair(run, roll);
     const relative = roll.chance(settings.family / 100) ? relativeOffer(run, roll) : null;
     if (relative) return familyPair(relative, roll);
     if (roll.chance(settings.asset / 100)) return assetPair(run, roll);
@@ -211,6 +238,7 @@ globalThis.RatRaceRules = (() => {
     run.income += chosen.income;
     run.gift += chosen.gift;
     if (chosen.member) run.family[chosen.member]++;
+    if (chosen.leaver) run.family[chosen.leaver]--;
     run.timeLeftMs = Math.min(run.settings.cap * 1000, run.timeLeftMs + chosenMs);
     dealPair(run);
     return chosen;

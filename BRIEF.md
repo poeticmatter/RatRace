@@ -38,6 +38,7 @@ The numbers are Claude's placeholders.
 | Time offers | Shrink 2% per pick |
 | Income | Flat $/s, added while the clock runs; can go negative |
 | 💍 Wife | One at most. One-off price, only offered when affordable |
+| 💔 Divorce | Only while married, 5% of pairs. Costs a little time, $/s for the rest of the run, and the wife with her ↻. Always against another loss: 4 to 6 seconds, or a one-off bill. She can marry again |
 | 👶 Kids | Six at most. Each costs $/s |
 | 🐕 Dog | One at most. Cheap $/s |
 | ↻ | Time that family gives back on every later pick. Shrinks 2% per pick, so nobody is immortal |
@@ -45,7 +46,7 @@ The numbers are Claude's placeholders.
 | Traps | One button is clearly bad. **Off (0%)**, on a slider |
 | Obituary | Random name, age = 20 + seconds lived, then who survived her and what they inherit |
 
-Offers are drawn in this order: family 30%, otherwise asset 40%, otherwise "big money that costs time" 55%, otherwise a plain pair. The two buttons are shuffled between left and right.
+Offers are drawn in this order: divorce 5% if married, then family 30%, otherwise asset 40%, otherwise "big money that costs time" 55%, otherwise a plain pair. The two buttons are shuffled between left and right.
 
 ## Lesson already learned: don't reintroduce this
 

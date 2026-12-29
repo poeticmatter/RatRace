@@ -77,6 +77,47 @@ test('time never goes above the cap', () => {
   }
 });
 
+/** Runs stopped at the moment divorce is offered, reached by always taking the ring. */
+function runsOfferedDivorce(count) {
+  const found = [];
+  for (let seed = 1; found.length < count; seed++) {
+    const run = createRun(seed);
+    while (!run.isDead && !run.pair.some(option => option.leaver)) {
+      const ringSide = run.pair.findIndex(option => option.member === 'wife');
+      const longerSide = run.pair[0].seconds >= run.pair[1].seconds ? 0 : 1;
+      pick(run, ringSide >= 0 ? ringSide : longerSide);
+      if (!run.pair.some(option => option.leaver)) advanceTo(run, run.lifeMs + 300);
+    }
+    if (!run.isDead) found.push(run);
+  }
+  return found;
+}
+
+test('divorce is only offered to the married, and only against another loss', () => {
+  for (const run of runsOfferedDivorce(200)) {
+    assert.equal(run.family.wife, 1);
+    for (const { money, seconds, income } of run.pair) {
+      assert.ok(money <= 0 && seconds <= 0 && income <= 0);
+      assert.ok(money + seconds + income < 0);
+    }
+  }
+});
+
+test('one side of a divorce pair can always be survived', () => {
+  for (const run of runsOfferedDivorce(200)) {
+    assert.ok(run.pair.some(({ seconds }) => run.timeLeftMs + seconds * 1000 > 0));
+  }
+});
+
+test('divorce takes the wife and her time away, and leaves alimony', () => {
+  const run = runsOfferedDivorce(200).find(({ timeLeftMs }) => timeLeftMs > 3_000);
+  const { gift, income, family: { kid, dog } } = run;
+  pick(run, run.pair.findIndex(option => option.leaver));
+  assert.deepEqual(run.family, { wife: 0, kid, dog });
+  assert.ok(run.gift < gift);
+  assert.ok(run.income < income);
+});
+
 test('the rules fingerprint is stable', () => {
   assert.equal(rulesFingerprint(), rulesFingerprint());
 });

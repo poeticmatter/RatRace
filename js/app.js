@@ -8,6 +8,7 @@ const LOW_TIME_MS = 3000;
 const LONGEST_WAIT_FOR_TICKET_MS = 1500;
 const FIRST_RUN_NOTE = 'The clock starts on your first pick. Get as much money as you can before it hits zero.';
 const ICON = { wife: '💍', kid: '👶', dog: '🐕' };
+const DIVORCE_ICON = '💔';
 
 const store = {
   get(key, fallback) { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } },
@@ -26,12 +27,13 @@ const money = value => value < 0 ? '−' + money(-value)
   : '$' + ((value = Math.floor(value)) >= 1e6 ? (value / 1e6).toFixed(1) + 'M'
     : value >= 1e4 ? (value / 1e3).toFixed(1) + 'k' : value.toLocaleString('en-US'));
 const signed = (value, text) => (value < 0 ? '−' : '+') + text;
-const giftNow = gift => `↻ +${(gift * Rules.giftFade(run)).toFixed(2)}s`;
+const giftNow = gift => `↻ ${signed(gift, Math.abs(gift * Rules.giftFade(run)).toFixed(2))}s`;
 const familyIcons = family => (family.wife ? ICON.wife : '') + ICON.kid.repeat(family.kid) + (family.dog ? ICON.dog : '');
 
 function face(option) {
   const rows = [];
   if (option.member) rows.push(`<b class="w">${ICON[option.member]}</b><b class="t">${giftNow(option.gift)}</b>`);
+  if (option.leaver) rows.push(`<b class="w">${DIVORCE_ICON}</b><b class="bad">${giftNow(option.gift)}</b>`);
   if (option.income) rows.push(`<b class="${option.income < 0 ? 'bad' : 'i'}">${signed(option.income, money(Math.abs(option.income)))}/s</b>`);
   if (option.money) rows.push(`<b class="${option.money < 0 ? 'bad' : 'm'}">${signed(option.money, money(Math.abs(option.money)))}</b>`);
   if (option.seconds) rows.push(`<b class="${option.seconds < 0 ? 'bad' : 't'}">${signed(option.seconds, Math.abs(option.seconds).toFixed(1))}s</b>`);
@@ -76,6 +78,7 @@ function wakeAudio() {
 
 function celebrate(option) {
   if (option.member) { tone(523, .12, 'sine'); setTimeout(() => tone(784, .25, 'sine'), 90); }
+  else if (option.leaver) { tone(330, .15, 'sine'); setTimeout(() => tone(196, .35, 'sine'), 110); }
   else if (option.income) { tone(440, .1); setTimeout(() => tone(660, .16), 70); }
   else if (option.money) {
     tone(Math.min(1500, 500 + Math.max(-400, option.money / 2)));
