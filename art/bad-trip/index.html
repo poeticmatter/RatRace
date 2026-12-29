@@ -1,0 +1,1056 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Rat Race — 5. Bad Trip</title>
+<style>
+  @font-face {
+    font-family: 'Work Sans';
+    src: url('fonts/WorkSans-700.woff2') format('woff2');
+    font-weight: 700;
+    font-style: normal;
+    font-display: block;
+  }
+  @font-face {
+    font-family: 'Work Sans';
+    src: url('fonts/WorkSans-900.woff2') format('woff2');
+    font-weight: 900;
+    font-style: normal;
+    font-display: block;
+  }
+  @font-face {
+    font-family: 'IBM Plex Mono';
+    src: url('fonts/IBMPlexMono-400.woff2') format('woff2');
+    font-weight: 400;
+    font-style: normal;
+    font-display: block;
+  }
+  @font-face {
+    font-family: 'IBM Plex Mono';
+    src: url('fonts/IBMPlexMono-700.woff2') format('woff2');
+    font-weight: 700;
+    font-style: normal;
+    font-display: block;
+  }
+
+  :root {
+    --desert: #E3A857;
+    --sky: #6FB7C9;
+    --plum: #2B1238;
+    --plum-deep: #1A0A24;
+    --acid: #B6F23C;
+    --violet: #8A3FFC;
+    --money: #FFE04A;
+    --time: #58E1F5;
+    --family: #FF7F9F;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #14081B;
+    user-select: none;
+  }
+
+  #stage {
+    position: fixed;
+    left: 50%;
+    top: 50%;
+    width: 720px;
+    height: 1280px;
+    transform-origin: center center;
+    overflow: hidden;
+    background: var(--plum-deep);
+    font-family: 'Work Sans', sans-serif;
+    color: #F7F1E6;
+  }
+
+  /* Painted Surrealist Scene Layers (0 - 930) */
+  #painting-viewport {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 720px;
+    height: 936px;
+    overflow: hidden;
+    background: var(--sky);
+  }
+
+  .scene-layer {
+    position: absolute;
+    inset: -18px;
+    width: calc(100% + 36px);
+    height: calc(100% + 36px);
+    object-fit: cover;
+    object-position: center 48%;
+    opacity: 0;
+    transition: opacity 0.45s ease;
+    will-change: opacity, transform;
+  }
+  .scene-layer.active {
+    opacity: 1;
+  }
+
+  /* Slow dreamy breathing on painted world ONLY (clock & mouth interiors stay rock-solid still) */
+  .tripping .scene-layer.active {
+    animation: dreamBreathe var(--breathe-dur, 7s) ease-in-out infinite;
+  }
+  @keyframes dreamBreathe {
+    0%, 100% { transform: scale(1.0) translate(0px, 0px); }
+    50% { transform: scale(1.038) translate(0px, -6px); }
+  }
+
+  /* Subtle acid/violet psychedelic wash along edges as time runs low (background only) */
+  #acid-vignette {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.5s ease;
+    background: radial-gradient(ellipse at center 58%, transparent 44%, rgba(138, 63, 252, 0.34) 84%, rgba(182, 242, 60, 0.25) 100%);
+  }
+  #stage.phase-3 #acid-vignette { opacity: 0.65; }
+  #stage.phase-4 #acid-vignette { opacity: 1; }
+
+  /* Money & Income Gilded Surreal Plaque (top-left, clear of clock) */
+  #money-plaque {
+    position: absolute;
+    top: 18px;
+    left: 18px;
+    background: var(--plum);
+    border: 4px solid #D9B15F;
+    border-radius: 14px;
+    padding: 8px 16px 10px;
+    box-shadow: 0 6px 18px rgba(20, 6, 28, 0.55);
+    z-index: 20;
+    min-width: 190px;
+  }
+  #money-total {
+    font-family: 'Work Sans', sans-serif;
+    font-weight: 900;
+    font-size: 46px;
+    line-height: 1.05;
+    letter-spacing: -1.5px;
+    color: var(--money);
+    font-variant-numeric: tabular-nums;
+  }
+  #income-row {
+    margin-top: 4px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  #income-val {
+    font-family: 'Work Sans', sans-serif;
+    font-weight: 700;
+    font-size: 26px;
+    line-height: 1;
+    color: var(--money);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Mute button top-right */
+  #mute-btn {
+    position: absolute;
+    top: 18px;
+    right: 18px;
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    border: 4px solid #D9B15F;
+    background: var(--plum);
+    color: #F7F1E6;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    z-index: 25;
+  }
+  #mute-btn:active { transform: scale(0.92); }
+
+  /* Huge Pale Surrealist Clock Face with Ten Eyes (upper center) */
+  #eye-clock-wrap {
+    position: absolute;
+    top: 26px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 318px;
+    height: 318px;
+    z-index: 15;
+    pointer-events: none;
+  }
+  #eye-clock-svg {
+    width: 318px;
+    height: 318px;
+    display: block;
+    filter: drop-shadow(0 10px 22px rgba(24, 8, 34, 0.5));
+  }
+  #clock-readout {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+  }
+  #clock-num {
+    font-family: 'Work Sans', sans-serif;
+    font-weight: 900;
+    font-size: 74px;
+    line-height: 1;
+    letter-spacing: -3px;
+    color: var(--plum);
+    font-variant-numeric: tabular-nums;
+    display: inline-flex;
+    align-items: baseline;
+  }
+  .cd { display: inline-block; width: 0.62em; text-align: center; }
+  .cdot { display: inline-block; width: 0.28em; text-align: center; }
+  .cu {
+    font-family: 'Work Sans', sans-serif;
+    font-weight: 900;
+    font-size: 40px;
+    color: var(--plum);
+    margin-left: 1px;
+  }
+
+  /* Floating Gilded Picture Frames for Family (calm, warm, real) */
+  #family-frames {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 16;
+  }
+  .gilded-frame {
+    position: absolute;
+    width: 118px;
+    height: 118px;
+    padding: 8px;
+    background: linear-gradient(135deg, #F0D27A 0%, #B48431 45%, #755016 70%, #E7C36A 100%);
+    border: 3px solid #4A300B;
+    border-radius: 6px;
+    box-shadow: 0 10px 22px rgba(20, 8, 26, 0.6), inset 0 0 0 2px #FFF0BE;
+    transition: transform 0.45s ease;
+  }
+  .gilded-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    border: 2px solid #573A0E;
+  }
+  .tripping .gilded-frame {
+    animation: frameFloat 5.2s ease-in-out infinite;
+  }
+  @keyframes frameFloat {
+    0%, 100% { margin-top: 0px; }
+    50% { margin-top: -8px; }
+  }
+  /* In the last ~2 seconds, family frames lean inward toward her to reach for her */
+  .frame-reach-hand {
+    position: absolute;
+    top: 50%;
+    width: 42px;
+    height: 28px;
+    opacity: 0;
+    transition: opacity 0.4s ease, transform 0.4s ease;
+    pointer-events: none;
+  }
+  .gilded-frame.left-side .frame-reach-hand {
+    right: -34px;
+    transform: translateY(-50%) translateX(-10px);
+  }
+  .gilded-frame.right-side .frame-reach-hand {
+    left: -34px;
+    transform: translateY(-50%) scaleX(-1) translateX(-10px);
+  }
+  #stage.reaching .gilded-frame.left-side {
+    transform: rotate(9deg) translateX(18px) scale(1.06);
+  }
+  #stage.reaching .gilded-frame.right-side {
+    transform: rotate(-9deg) translateX(-18px) scale(1.06);
+  }
+  #stage.reaching .gilded-frame.left-side .frame-reach-hand {
+    opacity: 1;
+    transform: translateY(-50%) translateX(4px);
+  }
+  #stage.reaching .gilded-frame.right-side .frame-reach-hand {
+    opacity: 1;
+    transform: translateY(-50%) scaleX(-1) translateX(4px);
+  }
+
+  /* Bottom Bar with TWO HUGE OPEN MOUTHS WITH PAINTED LIPS (904 - 1272) */
+  #mouth-dock {
+    position: absolute;
+    top: 902px;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(180deg, rgba(26, 10, 36, 0) 0%, #1B0A25 18%, #16081F 100%);
+    padding: 16px 16px 20px;
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    justify-content: center;
+    z-index: 22;
+  }
+
+  .mouth-btn {
+    flex: 1;
+    min-width: 300px;
+    min-height: 300px;
+    width: 336px;
+    height: 342px;
+    border: 0;
+    padding: 0;
+    background: transparent;
+    position: relative;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Crisp SVG Painted Lips framing the flat dark plum mouth interior */
+  .mouth-lips-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  /* Flat dark plum inside the mouth — completely still, never melts */
+  .mouth-interior {
+    position: relative;
+    z-index: 2;
+    width: 282px;
+    height: 238px;
+    border-radius: 50% / 44%;
+    background: var(--plum);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 14px 12px;
+    overflow: hidden;
+  }
+
+  /* Snap-shut eyelids/lips swallow shutter on press */
+  .mouth-shutter-top,
+  .mouth-shutter-bot {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 52%;
+    background: #C93558;
+    z-index: 10;
+    transition: transform 0.09s ease-in;
+    pointer-events: none;
+  }
+  .mouth-shutter-top {
+    top: 0;
+    transform: translateY(-102%);
+    border-bottom: 5px solid #6E142C;
+  }
+  .mouth-shutter-bot {
+    bottom: 0;
+    transform: translateY(102%);
+    border-top: 5px solid #6E142C;
+  }
+  .mouth-btn.swallow .mouth-shutter-top,
+  .mouth-btn.swallow .mouth-shutter-bot {
+    transform: translateY(0%);
+  }
+
+  .m-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    white-space: nowrap;
+  }
+  .m-row.gain .m-icon {
+    width: 60px;
+    height: 60px;
+    flex-shrink: 0;
+  }
+  .m-row.gain .m-val {
+    font-family: 'Work Sans', sans-serif;
+    font-weight: 900;
+    font-size: 58px;
+    line-height: 1;
+    letter-spacing: -2px;
+    font-variant-numeric: tabular-nums;
+  }
+  .m-row.gain.solo .m-icon {
+    width: 82px;
+    height: 82px;
+  }
+  .m-row.gain.solo .m-val {
+    font-size: 72px;
+  }
+  .m-row.gain.compact .m-icon {
+    width: 50px;
+    height: 50px;
+  }
+  .m-row.gain.compact .m-val {
+    font-size: 46px;
+  }
+
+  .m-row.cost {
+    padding-top: 10px;
+    border-top: 3px solid #4A2461;
+    width: 80%;
+  }
+  .m-row.cost .m-icon {
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+  }
+  .m-row.cost .m-val {
+    font-family: 'Work Sans', sans-serif;
+    font-weight: 700;
+    font-size: 40px;
+    line-height: 1;
+    letter-spacing: -1px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .c-money { color: var(--money); }
+  .c-time { color: var(--time); }
+  .c-family { color: var(--family); }
+
+  /* Death Screen: Instant sober beige cubicle, pinned memo + framed family photo (#dead) */
+  #dead-screen {
+    position: absolute;
+    inset: 0;
+    background: #CFC8BA;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    padding: 28px 28px 30px;
+    z-index: 45;
+    color: #26231F;
+  }
+  #dead-screen.visible {
+    display: flex;
+  }
+
+  /* Fluorescent ceiling strip hint */
+  .cubicle-top-scene {
+    width: 664px;
+    height: 456px;
+    border: 6px solid #9E9789;
+    background: #B8B1A3;
+    overflow: hidden;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+  }
+  .cubicle-top-scene img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  /* Cubicle cork/fabric wall zone with pinned memo beside framed family photo */
+  .cubicle-wall-row {
+    margin-top: 26px;
+    width: 664px;
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+  }
+
+  .office-memo {
+    flex: 1.55;
+    background: #FAF8F2;
+    border: 2px solid #BFB8A8;
+    padding: 28px 24px 26px;
+    box-shadow: 3px 6px 14px rgba(0, 0, 0, 0.16);
+    position: relative;
+    transform: rotate(-0.7deg);
+  }
+  .pushpin {
+    position: absolute;
+    top: -11px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #D97A6C, #8E2C20);
+    box-shadow: 0 3px 5px rgba(0, 0, 0, 0.35);
+  }
+  .memo-rule {
+    border-bottom: 2px solid #26231F;
+    padding-bottom: 12px;
+    margin-bottom: 16px;
+  }
+  .memo-name {
+    font-family: 'Work Sans', sans-serif;
+    font-weight: 900;
+    font-size: 36px;
+    line-height: 1.1;
+    margin: 0;
+    color: #201E1B;
+  }
+  .memo-body {
+    font-family: 'IBM Plex Mono', monospace;
+    font-weight: 400;
+    font-size: 24px;
+    line-height: 1.45;
+    margin: 0;
+    color: #2B2823;
+    min-height: 184px;
+  }
+
+  .desk-family-photo {
+    flex: 1;
+    background: linear-gradient(135deg, #D5B36A, #8C6A2E);
+    padding: 12px;
+    border: 3px solid #59431C;
+    box-shadow: 4px 8px 16px rgba(0, 0, 0, 0.22);
+    transform: rotate(1.4deg);
+    margin-top: 12px;
+  }
+  .desk-family-photo img {
+    width: 100%;
+    height: 232px;
+    object-fit: cover;
+    display: block;
+    border: 4px solid #F3EFE6;
+  }
+
+  #again-btn {
+    margin-top: 34px;
+    width: 420px;
+    height: 106px;
+    border: 5px solid var(--plum);
+    border-radius: 16px;
+    background: var(--money);
+    color: var(--plum);
+    font-family: 'Work Sans', sans-serif;
+    font-weight: 900;
+    font-size: 50px;
+    cursor: pointer;
+    box-shadow: 0 8px 0 var(--plum);
+  }
+  #again-btn:active,
+  #again-btn.pressed {
+    transform: translateY(5px);
+    box-shadow: 0 3px 0 var(--plum);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tripping .scene-layer.active,
+    .tripping .gilded-frame {
+      animation: none !important;
+    }
+    .scene-layer,
+    .gilded-frame,
+    .frame-reach-hand,
+    .mouth-shutter-top,
+    .mouth-shutter-bot {
+      transition: none !important;
+    }
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+  <!-- Surrealist Oil Painting World (4 dissolving stages) -->
+  <main id="painting-viewport">
+    <img id="layer-1" class="scene-layer active" src="img/stage-1.jpg" alt="">
+    <img id="layer-2" class="scene-layer" src="img/stage-2.jpg" alt="">
+    <img id="layer-3" class="scene-layer" src="img/stage-3.jpg" alt="">
+    <img id="layer-4" class="scene-layer" src="img/stage-4.jpg" alt="">
+    <div id="acid-vignette" aria-hidden="true"></div>
+
+    <!-- Floating Gilded Family Portraits -->
+    <div id="family-frames" aria-label="Family"></div>
+  </main>
+
+  <!-- Money & Income Gilded Plaque -->
+  <header id="money-plaque">
+    <div id="money-total">$1,240</div>
+    <div id="income-row">
+      <!-- Brass tap dripping coins (Money colour #FFE04A) -->
+      <svg width="28" height="28" viewBox="0 0 64 64" aria-hidden="true">
+        <path d="M8 22 H38 C46 22 50 26 50 34 V38 H40 V34 C40 31 38 30 35 30 H8 Z" fill="#FFE04A"/>
+        <rect x="20" y="10" width="16" height="6" rx="2" fill="#FFE04A"/>
+        <rect x="26" y="14" width="4" height="8" fill="#FFE04A"/>
+        <circle cx="45" cy="48" r="6" fill="#FFE04A"/>
+        <circle cx="45" cy="59" r="3.5" fill="#FFE04A"/>
+      </svg>
+      <span id="income-val">+$34/s</span>
+    </div>
+  </header>
+
+  <!-- Mute Button -->
+  <button id="mute-btn" type="button" aria-label="Mute" aria-pressed="false"></button>
+
+  <!-- Pale Clock Face with TEN SHARP SVG EYES -->
+  <div id="eye-clock-wrap">
+    <svg id="eye-clock-svg" viewBox="0 0 320 320" aria-hidden="true">
+      <circle cx="160" cy="160" r="150" fill="#F4ECDC" fill-opacity="0.93" stroke="#2B1238" stroke-width="6"/>
+      <circle cx="160" cy="160" r="140" fill="none" stroke="#C9A255" stroke-width="3"/>
+      <circle cx="160" cy="160" r="94" fill="#FBF6EC" stroke="#D5C8B0" stroke-width="2"/>
+      <!-- 10 eyes populated by JS -->
+      <g id="clock-eyes"></g>
+    </svg>
+    <div id="clock-readout" aria-live="off">
+      <span id="clock-num"></span><span class="cu">s</span>
+    </div>
+  </div>
+
+  <!-- Bottom Two Huge Open Mouths with Painted Lips -->
+  <section id="mouth-dock" aria-label="Choices">
+    <button id="btn-left" class="mouth-btn" type="button"></button>
+    <button id="btn-right" class="mouth-btn" type="button"></button>
+  </section>
+
+  <!-- Death Screen: Cold Plain Cubicle + Pinned Memo + Framed Family Photo (#dead) -->
+  <section id="dead-screen" aria-label="Obituary">
+    <div class="cubicle-top-scene">
+      <img src="img/dead-cubicle.jpg" alt="Plain office cubicle with an empty blazer on a chair and one small rat on the desk">
+    </div>
+
+    <div class="cubicle-wall-row">
+      <article class="office-memo">
+        <div class="pushpin" aria-hidden="true"></div>
+        <div class="memo-rule">
+          <h1 class="memo-name">Marguerite Bell, 34</h1>
+        </div>
+        <p class="memo-body">Survived by her wife, three kids, and a dog who inherited her estate of $5000.</p>
+      </article>
+
+      <div class="desk-family-photo">
+        <img src="img/family-photo.jpg" alt="Framed family portrait of her wife, three kids, and dog">
+      </div>
+    </div>
+
+    <button id="again-btn" type="button">Again</button>
+  </section>
+</div>
+
+<script>
+(function () {
+  const stage = document.getElementById('stage');
+  const layers = [
+    document.getElementById('layer-1'),
+    document.getElementById('layer-2'),
+    document.getElementById('layer-3'),
+    document.getElementById('layer-4')
+  ];
+  const clockEyesEl = document.getElementById('clock-eyes');
+  const clockNumEl = document.getElementById('clock-num');
+  const moneyTotalEl = document.getElementById('money-total');
+  const incomeValEl = document.getElementById('income-val');
+  const familyFramesEl = document.getElementById('family-frames');
+  const muteBtn = document.getElementById('mute-btn');
+  const btnLeft = document.getElementById('btn-left');
+  const btnRight = document.getElementById('btn-right');
+  const deadScreen = document.getElementById('dead-screen');
+  const againBtn = document.getElementById('again-btn');
+
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  function fitStage() {
+    const s = Math.min(window.innerWidth / 720, window.innerHeight / 1280);
+    stage.style.transform = `translate(-50%, -50%) scale(${s})`;
+  }
+  window.addEventListener('resize', fitStage);
+  fitStage();
+
+  /* --- TEN SHARP SVG EYES AROUND THE CLOCK FACE --- */
+  const eyeGroups = [];
+  for (let i = 0; i < 10; i++) {
+    const deg = -90 + i * 36;
+    const rad = deg * Math.PI / 180;
+    const cx = 160 + 118 * Math.cos(rad);
+    const cy = 160 + 118 * Math.sin(rad);
+    const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    g.setAttribute('transform', `translate(${cx.toFixed(1)}, ${cy.toFixed(1)})`);
+    clockEyesEl.appendChild(g);
+    eyeGroups.push({ g, open: null });
+  }
+
+  function setEyeState(entry, isOpen) {
+    if (entry.open === isOpen) return;
+    entry.open = isOpen;
+    if (isOpen) {
+      entry.g.innerHTML = `
+        <path d="M-21 0 C-12 -14 12 -14 21 0 C12 14 -12 14 -21 0 Z" fill="#FFFFFF" stroke="#2B1238" stroke-width="3"/>
+        <circle cx="0" cy="0" r="9.5" fill="#58E1F5" stroke="#2B1238" stroke-width="2"/>
+        <circle cx="0" cy="0" r="4.5" fill="#2B1238"/>
+        <circle cx="-3" cy="-3" r="2.2" fill="#FFFFFF"/>`;
+    } else {
+      entry.g.innerHTML = `
+        <path d="M-20 0 C-10 8 10 8 20 0" fill="none" stroke="#2B1238" stroke-width="3.5" stroke-linecap="round"/>
+        <line x1="-11" y1="4" x2="-14" y2="10" stroke="#2B1238" stroke-width="2.2" stroke-linecap="round"/>
+        <line x1="0" y1="6" x2="0" y2="12" stroke="#2B1238" stroke-width="2.2" stroke-linecap="round"/>
+        <line x1="11" y1="4" x2="14" y2="10" stroke="#2B1238" stroke-width="2.2" stroke-linecap="round"/>`;
+    }
+  }
+
+  function renderClockAndStage(seconds) {
+    const clamped = Math.max(0, Math.min(10, seconds));
+    const str = clamped.toFixed(1);
+    clockNumEl.innerHTML = str.split('').map(ch =>
+      ch === '.' ? `<span class="cdot">.</span>` : `<span class="cd">${ch}</span>`
+    ).join('');
+
+    // Open eyes = ceil(clamped)
+    const openCount = Math.ceil(clamped);
+    for (let i = 0; i < 10; i++) {
+      setEyeState(eyeGroups[i], i < openCount);
+    }
+
+    // Surrealist transformation stages per ART_OPTIONS.md:
+    // >8s: stage 1 (calm human, rat shadow)
+    // 5-8s: stage 2 (ears & tail, sagging cubicle)
+    // 2-5s: stage 3 (snout/whiskers/paws, acid colours)
+    // <2s: stage 4 (complete rat in blazer, maze sky)
+    let stageIdx = 0;
+    if (clamped > 8) stageIdx = 0;
+    else if (clamped >= 5) stageIdx = 1;
+    else if (clamped >= 2) stageIdx = 2;
+    else stageIdx = 3;
+
+    layers.forEach((img, idx) => img.classList.toggle('active', idx === stageIdx));
+    stage.classList.remove('phase-1', 'phase-2', 'phase-3', 'phase-4');
+    stage.classList.add(`phase-${stageIdx + 1}`);
+
+    // Breathing slightly deepens in stages 3 & 4, still gentle & slow
+    stage.style.setProperty('--breathe-dur', stageIdx >= 2 ? '5.5s' : '7.5s');
+
+    // Family leans out of frames and reaches for her in the last ~2.2 seconds
+    stage.classList.toggle('reaching', clamped <= 2.2 && clamped > 0);
+  }
+
+  /* --- FLOATING GILDED FAMILY FRAMES --- */
+  function renderFamily(spec) {
+    const items = [];
+    // Left flank (wife, kid 1) and right flank (kid 2, kid 3, dog)
+    if (spec.wife) {
+      items.push({ src: 'img/portrait-wife.jpg', side: 'left-side', x: 18, y: 372, delay: '0s' });
+    }
+    if (spec.kids >= 1) {
+      const pos = spec.kids === 1
+        ? { side: 'right-side', x: 584, y: 382 }
+        : { side: 'left-side', x: 24, y: 526 };
+      items.push({ src: 'img/portrait-kid1.jpg', ...pos, delay: '0.7s' });
+    }
+    if (spec.kids >= 2) {
+      items.push({ src: 'img/portrait-kid2.jpg', side: 'right-side', x: 584, y: 356, delay: '1.2s' });
+    }
+    if (spec.kids >= 3) {
+      items.push({ src: 'img/portrait-kid3.jpg', side: 'right-side', x: 576, y: 500, delay: '0.4s' });
+    }
+    if (spec.dog) {
+      items.push({ src: 'img/portrait-dog.jpg', side: 'left-side', x: 30, y: 682, delay: '1.6s' });
+    }
+
+    const reachHandSvg = `<svg class="frame-reach-hand" viewBox="0 0 44 28" aria-hidden="true">
+      <path d="M2 16 C12 16 18 10 26 10 L38 11 C41 11 41 15 37 16 L28 16 L40 18 C42 19 41 22 37 22 L26 21 C20 22 12 24 2 22 Z" fill="#E8C2A2" stroke="#5E3C26" stroke-width="2"/>
+    </svg>`;
+
+    familyFramesEl.innerHTML = items.map(it =>
+      `<div class="gilded-frame ${it.side}" style="left:${it.x}px; top:${it.y}px; animation-delay:${it.delay}">
+        <img src="${it.src}" alt="">
+        ${reachHandSvg}
+      </div>`
+    ).join('');
+  }
+
+  /* --- SHARP SVG ICONS (Solid crisp Gain vs Hollow melting-bottom Cost) --- */
+  function iconSvg(kind, isGain) {
+    if (kind === 'cheese-coin') {
+      if (isGain) {
+        // Solid crisp yellow coin with a bite missing like cheese
+        return `<svg class="m-icon" viewBox="0 0 64 64" aria-hidden="true">
+          <path d="M36 7 A25 25 0 1 0 56 29 A9 9 0 0 1 44 20 A9 9 0 0 1 36 7 Z" fill="#FFE04A"/>
+          <circle cx="23" cy="24" r="4" fill="#2B1238"/>
+          <circle cx="38" cy="40" r="4.5" fill="#2B1238"/>
+          <circle cx="22" cy="42" r="2.8" fill="#2B1238"/>
+        </svg>`;
+      }
+      // Hollow outline whose lower edge melts and drips
+      return `<svg class="m-icon" viewBox="0 0 64 64" aria-hidden="true">
+        <path d="M36 8 A22 22 0 1 0 54 29 A8 8 0 0 1 43 21 A8 8 0 0 1 36 8 Z" fill="none" stroke="#FFE04A" stroke-width="4.5" stroke-linejoin="round"/>
+        <path d="M18 46 V57 C18 60 22 60 22 57 V49 M32 51 V61 C32 63 36 63 36 61 V51 M44 45 V54 C44 57 48 57 48 54 V43" fill="none" stroke="#FFE04A" stroke-width="4" stroke-linecap="round"/>
+      </svg>`;
+    }
+
+    if (kind === 'tap') {
+      if (isGain) {
+        // Solid brass tap dripping coins
+        return `<svg class="m-icon" viewBox="0 0 64 64" aria-hidden="true">
+          <path d="M6 22 H38 C47 22 51 27 51 35 V39 H40 V35 C40 31 38 30 35 30 H6 Z" fill="#FFE04A"/>
+          <rect x="17" y="9" width="20" height="7" rx="3" fill="#FFE04A"/>
+          <rect x="25" y="14" width="4" height="8" fill="#FFE04A"/>
+          <circle cx="45" cy="48" r="6" fill="#FFE04A"/>
+          <circle cx="45" cy="59" r="3.5" fill="#FFE04A"/>
+        </svg>`;
+      }
+      // Hollow outline tap whose lower edge drips
+      return `<svg class="m-icon" viewBox="0 0 64 64" aria-hidden="true">
+        <path d="M8 20 H37 C46 20 50 25 50 33 V37 H40 V33 C40 30 38 29 35 29 H8 Z" fill="none" stroke="#FFE04A" stroke-width="4" stroke-linejoin="round"/>
+        <line x1="18" y1="11" x2="36" y2="11" stroke="#FFE04A" stroke-width="4.5" stroke-linecap="round"/>
+        <line x1="27" y1="11" x2="27" y2="20" stroke="#FFE04A" stroke-width="4"/>
+        <path d="M16 30 V48 C16 51 20 51 20 48 V30 M45 43 V57" fill="none" stroke="#FFE04A" stroke-width="4" stroke-linecap="round"/>
+      </svg>`;
+    }
+
+    if (kind === 'eye') {
+      if (isGain) {
+        // Solid wide-open cyan eye
+        return `<svg class="m-icon" viewBox="0 0 64 64" aria-hidden="true">
+          <path d="M4 32 C16 14 48 14 60 32 C48 50 16 50 4 32 Z" fill="#58E1F5"/>
+          <circle cx="32" cy="32" r="11" fill="#2B1238"/>
+          <circle cx="28" cy="28" r="3.5" fill="#FFFFFF"/>
+        </svg>`;
+      }
+      // Hollow outline eye whose lower edge melts & drips
+      return `<svg class="m-icon" viewBox="0 0 64 64" aria-hidden="true">
+        <path d="M6 28 C18 12 46 12 58 28 C46 42 18 42 6 28 Z" fill="none" stroke="#58E1F5" stroke-width="4.5" stroke-linejoin="round"/>
+        <circle cx="32" cy="28" r="7" fill="none" stroke="#58E1F5" stroke-width="4"/>
+        <path d="M21 39 V54 C21 57 25 57 25 54 V40 M37 41 V59 C37 62 41 62 41 59 V40" fill="none" stroke="#58E1F5" stroke-width="4" stroke-linecap="round"/>
+      </svg>`;
+    }
+
+    if (kind === 'heart-tail') {
+      // Solid coral pink heart with two small ears circled by a long tail ending in an arrowhead
+      return `<svg class="m-icon" viewBox="0 0 64 64" aria-hidden="true">
+        <path d="M55 32 A23 23 0 1 1 46 13" fill="none" stroke="#FF7F9F" stroke-width="4.5" stroke-linecap="round"/>
+        <polygon points="56,6 56,21 41,16" fill="#FF7F9F"/>
+        <!-- Two small ears on heart -->
+        <circle cx="23" cy="20" r="5" fill="#FF7F9F"/>
+        <circle cx="41" cy="20" r="5" fill="#FF7F9F"/>
+        <!-- Crisp solid heart -->
+        <path d="M32 46 C32 46 18 37 18 28 C18 22 22 19 26.5 19 C29.5 19 31.3 20.8 32 22.6 C32.7 20.8 34.5 19 37.5 19 C42 19 46 22 46 28 C46 37 32 46 32 46 Z" fill="#FF7F9F"/>
+      </svg>`;
+    }
+    return '';
+  }
+
+  /* Huge Painted Surrealist Lips SVG framing each mouth button */
+  const LIPS_SVG = `<svg class="mouth-lips-svg" viewBox="0 0 336 342" preserveAspectRatio="none" aria-hidden="true">
+    <!-- Outer painted lipstick silhouette (classic surrealist crimson-rose) -->
+    <path d="M12 172 C24 62 96 14 144 30 C156 34 162 42 168 42 C174 42 180 34 192 30 C240 14 312 62 324 172 C312 288 242 332 168 332 C94 332 24 288 12 172 Z" fill="#C93558" stroke="#4D0D20" stroke-width="7"/>
+    <!-- Oil-painted upper lip specular sheen -->
+    <path d="M84 44 C112 30 140 36 168 50 C196 36 224 30 252 44" fill="none" stroke="#F47C98" stroke-width="8" stroke-linecap="round" opacity="0.72"/>
+    <!-- Lower lip painted highlight -->
+    <path d="M98 312 C136 324 200 324 238 312" fill="none" stroke="#F47C98" stroke-width="9" stroke-linecap="round" opacity="0.62"/>
+    <!-- Subtle hint of clean white upper teeth edge along top lip rim, well above numbers -->
+    <path d="M86 68 Q168 54 250 68 L242 82 Q168 72 94 82 Z" fill="#F4ECDC" opacity="0.9"/>
+  </svg>`;
+
+  function renderMouthButton(el, cfg) {
+    const soloCls = cfg.cost ? '' : ' solo';
+    const compactCls = cfg.gain.compact ? ' compact' : '';
+    let content = `<div class="m-row gain${soloCls}${compactCls} c-${cfg.gain.res}">
+      ${iconSvg(cfg.gain.icon, true)}
+      <span class="m-val">${cfg.gain.text}</span>
+    </div>`;
+
+    if (cfg.cost) {
+      content += `<div class="m-row cost c-${cfg.cost.res}">
+        ${iconSvg(cfg.cost.icon, false)}
+        <span class="m-val">${cfg.cost.text}</span>
+      </div>`;
+    }
+
+    el.innerHTML = `${LIPS_SVG}
+      <div class="mouth-interior">
+        <div class="mouth-shutter-top"></div>
+        <div class="mouth-shutter-bot"></div>
+        ${content}
+      </div>`;
+  }
+
+  const EARLY_PAIR = [
+    {
+      gain: { res: 'money', icon: 'cheese-coin', text: '+$180' },
+      cost: { res: 'time', icon: 'eye', text: '−1.5s' }
+    },
+    {
+      gain: { res: 'family', icon: 'heart-tail', text: '+0.25s', compact: true },
+      cost: { res: 'money', icon: 'tap', text: '−$8/s' }
+    }
+  ];
+
+  const LATE_PAIR = [
+    {
+      gain: { res: 'time', icon: 'eye', text: '+2.0s' },
+      cost: null
+    },
+    {
+      gain: { res: 'money', icon: 'tap', text: '+$45/s', compact: true },
+      cost: { res: 'money', icon: 'cheese-coin', text: '−$600' }
+    }
+  ];
+
+  const RUN_PAIRS = [LATE_PAIR, EARLY_PAIR];
+
+  function renderHud(money, income) {
+    moneyTotalEl.textContent = `$${Math.round(money).toLocaleString('en-US')}`;
+    const sign = income >= 0 ? '+' : '−';
+    incomeValEl.textContent = `${sign}$${Math.abs(Math.round(income))}/s`;
+  }
+
+  const state = {
+    mode: 'run',
+    timeLeft: 10.0,
+    money: 8600,
+    income: 120,
+    pairIdx: 0,
+    deadPhase: false,
+    deadTimer: 0,
+    lastTs: 0,
+    rafId: null,
+    muted: false
+  };
+
+  function updateMute() {
+    muteBtn.innerHTML = state.muted
+      ? `<svg width="26" height="26" viewBox="0 0 64 64"><polygon points="8,22 22,22 36,10 36,54 22,42 8,42" fill="#8C739C"/><path d="M44 22 L56 42 M56 22 L44 42" stroke="#F7F1E6" stroke-width="5.5" stroke-linecap="round"/></svg>`
+      : `<svg width="26" height="26" viewBox="0 0 64 64"><polygon points="8,22 22,22 36,10 36,54 22,42 8,42" fill="#F7F1E6"/><path d="M44 20 C50 26 50 38 44 44" fill="none" stroke="#F7F1E6" stroke-width="5.5" stroke-linecap="round"/></svg>`;
+    muteBtn.setAttribute('aria-pressed', String(state.muted));
+  }
+  updateMute();
+  muteBtn.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    state.muted = !state.muted;
+    updateMute();
+  });
+
+  function stopLoop() {
+    if (state.rafId) { cancelAnimationFrame(state.rafId); state.rafId = null; }
+  }
+
+  function startRunCycle() {
+    state.timeLeft = 10.0;
+    state.money = 8600;
+    state.income = 120;
+    state.pairIdx = 0;
+    state.deadPhase = false;
+    state.deadTimer = 0;
+    deadScreen.classList.remove('visible');
+    stage.classList.add('tripping');
+    renderFamily({ wife: true, kids: 3, dog: true });
+    renderMouthButton(btnLeft, RUN_PAIRS[0][0]);
+    renderMouthButton(btnRight, RUN_PAIRS[0][1]);
+    renderHud(state.money, state.income);
+    renderClockAndStage(state.timeLeft);
+  }
+
+  function tick(ts) {
+    if (state.mode !== 'run') return;
+    if (!state.lastTs) state.lastTs = ts;
+    const dt = Math.min(0.1, (ts - state.lastTs) / 1000);
+    state.lastTs = ts;
+
+    if (state.deadPhase) {
+      state.deadTimer += dt;
+      if (state.deadTimer >= 3.0) startRunCycle();
+    } else {
+      state.timeLeft = Math.max(0, state.timeLeft - dt);
+      state.money += state.income * dt;
+      renderHud(state.money, state.income);
+      renderClockAndStage(state.timeLeft);
+
+      if (state.timeLeft <= 0) {
+        state.deadPhase = true;
+        state.deadTimer = 0;
+        stage.classList.remove('tripping');
+        deadScreen.classList.add('visible');
+      }
+    }
+    state.rafId = requestAnimationFrame(tick);
+  }
+
+  function applyHash() {
+    stopLoop();
+    const h = (location.hash || '#run').replace('#', '').toLowerCase();
+    state.mode = (h === 'early' || h === 'late' || h === 'dead' || h === 'run') ? h : 'run';
+
+    if (state.mode === 'early') {
+      deadScreen.classList.remove('visible');
+      stage.classList.remove('tripping');
+      renderHud(1240, 34);
+      renderClockAndStage(7.4);
+      renderFamily({ wife: true, kids: 1, dog: false });
+      renderMouthButton(btnLeft, EARLY_PAIR[0]);
+      renderMouthButton(btnRight, EARLY_PAIR[1]);
+    } else if (state.mode === 'late') {
+      deadScreen.classList.remove('visible');
+      stage.classList.remove('tripping');
+      renderHud(8600, 120);
+      renderClockAndStage(2.1);
+      renderFamily({ wife: true, kids: 3, dog: true });
+      renderMouthButton(btnLeft, LATE_PAIR[0]);
+      renderMouthButton(btnRight, LATE_PAIR[1]);
+    } else if (state.mode === 'dead') {
+      stage.classList.remove('tripping');
+      renderHud(5000, 0);
+      renderClockAndStage(0);
+      deadScreen.classList.add('visible');
+    } else {
+      state.lastTs = 0;
+      startRunCycle();
+      state.rafId = requestAnimationFrame(tick);
+    }
+  }
+
+  function handlePress(btnEl) {
+    if (!reducedMotion.matches) {
+      btnEl.classList.add('swallow');
+    }
+    setTimeout(() => {
+      btnEl.classList.remove('swallow');
+      if (state.mode !== 'run' || state.deadPhase) return;
+      state.pairIdx = (state.pairIdx + 1) % RUN_PAIRS.length;
+      renderMouthButton(btnLeft, RUN_PAIRS[state.pairIdx][0]);
+      renderMouthButton(btnRight, RUN_PAIRS[state.pairIdx][1]);
+    }, reducedMotion.matches ? 0 : 110);
+
+    if (state.mode !== 'run' || state.deadPhase) return;
+    state.timeLeft = Math.min(10.0, state.timeLeft + 2.0);
+    state.money += 180;
+    renderClockAndStage(state.timeLeft);
+    renderHud(state.money, state.income);
+  }
+
+  btnLeft.addEventListener('pointerdown', (e) => { e.preventDefault(); handlePress(btnLeft); });
+  btnRight.addEventListener('pointerdown', (e) => { e.preventDefault(); handlePress(btnRight); });
+  againBtn.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    againBtn.classList.add('pressed');
+    setTimeout(() => againBtn.classList.remove('pressed'), 120);
+    if (state.mode === 'run') startRunCycle();
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') handlePress(btnLeft);
+    if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') handlePress(btnRight);
+    if ((e.key === ' ' || e.key === 'Enter') && state.mode === 'run' && state.deadPhase) startRunCycle();
+  });
+
+  window.addEventListener('hashchange', applyHash);
+  applyHash();
+})();
+</script>
+</body>
+</html>

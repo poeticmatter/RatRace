@@ -1,0 +1,1210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Rat Race — 4. Crossing</title>
+<style>
+  @font-face {
+    font-family: 'Overpass';
+    src: url('fonts/Overpass-700.woff2') format('woff2');
+    font-weight: 700;
+    font-style: normal;
+    font-display: block;
+  }
+  @font-face {
+    font-family: 'Overpass';
+    src: url('fonts/Overpass-900.woff2') format('woff2');
+    font-weight: 900;
+    font-style: normal;
+    font-display: block;
+  }
+  @font-face {
+    font-family: 'Doto';
+    src: url('fonts/Doto-900.woff2') format('woff2');
+    font-weight: 900;
+    font-style: normal;
+    font-display: block;
+  }
+
+  :root {
+    --asphalt: #17191C;
+    --asphalt-deep: #0E1012;
+    --curb: #2A2E34;
+    --white: #FFFFFF;
+    --money: #FFD100;
+    --time: #4DB8FF;
+    --family: #FF7AB8;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #0B0C0E;
+    user-select: none;
+  }
+
+  #stage {
+    position: fixed;
+    left: 50%;
+    top: 50%;
+    width: 720px;
+    height: 1280px;
+    transform-origin: center center;
+    overflow: hidden;
+    background: var(--asphalt);
+    font-family: 'Overpass', sans-serif;
+    color: var(--white);
+  }
+
+  /* Overhead gantry bar: Pedestrian light (left) + Highway money sign (right) */
+  #top-gantry {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 174px;
+    background: #0F1114;
+    border-bottom: 6px solid #2C3037;
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    z-index: 20;
+  }
+
+  /* Pedestrian countdown signal housing */
+  #ped-light {
+    width: 344px;
+    height: 138px;
+    background: #07080A;
+    border: 5px solid #3A3F47;
+    border-radius: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 18px 0 16px;
+    position: relative;
+  }
+
+  #ped-signal-icon {
+    width: 62px;
+    height: 92px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  #clock-wrap {
+    display: flex;
+    align-items: baseline;
+    justify-content: flex-end;
+    color: var(--time);
+    flex: 1;
+  }
+  #clock-num {
+    font-family: 'Doto', monospace;
+    font-weight: 900;
+    font-size: 98px;
+    line-height: 0.95;
+    letter-spacing: -4px;
+    font-variant-numeric: tabular-nums;
+    display: inline-flex;
+  }
+  .clk-d {
+    display: inline-block;
+    width: 0.64em;
+    text-align: center;
+  }
+  .clk-dot {
+    display: inline-block;
+    width: 0.28em;
+    text-align: center;
+  }
+  .clk-u {
+    font-family: 'Doto', monospace;
+    font-weight: 900;
+    font-size: 56px;
+    margin-left: 2px;
+  }
+
+  /* Slow blink under 3 seconds (1.4 Hz, well under 3/s limit) */
+  #ped-light.blinking #clock-wrap,
+  #ped-light.blinking #ped-signal-icon {
+    animation: slowBlink 0.72s steps(2, start) infinite;
+  }
+  @keyframes slowBlink {
+    0% { opacity: 1; }
+    50% { opacity: 0.28; }
+    100% { opacity: 1; }
+  }
+
+  /* Right highway info sign for Money + Income + Mute */
+  #gantry-money {
+    flex: 1;
+    height: 138px;
+    background: #17191C;
+    border: 5px solid var(--white);
+    border-radius: 16px;
+    padding: 10px 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    position: relative;
+  }
+
+  #money-total {
+    font-family: 'Overpass', sans-serif;
+    font-weight: 900;
+    font-size: 56px;
+    line-height: 1.05;
+    letter-spacing: -1.5px;
+    color: var(--money);
+    font-variant-numeric: tabular-nums;
+    padding-right: 44px;
+  }
+
+  #income-row {
+    margin-top: 6px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  #income-val {
+    font-family: 'Overpass', sans-serif;
+    font-weight: 900;
+    font-size: 32px;
+    line-height: 1;
+    color: var(--money);
+    font-variant-numeric: tabular-nums;
+  }
+
+  #mute-btn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 10px;
+    background: #2A2E34;
+    color: var(--white);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+  }
+  #mute-btn:active { background: #3E444D; }
+
+  /* Road surface & Zebra crossing (174 - 916) */
+  #road-viewport {
+    position: absolute;
+    top: 174px;
+    left: 0;
+    right: 0;
+    height: 742px;
+    background: var(--asphalt);
+    overflow: hidden;
+  }
+
+  #road-svg {
+    width: 720px;
+    height: 742px;
+    display: block;
+  }
+
+  /* Stride animation for pictogram walkers */
+  .walking .leg-a {
+    transform-box: fill-box;
+    transform-origin: top center;
+    animation: walkA var(--stride, 0.48s) ease-in-out infinite;
+  }
+  .walking .leg-b {
+    transform-box: fill-box;
+    transform-origin: top center;
+    animation: walkB var(--stride, 0.48s) ease-in-out infinite;
+  }
+  .walking .arm-a {
+    transform-box: fill-box;
+    transform-origin: top center;
+    animation: walkB var(--stride, 0.48s) ease-in-out infinite;
+  }
+  .walking .arm-b {
+    transform-box: fill-box;
+    transform-origin: top center;
+    animation: walkA var(--stride, 0.48s) ease-in-out infinite;
+  }
+  .walking .walker-bob {
+    animation: walkerBob var(--stride, 0.48s) ease-in-out infinite;
+  }
+  .urgent-run .walker-lean {
+    transform: skewX(-10deg);
+  }
+  @keyframes walkA {
+    0%, 100% { transform: rotate(-24deg); }
+    50% { transform: rotate(24deg); }
+  }
+  @keyframes walkB {
+    0%, 100% { transform: rotate(24deg); }
+    50% { transform: rotate(-24deg); }
+  }
+  @keyframes walkerBob {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-5px); }
+  }
+
+  .stripe-pop {
+    animation: stripeAppear 0.2s ease-out;
+  }
+  @keyframes stripeAppear {
+    0% { opacity: 0; transform: scaleX(0.4); }
+    100% { opacity: 1; transform: scaleX(1); }
+  }
+
+  /* Bottom two road-sign buttons (924 - 1264) */
+  #buttons {
+    position: absolute;
+    top: 924px;
+    left: 20px;
+    right: 20px;
+    height: 336px;
+    display: flex;
+    gap: 20px;
+    z-index: 25;
+  }
+
+  .sign-btn {
+    flex: 1;
+    min-width: 300px;
+    min-height: 300px;
+    height: 332px;
+    border: 0;
+    border-radius: 26px;
+    padding: 0;
+    background: #0B0D0F;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    cursor: pointer;
+    position: relative;
+    transition: transform 0.06s linear;
+  }
+  .sign-btn:active,
+  .sign-btn.pressed {
+    transform: scale(0.965);
+  }
+
+  /* Gain half: solid coloured road sign with black symbol and black text */
+  .sign-gain {
+    flex: 1.35;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 14px 12px;
+    position: relative;
+    color: #0E1012;
+  }
+  .sign-gain::after {
+    content: '';
+    position: absolute;
+    inset: 8px;
+    border: 4px solid #0E1012;
+    border-radius: 18px;
+    pointer-events: none;
+  }
+  .sign-gain.full-sign {
+    flex: 1;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .sign-gain.bg-money { background: var(--money); }
+  .sign-gain.bg-time { background: var(--time); }
+  .sign-gain.bg-family { background: var(--family); }
+
+  .sign-gain .s-icon {
+    width: 64px;
+    height: 64px;
+    flex-shrink: 0;
+  }
+  .sign-gain.full-sign .s-icon {
+    width: 92px;
+    height: 92px;
+  }
+  .sign-gain.compact .s-icon {
+    width: 56px;
+    height: 56px;
+  }
+  .sign-gain .s-val {
+    font-family: 'Overpass', sans-serif;
+    font-weight: 900;
+    font-size: 62px;
+    line-height: 1;
+    letter-spacing: -2px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .sign-gain.full-sign .s-val {
+    font-size: 80px;
+  }
+  .sign-gain.compact .s-val {
+    font-size: 52px;
+  }
+
+  /* Cost half: black sign with coloured edge and symbol, crossed by diagonal bar BEHIND the number */
+  .sign-cost {
+    flex: 0.92;
+    width: 100%;
+    background: #0A0B0D;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 12px 16px;
+    overflow: hidden;
+  }
+  .sign-cost.edge-money { border: 7px solid var(--money); border-radius: 0 0 26px 26px; color: var(--money); }
+  .sign-cost.edge-time { border: 7px solid var(--time); border-radius: 0 0 26px 26px; color: var(--time); }
+  .sign-cost.edge-family { border: 7px solid var(--family); border-radius: 0 0 26px 26px; color: var(--family); }
+
+  /* Diagonal prohibition bar strictly BEHIND icon & number */
+  .cost-slash {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1;
+  }
+  .cost-content {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    background: #0A0B0D;
+    padding: 4px 14px;
+    border-radius: 10px;
+  }
+  .sign-cost .s-icon {
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+  }
+  .sign-cost .s-val {
+    font-family: 'Overpass', sans-serif;
+    font-weight: 900;
+    font-size: 44px;
+    line-height: 1;
+    letter-spacing: -1px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  /* Death / Obituary Road Sign Overlay (#dead) */
+  #dead-screen {
+    position: absolute;
+    inset: 0;
+    background: var(--asphalt);
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    z-index: 40;
+  }
+  #dead-screen.visible {
+    display: flex;
+  }
+
+  #dead-top-road {
+    width: 720px;
+    height: 404px;
+    position: relative;
+    background: var(--asphalt);
+    border-bottom: 6px solid #2A2E34;
+    overflow: hidden;
+  }
+
+  /* Tidy Obituary Road Sign */
+  #obit-sign {
+    margin-top: 32px;
+    width: 644px;
+    background: #17191C;
+    border: 10px solid var(--white);
+    border-radius: 30px;
+    padding: 36px 40px 32px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    box-shadow: 0 0 0 5px #17191C, 0 0 0 9px #3A3F47;
+  }
+
+  .obit-name {
+    font-family: 'Overpass', sans-serif;
+    font-weight: 900;
+    font-size: 52px;
+    line-height: 1.08;
+    letter-spacing: -1px;
+    color: var(--white);
+    text-align: center;
+    margin: 0 0 18px;
+  }
+
+  .obit-divider {
+    width: 100%;
+    height: 5px;
+    background: var(--white);
+    margin-bottom: 24px;
+  }
+
+  .obit-text {
+    font-family: 'Overpass', sans-serif;
+    font-weight: 700;
+    font-size: 32px;
+    line-height: 1.38;
+    color: var(--white);
+    text-align: center;
+    margin: 0 0 28px;
+    min-height: 150px;
+  }
+
+  .obit-family-strip {
+    width: 100%;
+    padding-top: 22px;
+    border-top: 4px solid #3A3F47;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  #again-btn {
+    margin-top: 36px;
+    width: 460px;
+    height: 114px;
+    background: var(--money);
+    color: #0E1012;
+    border: 0;
+    border-radius: 24px;
+    font-family: 'Overpass', sans-serif;
+    font-weight: 900;
+    font-size: 54px;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+  }
+  #again-btn::after {
+    content: '';
+    position: absolute;
+    inset: 8px;
+    border: 5px solid #0E1012;
+    border-radius: 16px;
+    pointer-events: none;
+  }
+  #again-btn:active,
+  #again-btn.pressed {
+    transform: scale(0.96);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #ped-light.blinking #clock-wrap,
+    #ped-light.blinking #ped-signal-icon,
+    .walking .leg-a,
+    .walking .leg-b,
+    .walking .arm-a,
+    .walking .arm-b,
+    .walking .walker-bob,
+    .stripe-pop {
+      animation: none !important;
+    }
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+  <!-- Overhead gantry -->
+  <header id="top-gantry">
+    <div id="ped-light">
+      <div id="ped-signal-icon"></div>
+      <div id="clock-wrap">
+        <span id="clock-num"></span><span class="clk-u">s</span>
+      </div>
+    </div>
+
+    <div id="gantry-money">
+      <div id="money-total">$1,240</div>
+      <div id="income-row">
+        <!-- Parking meter icon (pure geometric, no outline) -->
+        <svg width="32" height="36" viewBox="0 0 64 64" aria-hidden="true">
+          <rect x="27" y="34" width="10" height="26" fill="#FFD100"/>
+          <path d="M18 22 C18 10 46 10 46 22 V36 H18 Z" fill="#FFD100"/>
+          <rect x="24" y="18" width="16" height="10" rx="2" fill="#17191C"/>
+          <circle cx="50" cy="11" r="7" fill="#FFD100"/>
+        </svg>
+        <span id="income-val">+$34/s</span>
+      </div>
+      <button id="mute-btn" type="button" aria-label="Mute" aria-pressed="false"></button>
+    </div>
+  </header>
+
+  <!-- Overhead Road & Zebra Crossing -->
+  <main id="road-viewport">
+    <svg id="road-svg" viewBox="0 0 720 742">
+      <!-- Road curbs on left & right -->
+      <rect x="0" y="0" width="66" height="742" fill="#23272D"/>
+      <rect x="654" y="0" width="66" height="742" fill="#23272D"/>
+      <rect x="66" y="0" width="10" height="742" fill="#464D57"/>
+      <rect x="644" y="0" width="10" height="742" fill="#464D57"/>
+
+      <!-- Subtle dashed lane lines above/below zebra zone -->
+      <g fill="#2A2F36">
+        <rect x="354" y="8" width="12" height="28"/>
+        <rect x="354" y="704" width="12" height="28"/>
+      </g>
+
+      <!-- Ten zebra crossing stripes (populated/updated by JS) -->
+      <g id="zebra-slots"></g>
+      <g id="zebra-stripes"></g>
+
+      <!-- Protagonist & Family queue walking up the crossing -->
+      <g id="pedestrian-parade"></g>
+    </svg>
+  </main>
+
+  <!-- Bottom Two Road Sign Buttons -->
+  <section id="buttons" aria-label="Choices">
+    <button id="btn-left" class="sign-btn" type="button"></button>
+    <button id="btn-right" class="sign-btn" type="button"></button>
+  </section>
+
+  <!-- Death / Obituary Road Sign (#dead) -->
+  <section id="dead-screen" aria-label="Obituary">
+    <div id="dead-top-road">
+      <svg viewBox="0 0 720 404" width="720" height="404" aria-hidden="true">
+        <!-- Curbs -->
+        <rect x="0" y="0" width="66" height="404" fill="#23272D"/>
+        <rect x="654" y="0" width="66" height="404" fill="#23272D"/>
+        <rect x="66" y="0" width="10" height="404" fill="#464D57"/>
+        <rect x="644" y="0" width="10" height="404" fill="#464D57"/>
+
+        <!-- Top STOP pedestrian light showing standing figure + 0.0s -->
+        <g transform="translate(178, 22)">
+          <rect width="364" height="126" rx="18" fill="#07080A" stroke="#3A3F47" stroke-width="5"/>
+          <!-- Standing STOP pictogram figure (solid white, arms at sides) -->
+          <g transform="translate(36, 18)" fill="#FFFFFF">
+            <circle cx="24" cy="14" r="11"/>
+            <rect x="13" y="29" width="22" height="32" rx="6"/>
+            <rect x="4" y="31" width="7" height="28" rx="3.5"/>
+            <rect x="37" y="31" width="7" height="28" rx="3.5"/>
+            <rect x="14" y="61" width="9" height="30" rx="4"/>
+            <rect x="25" y="61" width="9" height="30" rx="4"/>
+          </g>
+          <!-- 0.0s dotted display -->
+          <text x="334" y="92" text-anchor="end" fill="#FFFFFF" font-family="Doto, monospace" font-weight="900" font-size="82">0.0s</text>
+        </g>
+
+        <!-- Last faded crossing stripe ghost -->
+        <rect x="108" y="182" width="504" height="36" fill="#23272D"/>
+
+        <!-- Painted road outline of her on the empty asphalt (white dashed road-paint outline) -->
+        <g transform="translate(310, 212)" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-dasharray="11 7" stroke-linecap="round" stroke-linejoin="round">
+          <!-- Bun + head -->
+          <circle cx="38" cy="22" r="15"/>
+          <circle cx="19" cy="14" r="7"/>
+          <!-- Torso + briefcase + limbs lying flat as road marking -->
+          <path d="M24 44 L54 44 L64 96 L46 96 L40 156 L22 156 L26 96 L10 96 Z"/>
+          <rect x="64" y="88" width="32" height="24" rx="3"/>
+        </g>
+      </svg>
+    </div>
+
+    <article id="obit-sign">
+      <h1 class="obit-name">Marguerite Bell, 34</h1>
+      <div class="obit-divider"></div>
+      <p class="obit-text">Survived by her wife, three kids, and a dog who inherited her estate of $5000.</p>
+
+      <!-- Family as a row of airport pictogram symbols + onward arrow -->
+      <div class="obit-family-strip">
+        <svg viewBox="0 0 544 88" width="544" height="88" aria-hidden="true">
+          <!-- Wife pictogram -->
+          <g transform="translate(6, 4)" fill="#FFFFFF">
+            <circle cx="24" cy="14" r="10"/>
+            <path d="M12 12 C6 16 6 24 12 24 Z"/>
+            <path d="M12 28 H36 L40 60 H32 V82 H25 V60 H23 V82 H16 V60 H8 Z"/>
+          </g>
+          <!-- Kid 1 (tallest, pigtails) -->
+          <g transform="translate(78, 18)" fill="#FFFFFF">
+            <circle cx="20" cy="12" r="8.5"/>
+            <circle cx="9" cy="11" r="4"/>
+            <circle cx="31" cy="11" r="4"/>
+            <path d="M10 24 H30 L33 48 H27 V68 H21 V48 H19 V68 H13 V48 H7 Z"/>
+          </g>
+          <!-- Kid 2 (medium, bob) -->
+          <g transform="translate(142, 26)" fill="#FFFFFF">
+            <circle cx="18" cy="11" r="8"/>
+            <rect x="10" y="10" width="16" height="9" rx="3"/>
+            <path d="M9 22 H27 L29 44 H24 V60 H19 V44 H17 V60 H12 V44 H7 Z"/>
+          </g>
+          <!-- Kid 3 (smallest) -->
+          <g transform="translate(202, 34)" fill="#FFFFFF">
+            <circle cx="16" cy="10" r="7.5"/>
+            <path d="M8 20 H24 L26 38 H21 V52 H17 V38 H15 V52 H11 V38 H6 Z"/>
+          </g>
+          <!-- Dog pictogram -->
+          <g transform="translate(258, 44)" fill="#FFFFFF">
+            <rect x="12" y="14" width="32" height="16" rx="6"/>
+            <circle cx="44" cy="12" r="8"/>
+            <rect x="46" y="10" width="10" height="7" rx="3"/>
+            <polygon points="38,5 43,0 45,7"/>
+            <polygon points="12,16 2,8 8,20"/>
+            <rect x="14" y="28" width="6" height="14" rx="2.5"/>
+            <rect x="36" y="28" width="6" height="14" rx="2.5"/>
+          </g>
+          <!-- Bold airport directional arrow pointing onward for them -->
+          <g transform="translate(364, 14)" fill="#FFFFFF">
+            <polygon points="0,22 118,22 92,0 124,0 166,32 124,64 92,64 118,42 0,42"/>
+          </g>
+        </svg>
+      </div>
+    </article>
+
+    <button id="again-btn" type="button">
+      <svg width="46" height="46" viewBox="0 0 64 64" aria-hidden="true">
+        <path d="M52 32 A20 20 0 1 1 44 16" fill="none" stroke="#0E1012" stroke-width="9" stroke-linecap="butt"/>
+        <polygon points="56,6 56,28 34,24" fill="#0E1012"/>
+      </svg>
+      <span>Again</span>
+    </button>
+  </section>
+</div>
+
+<script>
+(function () {
+  const stage = document.getElementById('stage');
+  const pedLight = document.getElementById('ped-light');
+  const pedSignalIcon = document.getElementById('ped-signal-icon');
+  const clockNumEl = document.getElementById('clock-num');
+  const moneyTotalEl = document.getElementById('money-total');
+  const incomeValEl = document.getElementById('income-val');
+  const muteBtn = document.getElementById('mute-btn');
+  const zebraSlots = document.getElementById('zebra-slots');
+  const zebraStripes = document.getElementById('zebra-stripes');
+  const paradeEl = document.getElementById('pedestrian-parade');
+  const btnLeft = document.getElementById('btn-left');
+  const btnRight = document.getElementById('btn-right');
+  const deadScreen = document.getElementById('dead-screen');
+  const againBtn = document.getElementById('again-btn');
+
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  function fitStage() {
+    const s = Math.min(window.innerWidth / 720, window.innerHeight / 1280);
+    stage.style.transform = `translate(-50%, -50%) scale(${s})`;
+  }
+  window.addEventListener('resize', fitStage);
+  fitStage();
+
+  /* --- PURE GEOMETRIC PICTOGRAM ICONS (no outlines, crisp silhouettes) --- */
+  function iconSvg(name, color) {
+    switch (name) {
+      case 'coin':
+        // Circle with '$' cut out (using mask so it works on any bg!)
+        return `<svg class="s-icon" viewBox="0 0 64 64" aria-hidden="true">
+          <defs><mask id="m-coin-${color.slice(1)}"><rect width="64" height="64" fill="white"/>
+            <path d="M32 13 V51 M40 22 C40 17 24 17 24 24 C24 31 40 30 40 38 C40 45 24 45 24 40" fill="none" stroke="black" stroke-width="6.5" stroke-linecap="square"/>
+          </mask></defs>
+          <circle cx="32" cy="32" r="26" fill="${color}" mask="url(#m-coin-${color.slice(1)})"/>
+        </svg>`;
+
+      case 'meter':
+        // Parking meter with coin going in
+        return `<svg class="s-icon" viewBox="0 0 64 64" aria-hidden="true">
+          <rect x="26" y="34" width="12" height="26" fill="${color}"/>
+          <path d="M16 24 C16 10 48 10 48 24 V38 H16 Z" fill="${color}"/>
+          <rect x="23" y="20" width="18" height="10" rx="2" fill="${color === '#0E1012' ? '#FFD100' : '#0A0B0D'}"/>
+          <circle cx="52" cy="11" r="7.5" fill="${color}"/>
+        </svg>`;
+
+      case 'stripes':
+        // Two bold crossing stripes
+        return `<svg class="s-icon" viewBox="0 0 64 64" aria-hidden="true">
+          <rect x="6" y="13" width="52" height="15" rx="2" fill="${color}"/>
+          <rect x="6" y="36" width="52" height="15" rx="2" fill="${color}"/>
+        </svg>`;
+
+      case 'family-loop':
+        // Two geometric figures holding hands inside a roundabout arrow
+        return `<svg class="s-icon" viewBox="0 0 64 64" aria-hidden="true">
+          <path d="M55 32 A23 23 0 1 1 46 14" fill="none" stroke="${color}" stroke-width="5.5"/>
+          <polygon points="55,6 56,22 41,17" fill="${color}"/>
+          <!-- Left figure -->
+          <circle cx="24" cy="23" r="4.5" fill="${color}"/>
+          <path d="M19 30 H29 L31 45 H27 V48 H21 V45 H17 Z" fill="${color}"/>
+          <!-- Right smaller figure holding hand -->
+          <circle cx="39" cy="26" r="4" fill="${color}"/>
+          <path d="M34 32 H44 L45 45 H41 V48 H37 V45 H33 Z" fill="${color}"/>
+          <rect x="27" y="34" width="10" height="3.5" fill="${color}"/>
+        </svg>`;
+
+      case 'mute-on':
+        return `<svg width="24" height="24" viewBox="0 0 64 64" aria-hidden="true">
+          <polygon points="8,22 22,22 36,10 36,54 22,42 8,42" fill="#FFFFFF"/>
+          <path d="M44 20 C50 26 50 38 44 44" fill="none" stroke="#FFFFFF" stroke-width="6"/>
+          <path d="M52 12 C62 22 62 42 52 52" fill="none" stroke="#FFFFFF" stroke-width="6"/>
+        </svg>`;
+
+      case 'mute-off':
+        return `<svg width="24" height="24" viewBox="0 0 64 64" aria-hidden="true">
+          <polygon points="8,22 22,22 36,10 36,54 22,42 8,42" fill="#8C95A2"/>
+          <path d="M44 22 L58 42 M58 22 L44 42" stroke="#FFFFFF" stroke-width="6"/>
+        </svg>`;
+    }
+    return '';
+  }
+
+  /* Pedestrian signal head icon (walking or running) */
+  function pedLightIcon(running) {
+    if (running) {
+      return `<svg width="56" height="84" viewBox="0 0 64 96" aria-hidden="true">
+        <g fill="#4DB8FF" transform="skewX(-10) translate(8, 0)">
+          <circle cx="34" cy="14" r="10"/>
+          <path d="M26 27 L40 27 L36 54 L22 54 Z"/>
+          <path d="M36 32 L54 22 L58 29 L38 40 Z"/>
+          <path d="M24 32 L10 44 L16 50 L28 38 Z"/>
+          <path d="M32 52 L50 78 L42 84 L24 58 Z"/>
+          <path d="M24 54 L8 82 L16 88 L32 60 Z"/>
+        </g>
+      </svg>`;
+    }
+    return `<svg width="56" height="84" viewBox="0 0 64 96" aria-hidden="true">
+      <g fill="#4DB8FF">
+        <circle cx="32" cy="14" r="10"/>
+        <path d="M24 28 H40 L38 56 H26 Z"/>
+        <path d="M37 32 L52 46 L46 52 L34 39 Z"/>
+        <path d="M26 32 L12 46 L18 52 L30 39 Z"/>
+        <path d="M34 54 L46 86 L38 88 L26 58 Z"/>
+        <path d="M28 54 L16 86 L24 88 L34 58 Z"/>
+      </g>
+    </svg>`;
+  }
+
+  /* --- TEN ZEBRA CROSSING STRIPES --- */
+  // 10 stripes spaced cleanly down the 742px road viewport.
+  // Top stripe (index 0) is farthest ahead; bottom stripe (index 9) is behind her.
+  // She walks upward at y ~ 290, so stripes ahead of her show remaining seconds!
+  const STRIPE_COUNT = 10;
+  const STRIPE_H = 44;
+  const STRIPE_STEP = 68;
+  const STRIPE_TOP = 34;
+
+  const stripeEls = [];
+  for (let i = 0; i < STRIPE_COUNT; i++) {
+    const y = STRIPE_TOP + i * STRIPE_STEP;
+    // Subtle dark-grey ghost slot so player always senses the 10-stripe scale
+    const slot = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+    slot.setAttribute('x', '104');
+    slot.setAttribute('y', String(y));
+    slot.setAttribute('width', '512');
+    slot.setAttribute('height', String(STRIPE_H));
+    slot.setAttribute('rx', '3');
+    slot.setAttribute('fill', '#202329');
+    zebraSlots.appendChild(slot);
+
+    const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+    rect.setAttribute('x', '104');
+    rect.setAttribute('y', String(y));
+    rect.setAttribute('width', '512');
+    rect.setAttribute('height', String(STRIPE_H));
+    rect.setAttribute('rx', '3');
+    rect.setAttribute('fill', '#FFFFFF');
+    rect.style.transformBox = 'fill-box';
+    rect.style.transformOrigin = 'center center';
+    zebraStripes.appendChild(rect);
+    stripeEls.push({ el: rect, baseY: y, active: true });
+  }
+
+  /* Build the pictogram protagonist + family holding hands in a funny queue */
+  function buildParade(familySpec, urgent) {
+    // Pure white geometric side-view figures with ZERO outlines and ZERO faces!
+    // Protagonist stands left-of-center ahead, or walks upward along the crossing with her family trailing in a stepped queue behind her holding hands!
+    // To make the side silhouettes (bun + briefcase, wife, kids by height, dog on lead) super readable AND show them walking up the stripes,
+    // we arrange them in a crisp diagonal school-outing line marching up-right across the crossing, holding hands!
+    let svg = '';
+    const leanClass = urgent ? 'walker-lean' : '';
+
+    // Protagonist (bun + briefcase, walking confidently at front)
+    svg += `<g transform="translate(468, 224)"><g class="walker-bob">
+      <g class="${leanClass}" fill="#FFFFFF">
+        <!-- Hair bun + head -->
+        <circle cx="15" cy="14" r="8"/>
+        <circle cx="32" cy="20" r="15"/>
+        <!-- Back arm reaching back to hold wife's hand -->
+        <rect x="-12" y="48" width="34" height="10" rx="5" transform="rotate(-14 10 52)"/>
+        <!-- Torso (tailored blazer silhouette) -->
+        <path d="M18 39 H46 L50 92 H14 Z"/>
+        <!-- Front arm + briefcase -->
+        <g class="arm-a">
+          <rect x="38" y="44" width="11" height="36" rx="5" transform="rotate(-18 42 46)"/>
+          <rect x="44" y="76" width="32" height="24" rx="4"/>
+          <path d="M54 76 V70 H66 V76" fill="none" stroke="#FFFFFF" stroke-width="4"/>
+        </g>
+        <!-- Legs striding -->
+        <rect class="leg-a" x="18" y="88" width="13" height="52" rx="6"/>
+        <rect class="leg-b" x="34" y="88" width="13" height="52" rx="6"/>
+      </g>
+    </g></g>`;
+
+    // Queue behind her holding hands (Wife -> Kids by height -> Dog on a lead)
+    if (familySpec.wife) {
+      svg += `<g transform="translate(382, 314)"><g class="walker-bob">
+        <g class="${leanClass}" fill="#FFFFFF">
+          <!-- Ponytail + head -->
+          <path d="M12 16 C0 18 0 34 10 38 L18 28 Z"/>
+          <circle cx="28" cy="20" r="14"/>
+          <!-- Holding protagonist's hand (front) & kid's hand (back) -->
+          <rect x="34" y="42" width="44" height="9" rx="4.5" transform="rotate(-36 36 46)"/>
+          <rect x="-14" y="50" width="34" height="9" rx="4.5" transform="rotate(-18 16 54)"/>
+          <!-- Dress / coat geometric silhouette -->
+          <path d="M16 38 H40 L48 92 H8 Z"/>
+          <rect class="leg-b" x="16" y="88" width="12" height="46" rx="6"/>
+          <rect class="leg-a" x="30" y="88" width="12" height="46" rx="6"/>
+        </g>
+      </g></g>`;
+    }
+
+    // Kids stepping down by height
+    const kidPositions = [
+      { x: 306, y: 396, s: 0.78, hair: 'pigtails' },
+      { x: 240, y: 468, s: 0.68, hair: 'bob' },
+      { x: 182, y: 532, s: 0.58, hair: 'tuft' }
+    ];
+    for (let k = 0; k < familySpec.kids; k++) {
+      const kp = kidPositions[k];
+      let hairSvg = '';
+      if (kp.hair === 'pigtails') {
+        hairSvg = `<circle cx="10" cy="18" r="7"/><circle cx="42" cy="18" r="7"/>`;
+      } else if (kp.hair === 'bob') {
+        hairSvg = `<path d="M11 18 C11 6 41 6 41 18 V30 H11 Z"/>`;
+      } else {
+        hairSvg = `<ellipse cx="26" cy="4" rx="5" ry="7"/>`;
+      }
+      svg += `<g transform="translate(${kp.x}, ${kp.y}) scale(${kp.s})"><g class="walker-bob">
+        <g class="${leanClass}" fill="#FFFFFF">
+          ${hairSvg}
+          <circle cx="26" cy="20" r="14"/>
+          <!-- Reaching forward to hold next person's hand -->
+          <rect x="34" y="42" width="52" height="10" rx="5" transform="rotate(-38 36 46)"/>
+          <!-- Reaching back -->
+          <rect x="-18" y="50" width="38" height="10" rx="5" transform="rotate(-18 16 54)"/>
+          <path d="M14 38 H38 L44 86 H8 Z"/>
+          <rect class="leg-a" x="14" y="82" width="12" height="44" rx="6"/>
+          <rect class="leg-b" x="28" y="82" width="12" height="44" rx="6"/>
+        </g>
+      </g></g>`;
+    }
+
+    // Dog on a lead behind the last kid
+    if (familySpec.dog) {
+      svg += `<g transform="translate(88, 594)"><g class="walker-bob">
+        <!-- Straight geometric lead connecting dog collar to smallest kid's hand -->
+        <line x1="68" y1="22" x2="100" y2="-28" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>
+        <g class="${leanClass}" fill="#FFFFFF">
+          <!-- Perky geometric dog tail -->
+          <polygon points="18,30 2,14 10,36"/>
+          <!-- Body -->
+          <rect x="16" y="24" width="50" height="24" rx="10"/>
+          <!-- Head + snout + floppy ear -->
+          <circle cx="64" cy="20" r="12"/>
+          <rect x="66" y="17" width="16" height="11" rx="5"/>
+          <rect x="53" y="18" width="9" height="17" rx="4.5"/>
+          <!-- Four lively legs -->
+          <rect class="leg-a" x="20" y="44" width="9" height="24" rx="4"/>
+          <rect class="leg-b" x="32" y="44" width="9" height="24" rx="4"/>
+          <rect class="leg-b" x="48" y="44" width="9" height="24" rx="4"/>
+          <rect class="leg-a" x="58" y="44" width="9" height="24" rx="4"/>
+        </g>
+      </g></g>`;
+    }
+
+    // Add a subtle dark halo shadow pill behind figures ONLY on white stripes? No — ART_OPTIONS says "no outlines, no texture".
+    // Instead, give the figures crisp contrast by using a clean light-blue/tinted asphalt contrast or keeping stripes slightly lower opacity (0.28) where figures overlap?
+    // Wait: pure white figures on pure white zebra stripes would vanish if they overlap!
+    // Solution: Zebra stripes are crisp bright white on the LEFT/RIGHT/UPPER crossing, and we put a clean black asphalt lane-strip / slight shadow offset or make the zebra stripes 460px wide while the crossing figures are bright white with a sleek dark asphalt backing? Wait: "no outlines" — so instead of outlining figures, what if the zebra stripes are bright white `#FFFFFF` and the figures are **high-contrast geometric black/asphalt with white?** No, ART_OPTIONS says: "Asphalt #17191C, white #FFFFFF: Road, stripes, figures, numbers."
+    // How do airport/road pictograms stay 100% readable on white stripes without outlines?
+    // Look at the geometry: keep the 10 white zebra stripes cleanly positioned in a bold column on the **left 2/3 or center** OR place the figures in the dark asphalt gaps / give the figures a crisp dark asphalt drop-shadow rectangle (like real sunlight shadow on asphalt!) OR make the zebra stripes crisp **#FFFFFF** with **#23272D** road gaps and render a solid dark asphalt shadow (`#17191C`, offset slightly) OR place the zebra stripes cleanly on the right/left!
+    // Even better & super faithful to "ten thick white stripes on black asphalt. She is a pictogram woman with a bun and a briefcase, walking up it":
+    // Give the stripes a bold bright `#E6ECF2` / `#FFFFFF` and place a subtle crisp dark asphalt silhouette shadow (`#0D0F12`, shifted +8px down-right, pure geometric flat shadow — just like overhead sun on a crosswalk!) underneath each white figure! That keeps ZERO outlines on the white figures while making every white figure pop off every white stripe with 100% instant readability!
+    paradeEl.innerHTML = `<g transform="translate(8, 8)" opacity="0.88" style="filter: brightness(0);">${svg}</g><g>${svg}</g>`;
+  }
+
+  function renderClock(seconds, scrollOffset, animatePop) {
+    const clamped = Math.max(0, Math.min(10, seconds));
+    const str = clamped.toFixed(1);
+    clockNumEl.innerHTML = str.split('').map(ch =>
+      ch === '.' ? `<span class="clk-dot">.</span>` : `<span class="clk-d">${ch}</span>`
+    ).join('');
+
+    const urgent = clamped < 3 && clamped > 0;
+    pedLight.classList.toggle('blinking', urgent && state.mode === 'run');
+    pedSignalIcon.innerHTML = pedLightIcon(urgent);
+
+    // Stride speed increases sharply under 3s (everyone breaks into a run!)
+    const stride = urgent ? 0.24 : 0.48;
+    stage.style.setProperty('--stride', `${stride}s`);
+
+    // Ten stripes: count of active stripes = ceil(clamped), top-down from stripe 0 (ahead)
+    // Wait: "Each second, the stripe behind her disappears. When she gains time, new stripes appear ahead of her. She stays in the same place on screen while the road slides under her, so the stripes ahead are always the time she has left."
+    // So the bottommost stripe disappears each second, leaving the remaining stripes from the top!
+    const fullCount = Math.floor(clamped);
+    const frac = clamped - fullCount;
+    const shift = (scrollOffset % STRIPE_STEP);
+
+    for (let i = 0; i < STRIPE_COUNT; i++) {
+      const s = stripeEls[i];
+      // Stripes 0 .. fullCount-1 are full width; stripe fullCount shrinks smoothly with frac
+      let active = false;
+      let width = 512;
+      if (i < fullCount) {
+        active = true;
+        width = 512;
+      } else if (i === fullCount && frac > 0.02) {
+        active = true;
+        width = Math.max(64, Math.round(512 * frac));
+      }
+
+      if (animatePop && !s.active && active) {
+        s.el.classList.remove('stripe-pop');
+        void s.el.offsetWidth;
+        s.el.classList.add('stripe-pop');
+      }
+      s.active = active;
+
+      if (active) {
+        s.el.style.display = '';
+        s.el.setAttribute('width', String(width));
+        s.el.setAttribute('x', String(360 - width / 2));
+        // Gentle road slide in #run (respecting reduced motion)
+        const dy = (state.mode === 'run' && !reducedMotion.matches) ? (shift * 0.25) : 0;
+        s.el.setAttribute('y', String((s.baseY + dy).toFixed(1)));
+      } else {
+        s.el.style.display = 'none';
+      }
+    }
+  }
+
+  function renderHud(money, income) {
+    moneyTotalEl.textContent = `$${Math.round(money).toLocaleString('en-US')}`;
+    const sign = income >= 0 ? '+' : '−';
+    incomeValEl.textContent = `${sign}$${Math.abs(Math.round(income))}/s`;
+  }
+
+  function renderButton(el, cfg) {
+    const fullClass = cfg.cost ? '' : ' full-sign';
+    const compactClass = cfg.gain.compact ? ' compact' : '';
+    let html = `<div class="sign-gain bg-${cfg.gain.res}${fullClass}${compactClass}">
+      ${iconSvg(cfg.gain.icon, '#0E1012')}
+      <span class="s-val">${cfg.gain.text}</span>
+    </div>`;
+
+    if (cfg.cost) {
+      const colorHex = cfg.cost.res === 'money' ? '#FFD100' : cfg.cost.res === 'time' ? '#4DB8FF' : '#FF7AB8';
+      html += `<div class="sign-cost edge-${cfg.cost.res}">
+        <svg class="cost-slash" viewBox="0 0 330 140" preserveAspectRatio="none" aria-hidden="true">
+          <line x1="20" y1="130" x2="310" y2="10" stroke="${colorHex}" stroke-width="14" opacity="0.45"/>
+        </svg>
+        <div class="cost-content">
+          ${iconSvg(cfg.cost.icon, colorHex)}
+          <span class="s-val">${cfg.cost.text}</span>
+        </div>
+      </div>`;
+    }
+    el.innerHTML = html;
+  }
+
+  const EARLY_PAIR = [
+    {
+      gain: { res: 'money', icon: 'coin', text: '+$180' },
+      cost: { res: 'time', icon: 'stripes', text: '−1.5s' }
+    },
+    {
+      gain: { res: 'family', icon: 'family-loop', text: '+0.25s', compact: true },
+      cost: { res: 'money', icon: 'meter', text: '−$8/s' }
+    }
+  ];
+
+  const LATE_PAIR = [
+    {
+      gain: { res: 'time', icon: 'stripes', text: '+2.0s' },
+      cost: null
+    },
+    {
+      gain: { res: 'money', icon: 'meter', text: '+$45/s', compact: true },
+      cost: { res: 'money', icon: 'coin', text: '−$600' }
+    }
+  ];
+
+  const RUN_PAIRS = [LATE_PAIR, EARLY_PAIR];
+
+  const state = {
+    mode: 'run',
+    timeLeft: 10.0,
+    money: 8600,
+    income: 120,
+    scroll: 0,
+    pairIdx: 0,
+    deadPhase: false,
+    deadTimer: 0,
+    lastTs: 0,
+    rafId: null,
+    muted: false,
+    lastUrgent: false
+  };
+
+  function updateMute() {
+    muteBtn.innerHTML = iconSvg(state.muted ? 'mute-off' : 'mute-on', '#FFFFFF');
+    muteBtn.setAttribute('aria-pressed', String(state.muted));
+  }
+  updateMute();
+  muteBtn.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    state.muted = !state.muted;
+    updateMute();
+  });
+
+  function stopLoop() {
+    if (state.rafId) { cancelAnimationFrame(state.rafId); state.rafId = null; }
+  }
+
+  function startRunCycle() {
+    state.timeLeft = 10.0;
+    state.money = 8600;
+    state.income = 120;
+    state.scroll = 0;
+    state.pairIdx = 0;
+    state.deadPhase = false;
+    state.deadTimer = 0;
+    state.lastUrgent = false;
+    deadScreen.classList.remove('visible');
+    stage.classList.add('walking');
+    stage.classList.remove('urgent-run');
+    buildParade({ wife: true, kids: 3, dog: true }, false);
+    renderButton(btnLeft, RUN_PAIRS[0][0]);
+    renderButton(btnRight, RUN_PAIRS[0][1]);
+    renderHud(state.money, state.income);
+    renderClock(state.timeLeft, 0, false);
+  }
+
+  function tick(ts) {
+    if (state.mode !== 'run') return;
+    if (!state.lastTs) state.lastTs = ts;
+    const dt = Math.min(0.1, (ts - state.lastTs) / 1000);
+    state.lastTs = ts;
+
+    if (state.deadPhase) {
+      state.deadTimer += dt;
+      if (state.deadTimer >= 3.0) startRunCycle();
+    } else {
+      state.timeLeft = Math.max(0, state.timeLeft - dt);
+      state.money += state.income * dt;
+      const urgent = state.timeLeft < 3;
+      state.scroll += dt * (urgent ? 130 : 68);
+
+      if (urgent !== state.lastUrgent) {
+        state.lastUrgent = urgent;
+        stage.classList.toggle('urgent-run', urgent);
+        buildParade({ wife: true, kids: 3, dog: true }, urgent);
+      }
+
+      renderHud(state.money, state.income);
+      renderClock(state.timeLeft, state.scroll, true);
+
+      if (state.timeLeft <= 0) {
+        state.deadPhase = true;
+        state.deadTimer = 0;
+        stage.classList.remove('walking', 'urgent-run');
+        deadScreen.classList.add('visible');
+      }
+    }
+    state.rafId = requestAnimationFrame(tick);
+  }
+
+  function applyHash() {
+    stopLoop();
+    const h = (location.hash || '#run').replace('#', '').toLowerCase();
+    state.mode = (h === 'early' || h === 'late' || h === 'dead' || h === 'run') ? h : 'run';
+
+    if (state.mode === 'early') {
+      deadScreen.classList.remove('visible');
+      stage.classList.remove('walking', 'urgent-run');
+      renderHud(1240, 34);
+      renderClock(7.4, 0, false);
+      buildParade({ wife: true, kids: 1, dog: false }, false);
+      renderButton(btnLeft, EARLY_PAIR[0]);
+      renderButton(btnRight, EARLY_PAIR[1]);
+    } else if (state.mode === 'late') {
+      deadScreen.classList.remove('visible');
+      stage.classList.remove('walking');
+      stage.classList.add('urgent-run');
+      renderHud(8600, 120);
+      renderClock(2.1, 0, false);
+      buildParade({ wife: true, kids: 3, dog: true }, true);
+      renderButton(btnLeft, LATE_PAIR[0]);
+      renderButton(btnRight, LATE_PAIR[1]);
+    } else if (state.mode === 'dead') {
+      stage.classList.remove('walking', 'urgent-run');
+      renderHud(5000, 0);
+      renderClock(0, 0, false);
+      deadScreen.classList.add('visible');
+    } else {
+      state.lastTs = 0;
+      startRunCycle();
+      state.rafId = requestAnimationFrame(tick);
+    }
+  }
+
+  function handlePress(btnEl) {
+    btnEl.classList.add('pressed');
+    setTimeout(() => btnEl.classList.remove('pressed'), 100);
+    if (state.mode !== 'run' || state.deadPhase) return;
+    state.timeLeft = Math.min(10.0, state.timeLeft + 2.0);
+    state.money += 180;
+    state.pairIdx = (state.pairIdx + 1) % RUN_PAIRS.length;
+    renderButton(btnLeft, RUN_PAIRS[state.pairIdx][0]);
+    renderButton(btnRight, RUN_PAIRS[state.pairIdx][1]);
+    renderClock(state.timeLeft, state.scroll, true);
+    renderHud(state.money, state.income);
+  }
+
+  btnLeft.addEventListener('pointerdown', (e) => { e.preventDefault(); handlePress(btnLeft); });
+  btnRight.addEventListener('pointerdown', (e) => { e.preventDefault(); handlePress(btnRight); });
+  againBtn.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    againBtn.classList.add('pressed');
+    setTimeout(() => againBtn.classList.remove('pressed'), 100);
+    if (state.mode === 'run') startRunCycle();
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') handlePress(btnLeft);
+    if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') handlePress(btnRight);
+    if ((e.key === ' ' || e.key === 'Enter') && state.mode === 'run' && state.deadPhase) startRunCycle();
+  });
+
+  window.addEventListener('hashchange', applyHash);
+  applyHash();
+})();
+</script>
+</body>
+</html>
