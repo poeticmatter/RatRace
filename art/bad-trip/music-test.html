@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bad Trip — Gnossienne No. 1 Darkwave Soundtrack</title>
+<style>
+  @font-face {
+    font-family: 'Work Sans';
+    src: url('fonts/WorkSans-700.woff2') format('woff2');
+    font-weight: 700;
+    font-display: block;
+  }
+  @font-face {
+    font-family: 'Work Sans';
+    src: url('fonts/WorkSans-900.woff2') format('woff2');
+    font-weight: 900;
+    font-display: block;
+  }
+  @font-face {
+    font-family: 'IBM Plex Mono';
+    src: url('fonts/IBMPlexMono-400.woff2') format('woff2');
+    font-weight: 400;
+    font-display: block;
+  }
+  @font-face {
+    font-family: 'IBM Plex Mono';
+    src: url('fonts/IBMPlexMono-700.woff2') format('woff2');
+    font-weight: 700;
+    font-display: block;
+  }
+
+  :root {
+    --plum: #2B1238;
+    --plum-deep: #15081D;
+    --acid: #B6F23C;
+    --violet: #8A3FFC;
+    --money: #FFE04A;
+    --time: #58E1F5;
+    --family: #FF7F9F;
+    --cream: #F6EFE2;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: radial-gradient(ellipse at top, #351647 0%, var(--plum-deep) 70%);
+    color: var(--cream);
+    font-family: 'Work Sans', sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+
+  .card {
+    width: 100%;
+    max-width: 660px;
+    background: rgba(34, 13, 46, 0.92);
+    border: 3px solid #D9B15F;
+    border-radius: 20px;
+    padding: 28px 28px 24px;
+    box-shadow: 0 20px 48px rgba(0, 0, 0, 0.55);
+  }
+
+  .eyebrow {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--time);
+    margin: 0 0 6px;
+  }
+
+  h1 {
+    margin: 0 0 6px;
+    font-weight: 900;
+    font-size: 30px;
+    letter-spacing: -0.5px;
+    color: var(--cream);
+  }
+
+  .subtitle {
+    margin: 0 0 20px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    color: #C9B7D6;
+    line-height: 1.5;
+  }
+
+  #scope {
+    width: 100%;
+    height: 136px;
+    background: #13071B;
+    border: 2px solid #593275;
+    border-radius: 12px;
+    display: block;
+    margin-bottom: 16px;
+  }
+
+  .status-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    color: #D7C5E3;
+    margin-bottom: 18px;
+    padding: 8px 12px;
+    background: #1C0B27;
+    border-radius: 8px;
+  }
+  .status-bar strong { color: var(--money); }
+
+  .transport {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  button {
+    font-family: 'Work Sans', sans-serif;
+    font-weight: 900;
+    cursor: pointer;
+    border-radius: 12px;
+    border: 2px solid transparent;
+    transition: transform 0.07s ease, opacity 0.15s ease;
+  }
+  button:active { transform: scale(0.97); }
+
+  #play-btn {
+    flex: 1.4;
+    height: 56px;
+    font-size: 20px;
+    background: var(--money);
+    color: var(--plum);
+    border-color: #FFF4B8;
+  }
+  #play-btn.playing {
+    background: var(--family);
+    color: #1A081F;
+    border-color: #FFD1DE;
+  }
+
+  #cycle-btn {
+    flex: 1;
+    height: 56px;
+    font-size: 15px;
+    background: #2E1440;
+    color: var(--time);
+    border-color: var(--time);
+  }
+  #cycle-btn.active {
+    background: var(--time);
+    color: #14081D;
+  }
+
+  .section-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #B69EC9;
+    margin: 0 0 8px;
+  }
+
+  .stages {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+  .stage-btn {
+    padding: 10px 6px;
+    background: #230E31;
+    color: var(--cream);
+    border: 2px solid #593375;
+    font-size: 13px;
+    line-height: 1.25;
+  }
+  .stage-btn span {
+    display: block;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 400;
+    opacity: 0.78;
+    margin-top: 2px;
+  }
+  .stage-btn.active {
+    background: var(--violet);
+    border-color: var(--acid);
+    color: #FFFFFF;
+  }
+  .stage-btn[data-stage="dead"].active {
+    background: #CFC8BA;
+    border-color: #FAF8F2;
+    color: #201E1B;
+  }
+
+  .sliders {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+  .slider-box {
+    background: #1C0B27;
+    border: 1px solid #4A2763;
+    border-radius: 10px;
+    padding: 10px 14px;
+  }
+  .slider-head {
+    display: flex;
+    justify-content: space-between;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    margin-bottom: 8px;
+  }
+  .slider-head strong { color: var(--time); }
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--money);
+    cursor: pointer;
+  }
+
+  .sfx-row {
+    display: flex;
+    gap: 8px;
+  }
+  .sfx-btn {
+    flex: 1;
+    padding: 10px;
+    font-size: 13px;
+    background: #230E31;
+    border: 2px solid #4E2B69;
+    color: var(--cream);
+  }
+</style>
+</head>
+<body>
+<main class="card">
+  <p class="eyebrow">Direction 5 · Bad Trip · Web Audio Synth</p>
+  <h1>Gnossienne No. 1 — Darkwave</h1>
+  <p class="subtitle">Programmatic 32-bar composition in F minor / F Dorian #4. Zero audio files, zero network calls. Reacts across all 4 metamorphosis stages and cuts dry on death.</p>
+
+  <canvas id="scope" width="600" height="136"></canvas>
+
+  <div class="status-bar">
+    <span id="section-readout">Ready · Press Play</span>
+    <span id="bar-readout">Bar <strong>1</strong> / 32</span>
+  </div>
+
+  <div class="transport">
+    <button id="play-btn" type="button">Play Track</button>
+    <button id="cycle-btn" type="button">Simulate 10s Run</button>
+  </div>
+
+  <p class="section-label">Surreal Stage (reactive layers)</p>
+  <div class="stages">
+    <button class="stage-btn active" data-stage="1" type="button">1 · Calm<span>&gt;8s · Satie</span></button>
+    <button class="stage-btn" data-stage="2" type="button">2 · Sag<span>5–8s · Pulse</span></button>
+    <button class="stage-btn" data-stage="3" type="button">3 · Acid<span>2–5s · Snare</span></button>
+    <button class="stage-btn" data-stage="4" type="button">4 · Maze<span>&lt;2s · Surge</span></button>
+    <button class="stage-btn" data-stage="dead" type="button">Death<span>Sober cut</span></button>
+  </div>
+
+  <div class="sliders">
+    <div class="slider-box">
+      <div class="slider-head"><span>Tempo</span><strong id="bpm-val">106 BPM</strong></div>
+      <input id="bpm-slider" type="range" min="84" max="128" value="106">
+    </div>
+    <div class="slider-box">
+      <div class="slider-head"><span>Darkwave Intensity</span><strong id="mix-val">100%</strong></div>
+      <input id="mix-slider" type="range" min="0" max="100" value="100">
+    </div>
+  </div>
+
+  <p class="section-label">Audition Mouth-Swallow SFX</p>
+  <div class="sfx-row">
+    <button class="sfx-btn" data-sfx="money" type="button">Money Swallow</button>
+    <button class="sfx-btn" data-sfx="time" type="button">Time Swallow</button>
+    <button class="sfx-btn" data-sfx="family" type="button">Family Swallow</button>
+  </div>
+</main>
+
+<script src="music.js"></script>
+<script>
+(function () {
+  const M = window.BadTripMusic;
+  const playBtn = document.getElementById('play-btn');
+  const cycleBtn = document.getElementById('cycle-btn');
+  const stageBtns = document.querySelectorAll('.stage-btn');
+  const bpmSlider = document.getElementById('bpm-slider');
+  const bpmVal = document.getElementById('bpm-val');
+  const mixSlider = document.getElementById('mix-slider');
+  const mixVal = document.getElementById('mix-val');
+  const sectionReadout = document.getElementById('section-readout');
+  const barReadout = document.getElementById('bar-readout');
+  const canvas = document.getElementById('scope');
+  const g2d = canvas.getContext('2d');
+
+  let playing = false;
+  let simInterval = null;
+  let simTime = 10.0;
+
+  function setActiveStageBtn(val) {
+    stageBtns.forEach(b => b.classList.toggle('active', b.dataset.stage === String(val)));
+  }
+
+  function stopSim() {
+    if (simInterval) { clearInterval(simInterval); simInterval = null; }
+    cycleBtn.classList.remove('active');
+    cycleBtn.textContent = 'Simulate 10s Run';
+  }
+
+  playBtn.addEventListener('click', () => {
+    if (!playing) {
+      M.unlock();
+      M.setMuted(false);
+      M.setDead(false);
+      M.start();
+      playing = true;
+      playBtn.classList.add('playing');
+      playBtn.textContent = 'Stop Track';
+    } else {
+      stopSim();
+      M.stop();
+      playing = false;
+      playBtn.classList.remove('playing');
+      playBtn.textContent = 'Play Track';
+    }
+  });
+
+  stageBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      stopSim();
+      const s = btn.dataset.stage;
+      setActiveStageBtn(s);
+      M.unlock();
+      if (s === 'dead') {
+        M.setDead(true);
+      } else {
+        M.setStage(Number(s));
+        if (playing) M.setDead(false);
+      }
+    });
+  });
+
+  cycleBtn.addEventListener('click', () => {
+    if (simInterval) { stopSim(); return; }
+    M.unlock();
+    M.setMuted(false);
+    M.setDead(false);
+    M.start();
+    playing = true;
+    playBtn.classList.add('playing');
+    playBtn.textContent = 'Stop Track';
+    simTime = 10.0;
+    cycleBtn.classList.add('active');
+    simInterval = setInterval(() => {
+      simTime -= 0.1;
+      if (simTime > 0) {
+        M.setTimeLeft(simTime);
+        const st = simTime > 8 ? 1 : simTime >= 5 ? 2 : simTime >= 2 ? 3 : 4;
+        setActiveStageBtn(st);
+        cycleBtn.textContent = `Simulating: ${simTime.toFixed(1)}s`;
+      } else {
+        M.setDead(true);
+        setActiveStageBtn('dead');
+        cycleBtn.textContent = 'Dead (sober cut)';
+        setTimeout(() => {
+          if (simInterval) {
+            simTime = 10.0;
+            M.setDead(false);
+          }
+        }, 2200);
+        simTime = 99; // pause decrement during dead hold
+      }
+    }, 100);
+  });
+
+  bpmSlider.addEventListener('input', () => {
+    bpmVal.textContent = `${bpmSlider.value} BPM`;
+    M.setBpm(Number(bpmSlider.value));
+  });
+
+  mixSlider.addEventListener('input', () => {
+    mixVal.textContent = `${mixSlider.value}%`;
+    M.setDarkwaveMix(Number(mixSlider.value) / 100);
+  });
+
+  document.querySelectorAll('.sfx-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      M.unlock();
+      M.playPick(btn.dataset.sfx);
+    });
+  });
+
+  const SECTIONS = [
+    'A · Gnossienne No. 1 Theme',
+    'B · F Dorian #4 Climb',
+    'C · Desert Darkwave Bridge',
+    'D · Haunted Octave Reprise'
+  ];
+
+  function drawScope() {
+    requestAnimationFrame(drawScope);
+    const st = M.getState();
+    const secIdx = Math.floor((st.bar - 1) / 8) % 4;
+    barReadout.innerHTML = `Bar <strong>${st.bar}</strong> / 32`;
+    sectionReadout.textContent = st.dead ? 'Dead · Cold Office Silence'
+      : st.running ? `${SECTIONS[secIdx]} · Stage ${st.stage}`
+      : 'Paused · Press Play';
+
+    g2d.fillStyle = '#13071B';
+    g2d.fillRect(0, 0, canvas.width, canvas.height);
+
+    // Subtle horizontal horizon rule
+    g2d.strokeStyle = 'rgba(217, 177, 95, 0.2)';
+    g2d.lineWidth = 1;
+    g2d.beginPath();
+    g2d.moveTo(0, canvas.height / 2);
+    g2d.lineTo(canvas.width, canvas.height / 2);
+    g2d.stroke();
+
+    if (!playing && !st.running) return;
+    const an = M.getAnalyser();
+    if (!an) return;
+    const buf = new Uint8Array(an.fftSize);
+    an.getByteTimeDomainData(buf);
+
+    const colors = ['#58E1F5', '#FFE04A', '#FF7F9F', '#B6F23C'];
+    g2d.strokeStyle = st.dead ? '#CFC8BA' : colors[(st.stage - 1) % 4];
+    g2d.lineWidth = 2.5;
+    g2d.beginPath();
+    const slice = canvas.width / buf.length;
+    for (let i = 0; i < buf.length; i++) {
+      const v = (buf[i] - 128) / 128;
+      const y = canvas.height / 2 + v * (canvas.height * 0.44);
+      if (i === 0) g2d.moveTo(0, y);
+      else g2d.lineTo(i * slice, y);
+    }
+    g2d.stroke();
+  }
+  drawScope();
+})();
+</script>
+</body>
+</html>

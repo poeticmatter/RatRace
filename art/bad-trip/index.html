@@ -670,6 +670,7 @@
   </section>
 </div>
 
+<script src="music.js"></script>
 <script>
 (function () {
   const stage = document.getElementById('stage');
@@ -765,6 +766,9 @@
 
     stage.style.setProperty('--breathe-dur', stageIdx >= 2 ? '5.5s' : '7.5s');
     stage.classList.toggle('reaching', clamped <= 2.2 && clamped > 0);
+    if (window.BadTripMusic) {
+      window.BadTripMusic.setTimeLeft(clamped);
+    }
   }
 
   /* --- FLOATING GILDED SURREALIST FAMILY FRAMES --- */
@@ -1043,8 +1047,19 @@
     deadTimer: 0,
     lastTs: 0,
     rafId: null,
-    muted: false
+    muted: false,
+    audioUnlocked: false
   };
+
+  function ensureAudioStarted() {
+    if (!window.BadTripMusic) return;
+    window.BadTripMusic.unlock();
+    state.audioUnlocked = true;
+    window.BadTripMusic.setMuted(state.muted);
+    if (state.mode === 'run' && !state.deadPhase && !state.muted) {
+      window.BadTripMusic.start();
+    }
+  }
 
   function updateMute() {
     muteBtn.innerHTML = state.muted
@@ -1055,8 +1070,21 @@
   updateMute();
   muteBtn.addEventListener('pointerdown', (e) => {
     e.preventDefault();
+    e.stopPropagation();
     state.muted = !state.muted;
     updateMute();
+    if (window.BadTripMusic) {
+      window.BadTripMusic.unlock();
+      state.audioUnlocked = true;
+      window.BadTripMusic.setMuted(state.muted);
+      if (!state.muted && !state.deadPhase) {
+        window.BadTripMusic.start();
+      }
+    }
+  });
+  // First tap anywhere unlocks audio on mobile & desktop
+  stage.addEventListener('pointerdown', () => {
+    if (!state.audioUnlocked) ensureAudioStarted();
   });
 
   function stopLoop() {
@@ -1077,6 +1105,9 @@
     renderMouthButton(btnRight, RUN_PAIRS[0][1]);
     renderHud(state.money, state.income);
     renderClockAndStage(state.timeLeft);
+    if (window.BadTripMusic && state.audioUnlocked && !state.muted) {
+      window.BadTripMusic.setDead(false);
+    }
   }
 
   function tick(ts) {
@@ -1099,6 +1130,9 @@
         state.deadTimer = 0;
         stage.classList.remove('tripping');
         deadScreen.classList.add('visible');
+        if (window.BadTripMusic && state.audioUnlocked) {
+          window.BadTripMusic.setDead(true);
+        }
       }
     }
     state.rafId = requestAnimationFrame(tick);
@@ -1137,9 +1171,14 @@
     }
   }
 
-  function handlePress(btnEl) {
+  function handlePress(btnEl, sideIdx) {
+    ensureAudioStarted();
     if (!reducedMotion.matches) {
       btnEl.classList.add('swallow');
+    }
+    if (window.BadTripMusic && !state.muted) {
+      const cfg = RUN_PAIRS[state.pairIdx][sideIdx] || RUN_PAIRS[0][0];
+      window.BadTripMusic.playPick(cfg.gain.res);
     }
     setTimeout(() => {
       btnEl.classList.remove('swallow');
@@ -1156,18 +1195,19 @@
     renderHud(state.money, state.income);
   }
 
-  btnLeft.addEventListener('pointerdown', (e) => { e.preventDefault(); handlePress(btnLeft); });
-  btnRight.addEventListener('pointerdown', (e) => { e.preventDefault(); handlePress(btnRight); });
+  btnLeft.addEventListener('pointerdown', (e) => { e.preventDefault(); handlePress(btnLeft, 0); });
+  btnRight.addEventListener('pointerdown', (e) => { e.preventDefault(); handlePress(btnRight, 1); });
   againBtn.addEventListener('pointerdown', (e) => {
     e.preventDefault();
+    ensureAudioStarted();
     againBtn.classList.add('pressed');
     setTimeout(() => againBtn.classList.remove('pressed'), 120);
     if (state.mode === 'run') startRunCycle();
   });
 
   window.addEventListener('keydown', (e) => {
-    if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') handlePress(btnLeft);
-    if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') handlePress(btnRight);
+    if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') handlePress(btnLeft, 0);
+    if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') handlePress(btnRight, 1);
     if ((e.key === ' ' || e.key === 'Enter') && state.mode === 'run' && state.deadPhase) startRunCycle();
   });
 
