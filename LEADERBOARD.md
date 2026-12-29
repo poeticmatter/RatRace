@@ -1,0 +1,31 @@
+# Leaderboard
+
+The game never sends a score. It sends when each button was pressed, and the server plays the run again with the same rules to work out the score.
+
+1. Before a run, the server hands out a **ticket**: a run id and the random seed that decides every offer.
+2. On the first pick, the game tells the server the clock has started.
+3. At death, the game sends its list of picks. The server replays them, checks that the run took about as long as it should have, saves the score and answers with the place.
+4. Players sign with three letters. The board shows each player's best run.
+
+A ticket works once. Runs with tuned numbers, or started without a connection, are not ranked. The game is fully playable without the server.
+
+## What it can't stop
+
+A program that reads the offers and really plays them, or one that slows the game by a little. Runs with inhumanly fast or even timing get `is_suspicious`, but still show. To take a run off the board, set `is_hidden` to true on its row in `ratrace_runs`.
+
+## Where things are
+
+| | |
+|---|---|
+| `js/rules.js` | The rules, run by both the game and the server |
+| `js/leaderboard.js` | The game's side |
+| `supabase/functions/ratrace-leaderboard/` | The server |
+| `supabase/migrations/` | The table, in the shared `game-lab` Supabase project (`zavdrnttsfcupopdidda`) |
+
+## After any rule or number change
+
+**Deploy the server again**, with "Verify JWT" off. Until then the game says "The leaderboard is being updated" and runs are not ranked. Nothing else needs changing: the game and server compare a code calculated from the rules, and each version of the rules gets its own empty board.
+
+`game-lab` must stay active until judging ends on 7 January 2027. Supabase pauses free projects that go unused.
+
+Tests: `node --test`

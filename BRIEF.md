@@ -9,7 +9,7 @@ A two-button push-your-luck game for Slapjam #4. The theme is **10 Seconds**. `i
 - Aurore is the designer. Rules, numbers, names and all obituary text are her decisions. Suggest and ask; don't change them on your own.
 - Make one rule change at a time, so she can feel what each one does.
 - She plays before anything gets rebalanced. Simulations are fine for diagnosing a problem she has found, not for driving the design.
-- Keep every tunable number in one place with a slider, as it is now. Hide the panel in the jam build.
+- Keep every tunable number in one place with a slider, as it is now (`js/rules.js`). Hide the panel in the jam build.
 - Keep `DESIGN_JOURNAL.md`, noting who made each decision (Aurore or Claude).
 
 ## The game
@@ -78,7 +78,8 @@ Raised but not decided: debt, a "retire" exit you can buy with a rising price, l
 ## Before uploading
 
 - [ ] Tuning panel hidden
-- [ ] No network requests
+- [ ] No network requests except the leaderboard
+- [ ] Leaderboard server deployed with the final rules (see `LEADERBOARD.md`), and a real run appears on it
 - [ ] Mashing still loses to thinking
 - [ ] Sound starts on a phone after the first tap, and mute works
 - [ ] Played on a real phone, inside the itch.io page, in a private window
