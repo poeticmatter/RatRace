@@ -34,7 +34,7 @@ All the pictures together must stay **under 12 MB**. Use WebP or JPG at about 80
 
 **She is always a woman, and always the same woman.** Every pose and stage must be recognisable as her: same face, hair and blazer.
 
-**Spouses can be any gender.** Make 8 women, 8 men and 8 non-binary people. This replaces the old "no men" rule for spouses only.
+**Spouses can be any gender.** Make 8 women, 8 men and 8 non-binary people. The old "no men" rule is gone, for spouses and for children.
 
 **Everyone should look like a different person.** Across the spouses and children, vary age, skin colour, face shape, body size, hair, clothes and culture. Include glasses, grey hair, headscarves, freckles, hearing aids, wheelchairs and so on, as ordinary details and never as a joke. No two should be mistaken for each other at 60 px wide. Don't make them all young, thin or glamorous, and don't base anyone on a real person.
 
@@ -54,7 +54,7 @@ Each of the 16 children is **one person painted three times**, and must be recog
 
 - The player must tell good from bad at 60 px without relying on colour. Good: open, bright, leaning towards her. Bad: turned away, slouching, a clock being eaten or hidden.
 - "Bad" should be funny, not cruel.
-- Children are girls or non-binary, at every age.
+- Children can be any gender: a mix of girls, boys and non-binary children, who stay the same gender when they grow up. Don't make "bad" lean towards any one gender.
 - **Still costs money** is a separate small mark laid over a grown child of either kind: an open hand sticking out of the picture frame. One file.
 
 ## 4. Buttons: four fixed rows

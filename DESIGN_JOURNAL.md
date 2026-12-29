@@ -31,3 +31,4 @@ Slapjam #4, theme "10 Seconds". Decisions made before 2026-12-29 are in `BRIEF.m
 - **Many different spouses and children, many variations of the art, and surreal animations made by bending the paintings in code.** AURORE.
 - **The cat works exactly like the dog, and she can have one of each. A marriage is called wife, husband or spouse at random.** CLAUDE.
 - **Aurore has no more capacity to playtest, so these are the last planned rule changes.** CLAUDE's reading, for Aurore to correct.
+- **Children can be any gender too, including boys.** AURORE.

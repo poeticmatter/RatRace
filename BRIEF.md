@@ -79,7 +79,7 @@ Raised but not decided: debt, a "retire" exit you can buy with a rising price, l
 - Bundle the font. The prototype loads Rubik from Google Fonts.
 - Buttons respond on press, not on release. Keep that.
 - "Again" is always one tap away, and the obituary stays at two or three lines. It has a half-second lock so a last frantic tap doesn't skip it.
-- The protagonist is always a woman. Spouses can be any gender. Everyone else is a woman, non-binary or non-human.
+- The protagonist is always a woman. Spouses and children can be any gender.
 - Judging gives equal weight to Fun, Visual Appeal and Theme Following, so 10 seconds should be obvious on screen.
 - The jam page is https://itch.io/jam/slapjam-ai-4
 
