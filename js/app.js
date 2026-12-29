@@ -91,18 +91,22 @@ function celebrate(option) {
 const hasTunedNumbers = () => Object.keys(Rules.DEFAULT_SETTINGS).some(id => settings[id] !== Rules.DEFAULT_SETTINGS[id]);
 const lifeMsNow = () => Math.floor(performance.now() - session.startedAt);
 
-function fresh() {
+function dealRun() {
   const ticket = hasTunedNumbers() ? null : leaderboard.takeTicket();
   const seed = ticket?.seed ?? crypto.getRandomValues(new Uint32Array(1))[0];
   run = Rules.createRun(seed, settings);
   session = { seed, ticket, startedAt: 0, picks: [], isRunning: false };
+  drawPair();
+  draw();
+}
+
+function fresh() {
+  dealRun();
   runCount++;
   $('game').classList.remove('over', 'playing');
   $('runs').textContent = 'Run ' + runCount + (best ? ' · Best ' + money(best) : '');
   $('note').textContent = runCount === 1 ? FIRST_RUN_NOTE : 'The clock starts on your first pick.';
   showPlace('');
-  drawPair();
-  draw();
 }
 
 function begin() {
@@ -288,9 +292,17 @@ $('reset').onclick = () => {
   buildKnobs();
 };
 
+/** Deals the untouched first run again if its ticket came too late, so that it can still be ranked. */
+function adoptLateTicket() {
+  const isUntouched = run && !session.isRunning && !run.isDead;
+  if (isUntouched && !session.ticket) dealRun();
+}
+
 // The seed decides the first pair, so wait briefly for a ticket before dealing it.
 const wait = duration => new Promise(resolve => setTimeout(resolve, duration));
 buildKnobs();
 requestAnimationFrame(frame);
-Promise.race([leaderboard.fetchTickets(), wait(LONGEST_WAIT_FOR_TICKET_MS)]).then(fresh);
+const firstTickets = leaderboard.fetchTickets();
+Promise.race([firstTickets, wait(LONGEST_WAIT_FOR_TICKET_MS)]).then(fresh);
+firstTickets.then(adoptLateTicket);
 }
