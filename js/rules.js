@@ -31,6 +31,7 @@ globalThis.RatRaceRules = (() => {
     { id: 'single', label: 'How often a baby is offered when single', value: 8, min: 0, max: 50, step: 1, format: percent },
     { id: 'childhood', label: 'How long a child takes to grow up', value: 8, min: 1, max: 30, step: 1, format: value => value + ' picks' },
     { id: 'goodkid', label: 'How often a child turns out well', value: 60, min: 0, max: 100, step: 5, format: percent },
+    { id: 'dependent', label: 'How often a grown child still costs money', value: 35, min: 0, max: 100, step: 5, format: percent },
     { id: 'dog', label: 'How often a dog is offered', value: 5, min: 0, max: 50, step: 1, format: percent },
     { id: 'warm', label: 'How much time family gives or takes', value: 100, min: 0, max: 300, step: 25, format: percent },
     { id: 'upkeep', label: 'What family costs', value: 100, min: 0, max: 300, step: 25, format: percent },
@@ -266,7 +267,7 @@ globalThis.RatRaceRules = (() => {
       dollars: 0,
       income: 0,                            // dollars per pick
       marriage: null,                       // { picks, babies } with the current wife
-      children: [],                         // { picks, income, outcome }: outcome is null until grown, then 'good' or 'bad'
+      children: [],                         // { picks, income, outcome }: income is what they cost, outcome is null until grown, then 'good' or 'bad'
       family: { wife: 0, kid: 0, dog: 0 },  // how many of each she has now
       picks: 0,
       isDead: false,
@@ -286,12 +287,16 @@ globalThis.RatRaceRules = (() => {
     if (run.timeLeftMs === 0) run.isDead = true;
   }
 
-  /** One pick older. Those who grow up stop costing money and turn out well or badly. */
+  /** One pick older. Those who grow up turn out well or badly, and separately may go on costing money. */
   function ageChildren(run) {
     for (const child of run.children) {
       if (child.outcome !== null || ++child.picks < run.settings.childhood) continue;
       child.outcome = nextRandom(run) < run.settings.goodkid / 100 ? 'good' : 'bad';
-      run.income -= child.income;
+      const isIndependent = nextRandom(run) >= run.settings.dependent / 100;
+      if (isIndependent) {
+        run.income -= child.income;
+        child.income = 0;
+      }
     }
   }
 

@@ -27,7 +27,7 @@ The metaphor is the rat race: work gives you money, people give you life.
 - Income and family time are included in the numbers on the buttons, never added separately. With +350 income, a −500 choice shows −150.
 - A wife costs time and money at once and nothing later. Her time boost fades, and starts fresh with each marriage.
 - Each baby with the same wife makes the next one rarer. Divorce brings the chance back. Babies can also come when single.
-- A child costs money until it grows up. Then it gives or takes time for the rest of the run, at random.
+- A child costs money until it grows up. Then it gives or takes time for the rest of the run, at random. Separately, it may go on costing money. It never gives money.
 - The run ends in a tiny obituary, with a "survived by" line. Her reference line: "survived by her wife, three kids, and a dog who inherited her estate of $5000".
 
 ### How the prototype works now
@@ -43,7 +43,7 @@ The numbers are Claude's placeholders.
 | 💍 Wife | One at a time, when affordable. +0.8s per pick on the wedding day, shrinking 5% with each pick of the marriage |
 | 💔 Divorce | 6% of pairs while married, with 3 seconds or more left. A little time, alimony per pick for the rest of the run, and the wife with her boost. Always against another loss: 2.5 to 4 seconds, or a one-off bill |
 | 👶 Babies | 30% of pairs for newlyweds, halved by each baby with that wife. 8% when single. No limit |
-| Children | Cost $ per pick and give +0.1s for 8 picks, then grow up: 60% 😇 +0.35s per pick, 40% 😈 −0.25s per pick, and no more cost |
+| Children | Cost $ per pick and give +0.1s for 8 picks, then grow up: 60% 😇 +0.35s per pick, 40% 😈 −0.25s per pick. Separately, 35% go on costing the same money (💸) |
 | 🐕 Dog | One at most. Cheap $ per pick, +0.1s per pick |
 | ↻ | "On every pick". Boosts shrink 2% per pick, losses don't, so nobody is immortal |
 | Fatal picks | A pick that takes you to zero still pays its money (switchable) |

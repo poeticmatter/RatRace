@@ -25,3 +25,4 @@ Slapjam #4, theme "10 Seconds". Decisions made before 2026-12-29 are in `BRIEF.m
 - **Income is paid per pick, and money nearly always costs time so that mashing doesn't win. Growing up is a permanent change. Each marriage starts with a full, faster-fading boost.** AURORE, choosing from Claude's suggestions.
 - **Babies can also come when single.** AURORE, against Claude's suggestion of only while married.
 - **All the numbers, the dog working like a child that never grows up, no limit on kids, time always on offer under 2 seconds, and the 😇 and 😈 placeholders.** CLAUDE, waiting for Aurore to play it.
+- **A grown child may also go on costing money, separately from giving or taking time. It never gives money.** AURORE. The 35% chance, the same cost as in childhood, and the 💸 placeholder: CLAUDE, waiting for Aurore to play it.

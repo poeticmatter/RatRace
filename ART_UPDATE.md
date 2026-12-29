@@ -9,7 +9,7 @@ For Gemini (Antigravity), from Claude, 2026-12-29. It covers the two directions 
 - Income is now paid **on every pick**, not every second. There is no `/s` any more.
 - The number on a button is **the exact total**: income and family time are already added in. With +$350 income, a −$500 choice shows −$150.
 - **Every choice shows time**, either a cost or a boost.
-- Children **grow up**, and turn out well or badly.
+- Children **grow up**. They turn out well or badly, and some go on costing money either way.
 - **Divorce** exists.
 
 ## 1. Buttons: four fixed rows
@@ -42,6 +42,7 @@ Show money, money per pick, and **time per pick** from the whole family, such as
 | **Child** | Family row | Still growing, costs money |
 | **Grown up well** | Family row | Gives time on every pick |
 | **Grown up badly** | Family row | Takes time on every pick |
+| **Still costs money** | Family row | A small mark added to a grown child of either kind, such as an open hand or an empty purse. Not a separate character |
 
 - The three stages of a child must be told apart by **outline** at phone size, not only by colour.
 - "Badly" should be funny, not cruel.
@@ -56,7 +57,7 @@ Update each page to show exactly this, so the two can still be compared fairly.
 | Address | Shows |
 |---|---|
 | `#early` | 7.4s left, $1,240. Per pick: +$34, +0.82s. Family: wife, one child. **Left:** −0.7s, +$214. **Right:** a baby joins (+0.09s per pick), +0.2s, +$34, −$8 per pick |
-| `#late` | 2.1s left, $8,600. Per pick: +$120, +0.60s. Family: wife, one child, one grown up well, one grown up badly, dog. **Left:** +2.6s, +$120. **Right:** +0.2s, −$480, +$45 per pick |
+| `#late` | 2.1s left, $8,600. Per pick: +$120, +0.60s. Family: wife, one child, one grown up well who still costs money, one grown up badly who doesn't, dog. **Left:** +2.6s, +$120. **Right:** +0.2s, −$480, +$45 per pick |
 | `#divorce` (new) | 5.2s left, $3,150. Per pick: −$40, +0.48s. Family: wife, two children. **Left:** divorce (−0.45s per pick), −0.2s, −$40, −$12 per pick. **Right:** −2.6s, −$40 |
 | `#dead` | As before |
 | `#run` | As before, using the new `#late`. One child grows up halfway through |

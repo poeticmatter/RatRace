@@ -188,23 +188,39 @@ test('a new marriage starts at the full boost and fades', () => {
   assert.ok(later < onTheWeddingDay / 2);
 });
 
-test('a child who grows up stops costing money and turns out well or badly', () => {
-  for (const [goodkid, outcome] of [[100, 'good'], [0, 'bad']]) {
-    const settings = { ...DEFAULT_SETTINGS, goodkid, childhood: 1 };
-    const run = SEEDS.map(seed => runOffered(seed, option => option.member === 'kid', settings)).find(Boolean);
-    run.timeLeftMs = 9_000;
-    const { income } = run;
-    pick(run, sideWith(run, option => option.member === 'kid'));
-    const [child] = run.children;
-    assert.equal(child.outcome, null);
-    const boostAsChild = familyBoost(run);
-    const nextSide = longerSide(run);
-    const { income: change } = run.pair[nextSide];
-    pick(run, nextSide);
-    assert.equal(child.outcome, outcome);
-    assert.equal(run.income, income + change);
-    if (!run.pair.some(option => option.member)) assert.ok(outcome === 'good' ? familyBoost(run) > boostAsChild - .1 : familyBoost(run) < boostAsChild);
+/** A run in which one child has just grown up under these settings, and the income that pick should leave. */
+function growOneChild(chances) {
+  const settings = { ...DEFAULT_SETTINGS, childhood: 1, ...chances };
+  const run = SEEDS.map(seed => runOffered(seed, option => option.member === 'kid', settings)).find(Boolean);
+  run.timeLeftMs = 9_000;
+  pick(run, sideWith(run, option => option.member === 'kid'));
+  const [child] = run.children;
+  const cost = child.income;
+  assert.equal(child.outcome, null);
+  assert.ok(cost < 0);
+  const side = longerSide(run);
+  const incomeIfStillCosting = run.income + run.pair[side].income;
+  pick(run, side);
+  return { run, child, cost, incomeIfStillCosting };
+}
+
+test('a grown child gives or takes time, whether or not they still cost money', () => {
+  for (const dependent of [0, 100]) {
+    assert.equal(growOneChild({ goodkid: 100, dependent }).child.outcome, 'good');
+    assert.equal(growOneChild({ goodkid: 0, dependent }).child.outcome, 'bad');
   }
+  const boostOf = outcome => familyBoost({ ...createRun(1), children: [{ picks: 8, income: 0, outcome }] });
+  assert.ok(boostOf('good') > boostOf(null));
+  assert.ok(boostOf('bad') < 0);
+});
+
+test('an independent grown child stops costing money, and a dependent one goes on', () => {
+  const independent = growOneChild({ dependent: 0 });
+  assert.equal(independent.run.income, independent.incomeIfStillCosting - independent.cost);
+  assert.equal(independent.child.income, 0);
+  const dependent = growOneChild({ dependent: 100 });
+  assert.equal(dependent.run.income, dependent.incomeIfStillCosting);
+  assert.equal(dependent.child.income, dependent.cost);
 });
 
 test('there is always a side that can be survived when the pair is dealt', () => {

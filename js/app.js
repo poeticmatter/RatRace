@@ -9,6 +9,7 @@ const LONGEST_WAIT_FOR_TICKET_MS = 1500;
 const FIRST_RUN_NOTE = 'The clock starts on your first pick. Get as much money as you can before it hits zero.';
 const ICON = { wife: '💍', kid: '👶', dog: '🐕' };
 const GROWN_ICON = { good: '😇', bad: '😈' };
+const STILL_COSTS_ICON = '💸';
 const MOST_KIDS_DRAWN = 4; // on the leaderboard, where a row has little room
 const DIVORCE_ICON = '💔';
 
@@ -34,8 +35,9 @@ const signedSeconds = (value, digits = 1) => signed(value, Math.abs(value).toFix
 const everyPick = text => '↻ ' + text;
 const kidsIcons = count => count > MOST_KIDS_DRAWN ? `${ICON.kid}×${count}` : ICON.kid.repeat(count);
 const familyIcons = family => (family.wife ? ICON.wife : '') + kidsIcons(family.kid) + (family.dog ? ICON.dog : '');
+const childIcon = ({ outcome, income }) => outcome ? GROWN_ICON[outcome] + (income ? STILL_COSTS_ICON : '') : ICON.kid;
 const livingFamilyIcons = ({ family, children }) => (family.wife ? ICON.wife : '')
-  + children.map(child => GROWN_ICON[child.outcome] ?? ICON.kid).join('') + (family.dog ? ICON.dog : '');
+  + children.map(childIcon).join('') + (family.dog ? ICON.dog : '');
 
 /** Every button has the same four rows, so each kind of number is always in the same place. */
 function face(option) {
