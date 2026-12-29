@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rat Race: compare art directions</title>
+<style>
+  body { margin: 0; padding: 16px; background: #808080; color: #000; font: 16px/1.4 system-ui, sans-serif; }
+  nav { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  button { min-height: 44px; padding: 0 16px; border: 2px solid #000; border-radius: 6px; background: #fff; font: inherit; cursor: pointer; }
+  button[aria-pressed="true"] { background: #000; color: #fff; }
+  #samples { display: flex; flex-wrap: wrap; gap: 24px; }
+  h2 { margin: 0 0 8px; font-size: 18px; }
+  iframe { display: block; width: 360px; height: 640px; border: 0; background: #fff; }
+</style>
+</head>
+<body>
+<nav id="screens" aria-label="Screen to show"></nav>
+<div id="samples"></div>
+<script>
+  const DIRECTIONS = [
+    { folder: 'rat-wheel', name: '1. Rat wheel' },
+    { folder: 'dance-of-death', name: '2. Dance of Death' },
+    { folder: 'beat-the-clock', name: '3. Beat the Clock' },
+    { folder: 'crossing', name: '4. Crossing' },
+    { folder: 'bad-trip', name: '5. Bad Trip' },
+  ];
+  const SCREENS = [
+    { id: 'run', label: 'Running' },
+    { id: 'early', label: '7.4 seconds left' },
+    { id: 'late', label: '2.1 seconds left' },
+    { id: 'dead', label: 'Obituary' },
+  ];
+
+  function createSample(direction, screenId) {
+    const section = document.createElement('section');
+    const heading = document.createElement('h2');
+    const frame = document.createElement('iframe');
+    heading.textContent = direction.name;
+    frame.title = direction.name;
+    frame.src = `${direction.folder}/index.html#${screenId}`;
+    section.append(heading, frame);
+    return section;
+  }
+
+  // Frames are rebuilt on every switch, so all animations restart together.
+  function showScreen(screenId) {
+    document.getElementById('samples').replaceChildren(
+      ...DIRECTIONS.map(direction => createSample(direction, screenId)));
+    for (const button of document.querySelectorAll('#screens button')) {
+      button.setAttribute('aria-pressed', String(button.dataset.screen === screenId));
+    }
+  }
+
+  for (const screen of SCREENS) {
+    const button = document.createElement('button');
+    button.textContent = screen.label;
+    button.dataset.screen = screen.id;
+    button.addEventListener('click', () => showScreen(screen.id));
+    document.getElementById('screens').append(button);
+  }
+  showScreen(SCREENS[0].id);
+</script>
+</body>
+</html>
