@@ -7,7 +7,8 @@ const $ = id => document.getElementById(id);
 const LOW_TIME_MS = 3000;
 const LONGEST_WAIT_FOR_TICKET_MS = 1500;
 const FIRST_RUN_NOTE = 'The clock starts on your first pick. Get as much money as you can before it hits zero.';
-const ICON = { wife: '💍', kid: '👶', dog: '🐕' };
+const ICON = { spouse: '💍', kid: '👶', dog: '🐕', cat: '🐈' };
+const SPOUSE_WORDS = ['wife', 'husband', 'spouse'];
 const GROWN_ICON = { good: '😇', bad: '😈' };
 const STILL_COSTS_ICON = '💸';
 const MOST_KIDS_DRAWN = 4; // on the leaderboard, where a row has little room
@@ -22,7 +23,7 @@ const leaderboard = globalThis.RatRaceLeaderboard.create({ fingerprint: Rules.ru
 let settings = { ...Rules.DEFAULT_SETTINGS, ...store.get('rr-cfg-per-pick', {}) };
 let best = store.get('rr-best-per-pick', 0);
 let run = null;     // the rules' state of the current run
-let session = null; // what the screen adds to it: { seed, ticket, startedAt, picks, isRunning }
+let session = null; // what the screen adds to it: { seed, ticket, startedAt, picks, isRunning, spouseWord }
 let runCount = 0, isMuted = false, audio, lastBeat = 0;
 
 // ---- Numbers on screen ----
@@ -34,10 +35,11 @@ const signedMoney = value => signed(value, money(Math.abs(value)));
 const signedSeconds = (value, digits = 1) => signed(value, Math.abs(value).toFixed(digits)) + 's';
 const everyPick = text => '↻ ' + text;
 const kidsIcons = count => count > MOST_KIDS_DRAWN ? `${ICON.kid}×${count}` : ICON.kid.repeat(count);
-const familyIcons = family => (family.wife ? ICON.wife : '') + kidsIcons(family.kid) + (family.dog ? ICON.dog : '');
+const petIcons = family => (family.dog ? ICON.dog : '') + (family.cat ? ICON.cat : '');
+const familyIcons = family => (family.spouse ? ICON.spouse : '') + kidsIcons(family.kid) + petIcons(family);
 const childIcon = ({ outcome, income }) => outcome ? GROWN_ICON[outcome] + (income ? STILL_COSTS_ICON : '') : ICON.kid;
-const livingFamilyIcons = ({ family, children }) => (family.wife ? ICON.wife : '')
-  + children.map(childIcon).join('') + (family.dog ? ICON.dog : '');
+const livingFamilyIcons = ({ family, children }) => (family.spouse ? ICON.spouse : '')
+  + children.map(childIcon).join('') + petIcons(family);
 
 /** Every button has the same four rows, so each kind of number is always in the same place. */
 function face(option) {
@@ -112,7 +114,7 @@ function dealRun() {
   const ticket = hasTunedNumbers() ? null : leaderboard.takeTicket();
   const seed = ticket?.seed ?? crypto.getRandomValues(new Uint32Array(1))[0];
   run = Rules.createRun(seed, settings);
-  session = { seed, ticket, startedAt: 0, picks: [], isRunning: false };
+  session = { seed, ticket, startedAt: 0, picks: [], isRunning: false, spouseWord: null };
   drawPair();
   draw();
 }
@@ -146,6 +148,8 @@ function choose(side) {
   const chosen = Rules.pick(run, side);
   if (!chosen) return die(); // the clock ran out between two screen refreshes
   session.picks.push([atMs, side]);
+  // Only for show: the rules treat every spouse the same.
+  if (chosen.member === 'spouse') session.spouseWord = SPOUSE_WORDS[Math.floor(Math.random() * SPOUSE_WORDS.length)];
   celebrate(chosen);
   soundGrownUps(run.children.filter((child, index) => wasChild[index]).map(child => child.outcome));
   if (run.isDead) return die();
@@ -164,7 +168,7 @@ function die() {
   $('note').textContent = `${isRecord ? 'New best. ' : 'Best is ' + money(best) + '. '}${run.picks} picks in ${(run.lifeMs / 1000).toFixed(1)} seconds.`;
   const heading = document.createElement('strong');
   heading.textContent = `${Obituary.nameFor(session.seed)}, ${Rules.ageAtDeath(run.lifeMs)}`;
-  $('obit').replaceChildren(heading, Obituary.obituaryFor(run.family, estate));
+  $('obit').replaceChildren(heading, Obituary.obituaryFor(run.family, session.spouseWord, estate));
   tone(110, .5, 'sawtooth', .12);
   $('again').disabled = true; // so a last frantic tap doesn't skip the obituary
   setTimeout(() => $('again').disabled = false, 500);
@@ -241,7 +245,7 @@ function boardRow(entry) {
     span.textContent = text;
     return span;
   };
-  const family = { wife: entry.wives, kid: entry.kids, dog: entry.dogs };
+  const family = { spouse: entry.spouses, kid: entry.kids, dog: entry.dogs, cat: entry.cats };
   row.append(
     cell('rank', entry.place),
     cell('who', `${entry.initials} · ${Obituary.nameFor(entry.seed)}, ${Rules.ageAtDeath(entry.lifeMs)} ${familyIcons(family)}`),

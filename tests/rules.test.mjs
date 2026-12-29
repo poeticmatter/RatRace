@@ -147,8 +147,8 @@ test('waiting earns nothing', () => {
 });
 
 test('a ring costs time and money at once and nothing later', () => {
-  for (const run of runsOffered(option => option.member === 'wife')) {
-    const ring = run.pair.find(option => option.member === 'wife');
+  for (const run of runsOffered(option => option.member === 'spouse')) {
+    const ring = run.pair.find(option => option.member === 'spouse');
     assert.ok(ring.money - run.income < 0);
     assert.equal(ring.income, 0);
   }
@@ -162,11 +162,11 @@ test('babies get rarer with each one, and divorce brings the chance back', () =>
   assert.ok(chanceWhenSingle < chanceAfter(0));
 });
 
-test('divorce is only offered to the married, and takes the wife and leaves alimony', () => {
+test('divorce is only offered to the married, and takes the spouse and leaves alimony', () => {
   const runs = runsOffered(option => option.leaver);
   assert.ok(runs.length > 20);
   for (const run of runs) {
-    assert.equal(run.family.wife, 1);
+    assert.equal(run.family.spouse, 1);
     const side = sideWith(run, option => option.leaver);
     assert.ok(run.pair[side].income < 0);
     run.timeLeftMs = 9_000;
@@ -174,16 +174,16 @@ test('divorce is only offered to the married, and takes the wife and leaves alim
     const incomeAfter = run.income + run.pair[side].income;
     pick(run, side);
     assert.equal(run.income, incomeAfter);
-    assert.equal(run.family.wife, 0);
+    assert.equal(run.family.spouse, 0);
     assert.equal(run.marriage, null);
   }
 });
 
 test('a new marriage starts at the full boost and fades', () => {
-  const run = runsOffered(option => option.member === 'wife')[0];
-  pick(run, sideWith(run, option => option.member === 'wife'));
-  const onTheWeddingDay = familyBoost({ ...run, children: [], family: { ...run.family, dog: 0 } });
-  const later = familyBoost({ ...run, marriage: { picks: 20, babies: 0 }, children: [], family: { ...run.family, dog: 0 } });
+  const run = runsOffered(option => option.member === 'spouse')[0];
+  pick(run, sideWith(run, option => option.member === 'spouse'));
+  const onTheWeddingDay = familyBoost({ ...run, children: [], family: { ...run.family, dog: 0, cat: 0 } });
+  const later = familyBoost({ ...run, marriage: { picks: 20, babies: 0 }, children: [], family: { ...run.family, dog: 0, cat: 0 } });
   assert.equal(onTheWeddingDay, .8);
   assert.ok(later < onTheWeddingDay / 2);
 });
@@ -221,6 +221,20 @@ test('an independent grown child stops costing money, and a dependent one goes o
   const dependent = growOneChild({ dependent: 100 });
   assert.equal(dependent.run.income, dependent.incomeIfStillCosting);
   assert.equal(dependent.child.income, dependent.cost);
+});
+
+test('she can have one dog and one cat, never two of either', () => {
+  const settings = { ...DEFAULT_SETTINGS, pet: 100 };
+  const families = SEEDS.map(seed => {
+    const run = createRun(seed, settings);
+    while (!run.isDead) {
+      assert.ok(!run.pair.some(({ member }) => (member === 'dog' || member === 'cat') && run.family[member]));
+      pick(run, familySide(run));
+      advanceTo(run, run.lifeMs + 300);
+    }
+    return run.family;
+  });
+  assert.ok(families.some(({ dog, cat }) => dog && cat));
 });
 
 test('there is always a side that can be survived when the pair is dealt', () => {

@@ -25,8 +25,10 @@ The metaphor is the rat race: work gives you money, people give you life.
 - Assets pay income on every pick. They are bought with money or with time.
 - Every choice shows a time cost or a time boost, always in the same place. Money and money per pick have their own fixed places too.
 - Income and family time are included in the numbers on the buttons, never added separately. With +350 income, a −500 choice shows −150.
-- A wife costs time and money at once and nothing later. Her time boost fades, and starts fresh with each marriage.
-- Each baby with the same wife makes the next one rarer. Divorce brings the chance back. Babies can also come when single.
+- She is always a woman. She can marry someone of any gender.
+- She can have a dog and a cat.
+- A spouse costs time and money at once and nothing later. Their time boost fades, and starts fresh with each marriage.
+- Each baby with the same spouse makes the next one rarer. Divorce brings the chance back. Babies can also come when single.
 - A child costs money until it grows up. Then it gives or takes time for the rest of the run, at random. Separately, it may go on costing money. It never gives money.
 - The run ends in a tiny obituary, with a "survived by" line. Her reference line: "survived by her wife, three kids, and a dog who inherited her estate of $5000".
 
@@ -40,17 +42,17 @@ The numbers are Claude's placeholders.
 | Money offers | Grow 7% per **second lived**, compounding |
 | Time offers | Shrink 2% per pick |
 | Income | $ per pick, included in both buttons; can go negative |
-| 💍 Wife | One at a time, when affordable. +0.8s per pick on the wedding day, shrinking 5% with each pick of the marriage |
-| 💔 Divorce | 6% of pairs while married, with 3 seconds or more left. A little time, alimony per pick for the rest of the run, and the wife with her boost. Always against another loss: 2.5 to 4 seconds, or a one-off bill |
-| 👶 Babies | 30% of pairs for newlyweds, halved by each baby with that wife. 8% when single. No limit |
+| 💍 Spouse | One at a time, when affordable. +0.8s per pick on the wedding day, shrinking 5% with each pick of the marriage |
+| 💔 Divorce | 6% of pairs while married, with 3 seconds or more left. A little time, alimony per pick for the rest of the run, and the spouse with their boost. Always against another loss: 2.5 to 4 seconds, or a one-off bill |
+| 👶 Babies | 30% of pairs for newlyweds, halved by each baby with that spouse. 8% when single. No limit |
 | Children | Cost $ per pick and give +0.1s for 8 picks, then grow up: 60% 😇 +0.35s per pick, 40% 😈 −0.25s per pick. Separately, 35% go on costing the same money (💸) |
-| 🐕 Dog | One at most. Cheap $ per pick, +0.1s per pick |
+| 🐕 🐈 Pets | One dog and one cat at most. Each costs a little $ per pick and gives +0.1s per pick |
 | ↻ | "On every pick". Boosts shrink 2% per pick, losses don't, so nobody is immortal |
 | Fatal picks | A pick that takes you to zero still pays its money (switchable) |
 | Traps | One button is clearly bad. **Off (0%)**, on a slider |
 | Obituary | Random name, age = 20 + seconds lived, then who survived her and what they inherit |
 
-Offers are drawn in this order: divorce or ring, baby, dog, asset 40%, "big money that costs time" 55%, otherwise a plain pair. The other side of a special offer is always time when she has under 2 seconds left, so there is always a way out. The two buttons are shuffled between left and right.
+Offers are drawn in this order: divorce or ring, baby, pet, asset 40%, "big money that costs time" 55%, otherwise a plain pair. The other side of a special offer is always time when she has under 2 seconds left, so there is always a way out. The two buttons are shuffled between left and right.
 
 ## Lesson already learned: don't reintroduce this
 
@@ -63,7 +65,7 @@ Income is paid per pick, which could bring this back. The guard is that money ne
 ## Next, in order
 
 1. **Freeze the rules** by midday on Wednesday 30 December.
-2. **Look and sound.** Visual direction is undecided, so ask her. The current yellow, the emoji and the beeps are all placeholders.
+2. **Look and sound.** Aurore chose **Bad Trip**. Gemini makes the art from `ART_UPDATE.md`. The current yellow, the emoji and the beeps are all placeholders.
 3. **Obituary text.** She writes it. The planned addition is one line about how the person lived, chosen by play style (greedy, cautious, asset hoarder, broke and so on). Set up the slots and the play-style tracking, and leave the lines to her. The names and the "Survived by no one", "went unclaimed" and "debts" lines are placeholders too.
 4. **Watch a new player.** Is ↻ understood without help? Do they press Again unprompted?
 5. **Package and upload,** with hours to spare.
@@ -77,7 +79,7 @@ Raised but not decided: debt, a "retire" exit you can buy with a rising price, l
 - Bundle the font. The prototype loads Rubik from Google Fonts.
 - Buttons respond on press, not on release. Keep that.
 - "Again" is always one tap away, and the obituary stays at two or three lines. It has a half-second lock so a last frantic tap doesn't skip it.
-- The people in the game are women, non-binary or non-human. No cisgender men.
+- The protagonist is always a woman. Spouses can be any gender. Everyone else is a woman, non-binary or non-human.
 - Judging gives equal weight to Fun, Visual Appeal and Theme Following, so 10 seconds should be obvious on screen.
 - The jam page is https://itch.io/jam/slapjam-ai-4
 

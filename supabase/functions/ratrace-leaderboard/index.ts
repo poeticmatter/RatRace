@@ -6,7 +6,7 @@ import "../../../js/rules.js";
 interface RunState {
   dollars: number;
   lifeMs: number;
-  family: { wife: number; kid: number; dog: number };
+  family: { spouse: number; kid: number; dog: number; cat: number };
 }
 type PickLog = [atMs: number, side: number][];
 interface Rules {
@@ -162,9 +162,10 @@ async function handleFinish(body: Record<string, unknown>) {
       picks,
       score,
       life_ms: run.lifeMs,
-      wives: run.family.wife,
+      wives: run.family.spouse, // a spouse of any gender; the column is older than that rule
       kids: run.family.kid,
       dogs: run.family.dog,
+      cats: run.family.cat,
       player_id: playerId,
       initials,
       is_suspicious: looksInhuman(picks),
@@ -201,6 +202,7 @@ interface BoardRow {
   wives: number;
   kids: number;
   dogs: number;
+  cats: number;
 }
 
 async function handleBoard(body: Record<string, unknown>) {
@@ -210,8 +212,9 @@ async function handleBoard(body: Record<string, unknown>) {
   );
   // Player ids stay private: anyone who knew one could sign scores as that player.
   return {
-    entries: rows.map(({ player_id, life_ms, ...entry }) => ({
+    entries: rows.map(({ player_id, life_ms, wives, ...entry }) => ({
       ...entry,
+      spouses: wives,
       lifeMs: life_ms,
       isYou: player_id === body.playerId,
     })),

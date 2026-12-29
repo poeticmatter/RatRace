@@ -14,6 +14,7 @@ globalThis.RatRaceRules = (() => {
   'use strict';
 
   const START_MS = 10_000;
+  const PETS = ['dog', 'cat'];
 
   // Every tunable number lives here.
   const percent = value => value + '%';
@@ -24,15 +25,15 @@ globalThis.RatRaceRules = (() => {
     { id: 'grow', label: 'Money grows per second lived', value: 7, min: 0, max: 15, step: 1, format: percent },
     { id: 'trap', label: 'How often one button is a trap', value: 0, min: 0, max: 60, step: 5, format: percent },
     { id: 'ring', label: 'How often a ring is offered when single', value: 15, min: 0, max: 100, step: 5, format: percent },
-    { id: 'stale', label: 'A wife\'s time boost shrinks per pick', value: 5, min: 0, max: 20, step: 1, format: percent },
+    { id: 'stale', label: 'A spouse\'s time boost shrinks per pick', value: 5, min: 0, max: 20, step: 1, format: percent },
     { id: 'divorce', label: 'How often divorce comes up in a marriage', value: 6, min: 0, max: 50, step: 1, format: percent },
     { id: 'baby', label: 'How often a baby is offered to newlyweds', value: 30, min: 0, max: 100, step: 5, format: percent },
-    { id: 'babydrop', label: 'Each baby with a wife makes the next rarer by', value: 50, min: 0, max: 100, step: 5, format: percent },
+    { id: 'babydrop', label: 'Each baby with a spouse makes the next rarer by', value: 50, min: 0, max: 100, step: 5, format: percent },
     { id: 'single', label: 'How often a baby is offered when single', value: 8, min: 0, max: 50, step: 1, format: percent },
     { id: 'childhood', label: 'How long a child takes to grow up', value: 8, min: 1, max: 30, step: 1, format: value => value + ' picks' },
     { id: 'goodkid', label: 'How often a child turns out well', value: 60, min: 0, max: 100, step: 5, format: percent },
     { id: 'dependent', label: 'How often a grown child still costs money', value: 35, min: 0, max: 100, step: 5, format: percent },
-    { id: 'dog', label: 'How often a dog is offered', value: 5, min: 0, max: 50, step: 1, format: percent },
+    { id: 'pet', label: 'How often a dog or cat is offered', value: 5, min: 0, max: 50, step: 1, format: percent },
     { id: 'warm', label: 'How much time family gives or takes', value: 100, min: 0, max: 300, step: 25, format: percent },
     { id: 'upkeep', label: 'What family costs', value: 100, min: 0, max: 300, step: 25, format: percent },
     { id: 'asset', label: 'How often an asset is offered', value: 40, min: 0, max: 100, step: 5, format: percent },
@@ -75,17 +76,17 @@ globalThis.RatRaceRules = (() => {
   const roundTenth = value => Math.round(value * 10) / 10;
 
   // ---- Who adds how much time to every choice, in seconds ----
-  const WIFE_BOOST = .8; // on the wedding day; fades with each pick of the marriage
+  const SPOUSE_BOOST = .8; // on the wedding day; fades with each pick of the marriage
   const CHILD_BOOST = .1;
   const GOOD_ADULT_BOOST = .35;
   const BAD_ADULT_BOOST = -.25;
-  const DOG_BOOST = .1;
+  const PET_BOOST = .1;
 
   /** How much time rewards have shrunk after the picks so far. */
   const rewardFade = run => wholePower(1 - run.settings.fade / 100, run.picks);
 
-  const wifeBoost = (run, picksMarried) =>
-    WIFE_BOOST * run.settings.warm / 100 * wholePower(1 - run.settings.stale / 100, picksMarried);
+  const spouseBoost = (run, picksMarried) =>
+    SPOUSE_BOOST * run.settings.warm / 100 * wholePower(1 - run.settings.stale / 100, picksMarried);
 
   /** Boosts fade with the run like any other time reward. Losses don't, so nobody is immortal. */
   function relativeBoost(run, fullBoost) {
@@ -99,9 +100,9 @@ globalThis.RatRaceRules = (() => {
 
   /** The seconds that the whole family adds to (or takes from) every choice right now. */
   function familyBoost(run) {
-    const wife = run.marriage ? wifeBoost(run, run.marriage.picks) : 0;
-    const dog = run.family.dog ? relativeBoost(run, DOG_BOOST) : 0;
-    return run.children.reduce((total, child) => total + childBoost(run, child), wife + dog);
+    const spouse = run.marriage ? spouseBoost(run, run.marriage.picks) : 0;
+    const pets = (run.family.dog + run.family.cat) * relativeBoost(run, PET_BOOST);
+    return run.children.reduce((total, child) => total + childBoost(run, child), spouse + pets);
   }
 
   // ---- Offers ----
@@ -138,7 +139,7 @@ globalThis.RatRaceRules = (() => {
   }
 
   function ringPair(run, roll, price) {
-    const ring = option({ member: 'wife', money: -price, seconds: roll.cost(1, 2), boost: wifeBoost(run, 0) });
+    const ring = option({ member: 'spouse', money: -price, seconds: roll.cost(1, 2), boost: spouseBoost(run, 0) });
     return [ring, everydayOption(run, roll, 65)];
   }
 
@@ -152,26 +153,28 @@ globalThis.RatRaceRules = (() => {
     return [baby, everydayOption(run, roll, 65)];
   }
 
-  function dogPair(run, roll) {
-    const dog = option({
-      member: 'dog',
+  /** A dog or a cat. They work the same way, and she can have one of each. */
+  function petPair(run, roll) {
+    const missing = PETS.filter(pet => !run.family[pet]);
+    const pet = option({
+      member: missing[Math.floor(nextRandom(run) * missing.length)],
       seconds: roll.cost(.2, .5),
       income: upkeepOf(run.settings, roll.money(20, 40) / 10),
-      boost: relativeBoost(run, DOG_BOOST),
+      boost: relativeBoost(run, PET_BOOST),
     });
-    return [dog, everydayOption(run, roll, 65)];
+    return [pet, everydayOption(run, roll, 65)];
   }
 
   /**
    * Two losses. Divorce is the smaller one now and leaves alimony for the rest of the run, but
-   * it brings back the chance of babies and of a new wife. The other is one bigger loss.
+   * it brings back the chance of babies and of a new spouse. The other is one bigger loss.
    */
   function divorcePair(run, roll) {
     const divorce = option({
-      leaver: 'wife',
+      leaver: 'spouse',
       seconds: roll.cost(.3, 1),
       income: upkeepOf(run.settings, roll.money(60, 110) / 10),
-      boost: -wifeBoost(run, run.marriage.picks),
+      boost: -spouseBoost(run, run.marriage.picks),
     });
     return [divorce, roll.chance(50)
       ? option({ seconds: -roundTenth(roll.between(2.5, 4)) })
@@ -211,7 +214,7 @@ globalThis.RatRaceRules = (() => {
     return [trap, option({ money: roll.money(30, 90), seconds: roll.cost(.2, .4) })];
   }
 
-  /** Every baby with the same wife makes the next one rarer. Single people have a small, steady chance. */
+  /** Every baby with the same spouse makes the next one rarer. Single people have a small, steady chance. */
   function babyChance({ settings, marriage }) {
     return marriage
       ? settings.baby * wholePower(1 - settings.babydrop / 100, marriage.babies)
@@ -228,7 +231,7 @@ globalThis.RatRaceRules = (() => {
       if (run.dollars + run.income >= price) return ringPair(run, roll, price);
     }
     if (roll.chance(babyChance(run))) return babyPair(run, roll);
-    if (!family.dog && roll.chance(settings.dog)) return dogPair(run, roll);
+    if (PETS.some(pet => !family[pet]) && roll.chance(settings.pet)) return petPair(run, roll);
     return null;
   }
 
@@ -266,9 +269,9 @@ globalThis.RatRaceRules = (() => {
       lifeMs: 0,
       dollars: 0,
       income: 0,                            // dollars per pick
-      marriage: null,                       // { picks, babies } with the current wife
+      marriage: null,                       // { picks, babies } with the current spouse
       children: [],                         // { picks, income, outcome }: income is what they cost, outcome is null until grown, then 'good' or 'bad'
-      family: { wife: 0, kid: 0, dog: 0 },  // how many of each she has now
+      family: { spouse: 0, kid: 0, dog: 0, cat: 0 },  // how many of each she has now
       picks: 0,
       isDead: false,
       pair: null,
@@ -303,8 +306,8 @@ globalThis.RatRaceRules = (() => {
   function changeFamily(run, { member, leaver, income }) {
     if (member) run.family[member]++;
     if (leaver) run.family[leaver]--;
-    if (leaver === 'wife') run.marriage = null;
-    if (member === 'wife') run.marriage = { picks: 0, babies: 0 };
+    if (leaver === 'spouse') run.marriage = null;
+    if (member === 'spouse') run.marriage = { picks: 0, babies: 0 };
     if (member === 'kid') {
       run.children.push({ picks: 0, income, outcome: null });
       if (run.marriage) run.marriage.babies++;

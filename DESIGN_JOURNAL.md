@@ -26,3 +26,8 @@ Slapjam #4, theme "10 Seconds". Decisions made before 2026-12-29 are in `BRIEF.m
 - **Babies can also come when single.** AURORE, against Claude's suggestion of only while married.
 - **All the numbers, the dog working like a child that never grows up, no limit on kids, time always on offer under 2 seconds, and the 😇 and 😈 placeholders.** CLAUDE, waiting for Aurore to play it.
 - **A grown child may also go on costing money, separately from giving or taking time. It never gives money.** AURORE. The 35% chance, the same cost as in childhood, and the 💸 placeholder: CLAUDE, waiting for Aurore to play it.
+- **Bad Trip is the art direction. Dance of Death is kept but not used.** AURORE.
+- **The protagonist is always a woman. She can marry someone of any gender. A cat can join too.** AURORE.
+- **Many different spouses and children, many variations of the art, and surreal animations made by bending the paintings in code.** AURORE.
+- **The cat works exactly like the dog, and she can have one of each. A marriage is called wife, husband or spouse at random.** CLAUDE.
+- **Aurore has no more capacity to playtest, so these are the last planned rule changes.** CLAUDE's reading, for Aurore to correct.
