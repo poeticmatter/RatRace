@@ -71,7 +71,7 @@
     color: #F7F1E6;
   }
 
-  /* Painted Surrealist Scene Layers (0 - 930) */
+  /* Painted Surrealist Scene Layers (0 - 936) */
   #painting-viewport {
     position: absolute;
     top: 0;
@@ -97,7 +97,7 @@
     opacity: 1;
   }
 
-  /* Slow dreamy breathing on painted world ONLY (clock & mouth interiors stay rock-solid still) */
+  /* Slow dreamy breathing on painted world ONLY (clock numbers & mouth interiors stay rock-solid still) */
   .tripping .scene-layer.active {
     animation: dreamBreathe var(--breathe-dur, 7s) ease-in-out infinite;
   }
@@ -106,7 +106,7 @@
     50% { transform: scale(1.038) translate(0px, -6px); }
   }
 
-  /* Subtle acid/violet psychedelic wash along edges as time runs low (background only) */
+  /* Acid/violet psychedelic wash along background edges as time runs low (never in icons) */
   #acid-vignette {
     position: absolute;
     inset: 0;
@@ -118,18 +118,18 @@
   #stage.phase-3 #acid-vignette { opacity: 0.65; }
   #stage.phase-4 #acid-vignette { opacity: 1; }
 
-  /* Money & Income Gilded Surreal Plaque (top-left, clear of clock) */
+  /* Money & Income Gilded Surrealist Plaque (top-left, clear of clock) */
   #money-plaque {
     position: absolute;
     top: 18px;
-    left: 18px;
+    left: 16px;
     background: var(--plum);
     border: 4px solid #D9B15F;
     border-radius: 14px;
-    padding: 8px 16px 10px;
-    box-shadow: 0 6px 18px rgba(20, 6, 28, 0.55);
+    padding: 8px 14px 10px;
+    box-shadow: inset 0 0 0 2px #5F3D19, 0 8px 20px rgba(20, 6, 28, 0.58);
     z-index: 20;
-    min-width: 190px;
+    min-width: 188px;
   }
   #money-total {
     font-family: 'Work Sans', sans-serif;
@@ -155,13 +155,13 @@
     font-variant-numeric: tabular-nums;
   }
 
-  /* Mute button top-right */
+  /* Surrealist Ear/Sound Mute Button (top-right) */
   #mute-btn {
     position: absolute;
     top: 18px;
     right: 18px;
-    width: 54px;
-    height: 54px;
+    width: 56px;
+    height: 56px;
     border-radius: 50%;
     border: 4px solid #D9B15F;
     background: var(--plum);
@@ -171,26 +171,27 @@
     align-items: center;
     justify-content: center;
     padding: 0;
+    box-shadow: 0 6px 14px rgba(20, 6, 28, 0.5);
     z-index: 25;
   }
   #mute-btn:active { transform: scale(0.92); }
 
-  /* Huge Pale Surrealist Clock Face with Ten Eyes (upper center) */
+  /* Huge Pale Surrealist Clock Face with Ten Painted-Style SVG Eyes (upper center) */
   #eye-clock-wrap {
     position: absolute;
-    top: 26px;
+    top: 22px;
     left: 50%;
     transform: translateX(-50%);
-    width: 318px;
-    height: 318px;
+    width: 326px;
+    height: 326px;
     z-index: 15;
     pointer-events: none;
   }
   #eye-clock-svg {
-    width: 318px;
-    height: 318px;
+    width: 326px;
+    height: 326px;
     display: block;
-    filter: drop-shadow(0 10px 22px rgba(24, 8, 34, 0.5));
+    filter: drop-shadow(0 12px 24px rgba(24, 8, 34, 0.55));
   }
   #clock-readout {
     position: absolute;
@@ -221,7 +222,7 @@
     margin-left: 1px;
   }
 
-  /* Floating Gilded Picture Frames for Family (calm, warm, real) */
+  /* Floating Gilded Picture Frames for Surrealist Family Portraits */
   #family-frames {
     position: absolute;
     inset: 0;
@@ -230,13 +231,13 @@
   }
   .gilded-frame {
     position: absolute;
-    width: 118px;
-    height: 118px;
-    padding: 8px;
-    background: linear-gradient(135deg, #F0D27A 0%, #B48431 45%, #755016 70%, #E7C36A 100%);
-    border: 3px solid #4A300B;
+    width: 122px;
+    height: 122px;
+    padding: 9px;
+    background: linear-gradient(135deg, #F6DD8B 0%, #B88630 38%, #6B4711 65%, #E7C36A 100%);
+    border: 3px solid #3D2507;
     border-radius: 6px;
-    box-shadow: 0 10px 22px rgba(20, 8, 26, 0.6), inset 0 0 0 2px #FFF0BE;
+    box-shadow: 0 12px 24px rgba(20, 8, 26, 0.62), inset 0 0 0 2px #FFF2C4, inset 0 0 0 5px #8A611C;
     transition: transform 0.45s ease;
   }
   .gilded-frame img {
@@ -244,7 +245,7 @@
     height: 100%;
     object-fit: cover;
     display: block;
-    border: 2px solid #573A0E;
+    border: 2px solid #4F330B;
   }
   .tripping .gilded-frame {
     animation: frameFloat 5.2s ease-in-out infinite;
@@ -253,22 +254,22 @@
     0%, 100% { margin-top: 0px; }
     50% { margin-top: -8px; }
   }
-  /* In the last ~2 seconds, family frames lean inward toward her to reach for her */
+  /* Under ~2s, family frames lean inward and a stylized painted hand reaches out toward her */
   .frame-reach-hand {
     position: absolute;
     top: 50%;
-    width: 42px;
-    height: 28px;
+    width: 46px;
+    height: 30px;
     opacity: 0;
     transition: opacity 0.4s ease, transform 0.4s ease;
     pointer-events: none;
   }
   .gilded-frame.left-side .frame-reach-hand {
-    right: -34px;
+    right: -38px;
     transform: translateY(-50%) translateX(-10px);
   }
   .gilded-frame.right-side .frame-reach-hand {
-    left: -34px;
+    left: -38px;
     transform: translateY(-50%) scaleX(-1) translateX(-10px);
   }
   #stage.reaching .gilded-frame.left-side {
@@ -286,7 +287,7 @@
     transform: translateY(-50%) scaleX(-1) translateX(4px);
   }
 
-  /* Bottom Bar with TWO HUGE OPEN MOUTHS WITH PAINTED LIPS (904 - 1272) */
+  /* Bottom Bar with TWO HUGE OPEN MOUTHS WITH SCULPTED PAINTED LIPS (902 - 1272) */
   #mouth-dock {
     position: absolute;
     top: 902px;
@@ -294,7 +295,7 @@
     right: 0;
     bottom: 0;
     background: linear-gradient(180deg, rgba(26, 10, 36, 0) 0%, #1B0A25 18%, #16081F 100%);
-    padding: 16px 16px 20px;
+    padding: 16px 14px 20px;
     display: flex;
     gap: 16px;
     align-items: center;
@@ -306,8 +307,8 @@
     flex: 1;
     min-width: 300px;
     min-height: 300px;
-    width: 336px;
-    height: 342px;
+    width: 338px;
+    height: 344px;
     border: 0;
     padding: 0;
     background: transparent;
@@ -318,7 +319,6 @@
     justify-content: center;
   }
 
-  /* Crisp SVG Painted Lips framing the flat dark plum mouth interior */
   .mouth-lips-svg {
     position: absolute;
     inset: 0;
@@ -326,13 +326,14 @@
     height: 100%;
     pointer-events: none;
     z-index: 1;
+    filter: drop-shadow(0 10px 18px rgba(10, 2, 14, 0.72));
   }
 
   /* Flat dark plum inside the mouth — completely still, never melts */
   .mouth-interior {
     position: relative;
     z-index: 2;
-    width: 282px;
+    width: 284px;
     height: 238px;
     border-radius: 50% / 44%;
     background: var(--plum);
@@ -340,19 +341,19 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 14px;
-    padding: 14px 12px;
+    gap: 12px;
+    padding: 14px 10px;
     overflow: hidden;
   }
 
-  /* Snap-shut eyelids/lips swallow shutter on press */
+  /* Snap-shut swallow shutter on press */
   .mouth-shutter-top,
   .mouth-shutter-bot {
     position: absolute;
     left: 0;
     right: 0;
     height: 52%;
-    background: #C93558;
+    background: linear-gradient(180deg, #B8294B 0%, #8A1734 100%);
     z-index: 10;
     transition: transform 0.09s ease-in;
     pointer-events: none;
@@ -360,12 +361,12 @@
   .mouth-shutter-top {
     top: 0;
     transform: translateY(-102%);
-    border-bottom: 5px solid #6E142C;
+    border-bottom: 5px solid #4A0B1C;
   }
   .mouth-shutter-bot {
     bottom: 0;
     transform: translateY(102%);
-    border-top: 5px solid #6E142C;
+    border-top: 5px solid #4A0B1C;
   }
   .mouth-btn.swallow .mouth-shutter-top,
   .mouth-btn.swallow .mouth-shutter-bot {
@@ -381,28 +382,32 @@
     white-space: nowrap;
   }
   .m-row.gain .m-icon {
-    width: 60px;
-    height: 60px;
+    width: 68px;
+    height: 68px;
     flex-shrink: 0;
   }
   .m-row.gain .m-val {
     font-family: 'Work Sans', sans-serif;
     font-weight: 900;
-    font-size: 58px;
+    font-size: 56px;
     line-height: 1;
     letter-spacing: -2px;
     font-variant-numeric: tabular-nums;
   }
+  .m-row.gain.solo {
+    flex-direction: column;
+    gap: 10px;
+  }
   .m-row.gain.solo .m-icon {
-    width: 82px;
-    height: 82px;
+    width: 96px;
+    height: 96px;
   }
   .m-row.gain.solo .m-val {
     font-size: 72px;
   }
   .m-row.gain.compact .m-icon {
-    width: 50px;
-    height: 50px;
+    width: 58px;
+    height: 58px;
   }
   .m-row.gain.compact .m-val {
     font-size: 46px;
@@ -410,12 +415,12 @@
 
   .m-row.cost {
     padding-top: 10px;
-    border-top: 3px solid #4A2461;
-    width: 80%;
+    border-top: 2px solid #4C2566;
+    width: 82%;
   }
   .m-row.cost .m-icon {
-    width: 44px;
-    height: 44px;
+    width: 52px;
+    height: 56px;
     flex-shrink: 0;
   }
   .m-row.cost .m-val {
@@ -431,7 +436,7 @@
   .c-time { color: var(--time); }
   .c-family { color: var(--family); }
 
-  /* Death Screen: Instant sober beige cubicle, pinned memo + framed family photo (#dead) */
+  /* Death Screen: Instant sober beige cubicle + pinned memo + framed surrealist family painting (#dead) */
   #dead-screen {
     position: absolute;
     inset: 0;
@@ -447,7 +452,6 @@
     display: flex;
   }
 
-  /* Fluorescent ceiling strip hint */
   .cubicle-top-scene {
     width: 664px;
     height: 456px;
@@ -463,7 +467,6 @@
     display: block;
   }
 
-  /* Cubicle cork/fabric wall zone with pinned memo beside framed family photo */
   .cubicle-wall-row {
     margin-top: 26px;
     width: 664px;
@@ -473,7 +476,7 @@
   }
 
   .office-memo {
-    flex: 1.55;
+    flex: 1.5;
     background: #FAF8F2;
     border: 2px solid #BFB8A8;
     padding: 28px 24px 26px;
@@ -516,8 +519,8 @@
   }
 
   .desk-family-photo {
-    flex: 1;
-    background: linear-gradient(135deg, #D5B36A, #8C6A2E);
+    flex: 1.05;
+    background: linear-gradient(135deg, #E2BE6F, #8C6A2E);
     padding: 12px;
     border: 3px solid #59431C;
     box-shadow: 4px 8px 16px rgba(0, 0, 0, 0.22);
@@ -577,7 +580,7 @@
     <img id="layer-4" class="scene-layer" src="img/stage-4.jpg" alt="">
     <div id="acid-vignette" aria-hidden="true"></div>
 
-    <!-- Floating Gilded Family Portraits -->
+    <!-- Floating Gilded Surrealist Family Portraits -->
     <div id="family-frames" aria-label="Family"></div>
   </main>
 
@@ -585,13 +588,15 @@
   <header id="money-plaque">
     <div id="money-total">$1,240</div>
     <div id="income-row">
-      <!-- Brass tap dripping coins (Money colour #FFE04A) -->
-      <svg width="28" height="28" viewBox="0 0 64 64" aria-hidden="true">
-        <path d="M8 22 H38 C46 22 50 26 50 34 V38 H40 V34 C40 31 38 30 35 30 H8 Z" fill="#FFE04A"/>
-        <rect x="20" y="10" width="16" height="6" rx="2" fill="#FFE04A"/>
-        <rect x="26" y="14" width="4" height="8" fill="#FFE04A"/>
-        <circle cx="45" cy="48" r="6" fill="#FFE04A"/>
-        <circle cx="45" cy="59" r="3.5" fill="#FFE04A"/>
+      <!-- Surrealist ornate brass tap dripping molten golden coins -->
+      <svg width="32" height="32" viewBox="0 0 64 64" aria-hidden="true">
+        <path d="M5 24 H37 C46 24 51 29 51 37 V40 H41 V37 C41 34 39 33 35 33 H5 Z" fill="#FFE04A"/>
+        <path d="M5 24 H37 C44 24 48 27 50 32" fill="none" stroke="#FFF7C7" stroke-width="2.5" stroke-linecap="round"/>
+        <rect x="3" y="20" width="7" height="17" rx="2" fill="#D4A61D"/>
+        <path d="M16 11 C22 8 34 8 40 11 C38 15 33 15 28 15 C23 15 18 15 16 11 Z" fill="#FFE04A"/>
+        <rect x="25.5" y="14" width="5" height="10" fill="#D4A61D"/>
+        <path d="M46 42 C49 47 51 50 51 53 A5 5 0 1 1 41 53 C41 50 43 47 46 42 Z" fill="#FFE04A"/>
+        <circle cx="46" cy="61" r="2.6" fill="#FFE04A"/>
       </svg>
       <span id="income-val">+$34/s</span>
     </div>
@@ -600,13 +605,34 @@
   <!-- Mute Button -->
   <button id="mute-btn" type="button" aria-label="Mute" aria-pressed="false"></button>
 
-  <!-- Pale Clock Face with TEN SHARP SVG EYES -->
+  <!-- Pale Surrealist Clock Face with TEN SCULPTED SVG EYES -->
   <div id="eye-clock-wrap">
-    <svg id="eye-clock-svg" viewBox="0 0 320 320" aria-hidden="true">
-      <circle cx="160" cy="160" r="150" fill="#F4ECDC" fill-opacity="0.93" stroke="#2B1238" stroke-width="6"/>
-      <circle cx="160" cy="160" r="140" fill="none" stroke="#C9A255" stroke-width="3"/>
-      <circle cx="160" cy="160" r="94" fill="#FBF6EC" stroke="#D5C8B0" stroke-width="2"/>
-      <!-- 10 eyes populated by JS -->
+    <svg id="eye-clock-svg" viewBox="0 0 326 326" aria-hidden="true">
+      <defs>
+        <radialGradient id="dial-parchment" cx="46%" cy="42%" r="58%">
+          <stop offset="0%" stop-color="#FFFDF6"/>
+          <stop offset="72%" stop-color="#F1E6D0"/>
+          <stop offset="100%" stop-color="#D7C39F"/>
+        </radialGradient>
+        <linearGradient id="brass-bezel" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#F6DE8D"/>
+          <stop offset="45%" stop-color="#B88732"/>
+          <stop offset="80%" stop-color="#6A4814"/>
+          <stop offset="100%" stop-color="#E5BE63"/>
+        </linearGradient>
+        <radialGradient id="iris-cyan" cx="42%" cy="38%" r="60%">
+          <stop offset="0%" stop-color="#B8F7FF"/>
+          <stop offset="55%" stop-color="#58E1F5"/>
+          <stop offset="100%" stop-color="#198299"/>
+        </radialGradient>
+      </defs>
+      <!-- Sculpted antique surrealist watch bezel -->
+      <circle cx="163" cy="163" r="156" fill="url(#brass-bezel)" stroke="#2B1238" stroke-width="4.5"/>
+      <circle cx="163" cy="163" r="145" fill="url(#dial-parchment)" stroke="#5E3E14" stroke-width="2.5"/>
+      <!-- Subtle surrealist astronomical rings -->
+      <circle cx="163" cy="163" r="95" fill="#FBF6EA" stroke="#B69658" stroke-width="2.5"/>
+      <circle cx="163" cy="163" r="89" fill="none" stroke="#D9C6A0" stroke-width="1.5" stroke-dasharray="4 5"/>
+      <!-- 10 richly detailed surrealist eyes populated by JS -->
       <g id="clock-eyes"></g>
     </svg>
     <div id="clock-readout" aria-live="off">
@@ -614,13 +640,13 @@
     </div>
   </div>
 
-  <!-- Bottom Two Huge Open Mouths with Painted Lips -->
+  <!-- Bottom Two Huge Open Mouths with Sculpted Painted Lips -->
   <section id="mouth-dock" aria-label="Choices">
     <button id="btn-left" class="mouth-btn" type="button"></button>
     <button id="btn-right" class="mouth-btn" type="button"></button>
   </section>
 
-  <!-- Death Screen: Cold Plain Cubicle + Pinned Memo + Framed Family Photo (#dead) -->
+  <!-- Death Screen: Cold Plain Cubicle + Pinned Memo + Framed Surrealist Family Painting (#dead) -->
   <section id="dead-screen" aria-label="Obituary">
     <div class="cubicle-top-scene">
       <img src="img/dead-cubicle.jpg" alt="Plain office cubicle with an empty blazer on a chair and one small rat on the desk">
@@ -636,7 +662,7 @@
       </article>
 
       <div class="desk-family-photo">
-        <img src="img/family-photo.jpg" alt="Framed family portrait of her wife, three kids, and dog">
+        <img src="img/family-photo.jpg" alt="Framed surrealist family painting of her wife, three kids, and dog">
       </div>
     </div>
 
@@ -673,13 +699,13 @@
   window.addEventListener('resize', fitStage);
   fitStage();
 
-  /* --- TEN SHARP SVG EYES AROUND THE CLOCK FACE --- */
+  /* --- TEN RICHLY DETAILED SURREALIST SVG EYES AROUND THE CLOCK FACE --- */
   const eyeGroups = [];
   for (let i = 0; i < 10; i++) {
     const deg = -90 + i * 36;
     const rad = deg * Math.PI / 180;
-    const cx = 160 + 118 * Math.cos(rad);
-    const cy = 160 + 118 * Math.sin(rad);
+    const cx = 163 + 120 * Math.cos(rad);
+    const cy = 163 + 120 * Math.sin(rad);
     const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
     g.setAttribute('transform', `translate(${cx.toFixed(1)}, ${cy.toFixed(1)})`);
     clockEyesEl.appendChild(g);
@@ -691,16 +717,27 @@
     entry.open = isOpen;
     if (isOpen) {
       entry.g.innerHTML = `
-        <path d="M-21 0 C-12 -14 12 -14 21 0 C12 14 -12 14 -21 0 Z" fill="#FFFFFF" stroke="#2B1238" stroke-width="3"/>
-        <circle cx="0" cy="0" r="9.5" fill="#58E1F5" stroke="#2B1238" stroke-width="2"/>
-        <circle cx="0" cy="0" r="4.5" fill="#2B1238"/>
-        <circle cx="-3" cy="-3" r="2.2" fill="#FFFFFF"/>`;
+        <!-- Subtle painted upper lid crease -->
+        <path d="M-20 -7 C-10 -19 10 -19 20 -7" fill="none" stroke="#9B8260" stroke-width="1.8" stroke-linecap="round"/>
+        <!-- Sclera almond -->
+        <path d="M-22 0 C-12 -14 12 -14 22 0 C12 14 -12 14 -22 0 Z" fill="#FFFDF8" stroke="#2B1238" stroke-width="2.8" stroke-linejoin="round"/>
+        <!-- Upper shadow inside sclera -->
+        <path d="M-19 -2 C-10 -11 10 -11 19 -2 C10 -7 -10 -7 -19 -2 Z" fill="#D5C8DC"/>
+        <!-- Sculpted cyan iris with fine radial ring -->
+        <circle cx="0" cy="0" r="10.2" fill="url(#iris-cyan)" stroke="#164E5E" stroke-width="1.8"/>
+        <circle cx="0" cy="0" r="7.2" fill="none" stroke="#B6F8FF" stroke-width="1" stroke-dasharray="2 2" opacity="0.8"/>
+        <!-- Deep plum pupil + twin surreal highlights -->
+        <circle cx="0" cy="0" r="4.6" fill="#2B1238"/>
+        <circle cx="-3.4" cy="-3.4" r="2.3" fill="#FFFFFF"/>
+        <circle cx="3.2" cy="2.6" r="1.1" fill="#D8FCFF"/>
+        <!-- Surrealist curving upper lashes -->
+        <path d="M-16 -6 L-20 -12 M-7 -11 L-9 -17 M7 -11 L9 -17 M16 -6 L20 -12" stroke="#2B1238" stroke-width="1.8" stroke-linecap="round"/>`;
     } else {
       entry.g.innerHTML = `
-        <path d="M-20 0 C-10 8 10 8 20 0" fill="none" stroke="#2B1238" stroke-width="3.5" stroke-linecap="round"/>
-        <line x1="-11" y1="4" x2="-14" y2="10" stroke="#2B1238" stroke-width="2.2" stroke-linecap="round"/>
-        <line x1="0" y1="6" x2="0" y2="12" stroke="#2B1238" stroke-width="2.2" stroke-linecap="round"/>
-        <line x1="11" y1="4" x2="14" y2="10" stroke="#2B1238" stroke-width="2.2" stroke-linecap="round"/>`;
+        <!-- Closed serene painted eyelid with fine downward lashes -->
+        <path d="M-20 -2 C-10 -8 10 -8 20 -2" fill="none" stroke="#B49B74" stroke-width="1.6" stroke-linecap="round"/>
+        <path d="M-21 0 C-10 9 10 9 21 0" fill="none" stroke="#2B1238" stroke-width="3.2" stroke-linecap="round"/>
+        <path d="M-13 5 L-17 12 M-5 7 L-6 14 M5 7 L6 14 M13 5 L17 12" stroke="#2B1238" stroke-width="1.8" stroke-linecap="round"/>`;
     }
   }
 
@@ -711,17 +748,11 @@
       ch === '.' ? `<span class="cdot">.</span>` : `<span class="cd">${ch}</span>`
     ).join('');
 
-    // Open eyes = ceil(clamped)
     const openCount = Math.ceil(clamped);
     for (let i = 0; i < 10; i++) {
       setEyeState(eyeGroups[i], i < openCount);
     }
 
-    // Surrealist transformation stages per ART_OPTIONS.md:
-    // >8s: stage 1 (calm human, rat shadow)
-    // 5-8s: stage 2 (ears & tail, sagging cubicle)
-    // 2-5s: stage 3 (snout/whiskers/paws, acid colours)
-    // <2s: stage 4 (complete rat in blazer, maze sky)
     let stageIdx = 0;
     if (clamped > 8) stageIdx = 0;
     else if (clamped >= 5) stageIdx = 1;
@@ -732,38 +763,35 @@
     stage.classList.remove('phase-1', 'phase-2', 'phase-3', 'phase-4');
     stage.classList.add(`phase-${stageIdx + 1}`);
 
-    // Breathing slightly deepens in stages 3 & 4, still gentle & slow
     stage.style.setProperty('--breathe-dur', stageIdx >= 2 ? '5.5s' : '7.5s');
-
-    // Family leans out of frames and reaches for her in the last ~2.2 seconds
     stage.classList.toggle('reaching', clamped <= 2.2 && clamped > 0);
   }
 
-  /* --- FLOATING GILDED FAMILY FRAMES --- */
+  /* --- FLOATING GILDED SURREALIST FAMILY FRAMES --- */
   function renderFamily(spec) {
     const items = [];
-    // Left flank (wife, kid 1) and right flank (kid 2, kid 3, dog)
     if (spec.wife) {
-      items.push({ src: 'img/portrait-wife.jpg', side: 'left-side', x: 18, y: 372, delay: '0s' });
+      items.push({ src: 'img/portrait-wife.jpg', side: 'left-side', x: 16, y: 372, delay: '0s' });
     }
     if (spec.kids >= 1) {
       const pos = spec.kids === 1
-        ? { side: 'right-side', x: 584, y: 382 }
-        : { side: 'left-side', x: 24, y: 526 };
+        ? { side: 'right-side', x: 582, y: 382 }
+        : { side: 'left-side', x: 22, y: 526 };
       items.push({ src: 'img/portrait-kid1.jpg', ...pos, delay: '0.7s' });
     }
     if (spec.kids >= 2) {
-      items.push({ src: 'img/portrait-kid2.jpg', side: 'right-side', x: 584, y: 356, delay: '1.2s' });
+      items.push({ src: 'img/portrait-kid2.jpg', side: 'right-side', x: 582, y: 356, delay: '1.2s' });
     }
     if (spec.kids >= 3) {
-      items.push({ src: 'img/portrait-kid3.jpg', side: 'right-side', x: 576, y: 500, delay: '0.4s' });
+      items.push({ src: 'img/portrait-kid3.jpg', side: 'right-side', x: 574, y: 500, delay: '0.4s' });
     }
     if (spec.dog) {
-      items.push({ src: 'img/portrait-dog.jpg', side: 'left-side', x: 30, y: 682, delay: '1.6s' });
+      items.push({ src: 'img/portrait-dog.jpg', side: 'left-side', x: 28, y: 682, delay: '1.6s' });
     }
 
-    const reachHandSvg = `<svg class="frame-reach-hand" viewBox="0 0 44 28" aria-hidden="true">
-      <path d="M2 16 C12 16 18 10 26 10 L38 11 C41 11 41 15 37 16 L28 16 L40 18 C42 19 41 22 37 22 L26 21 C20 22 12 24 2 22 Z" fill="#E8C2A2" stroke="#5E3C26" stroke-width="2"/>
+    const reachHandSvg = `<svg class="frame-reach-hand" viewBox="0 0 48 30" aria-hidden="true">
+      <path d="M2 16 C12 16 18 9 27 9 L41 10 C44 10 44 15 39 16 L30 16 L43 18 C46 19 44 23 39 23 L27 22 C20 23 12 25 2 22 Z" fill="#F0DFCA" stroke="#593B25" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M26 14 L38 14 M26 19 L37 19" stroke="#C4A586" stroke-width="1.3" stroke-linecap="round"/>
     </svg>`;
 
     familyFramesEl.innerHTML = items.map(it =>
@@ -774,87 +802,182 @@
     ).join('');
   }
 
-  /* --- SHARP SVG ICONS (Solid crisp Gain vs Hollow melting-bottom Cost) --- */
+  /* --- EXTRA-EFFORT SURREALIST ICONOGRAPHY (Crisp Solid Gain vs Dalí-Melting Hollow Cost) --- */
   function iconSvg(kind, isGain) {
     if (kind === 'cheese-coin') {
       if (isGain) {
-        // Solid crisp yellow coin with a bite missing like cheese
+        // Sculpted surrealist golden cheese-coin with lunar bite, bevelled rim, Swiss craters & crisp $
         return `<svg class="m-icon" viewBox="0 0 64 64" aria-hidden="true">
-          <path d="M36 7 A25 25 0 1 0 56 29 A9 9 0 0 1 44 20 A9 9 0 0 1 36 7 Z" fill="#FFE04A"/>
-          <circle cx="23" cy="24" r="4" fill="#2B1238"/>
-          <circle cx="38" cy="40" r="4.5" fill="#2B1238"/>
-          <circle cx="22" cy="42" r="2.8" fill="#2B1238"/>
+          <defs>
+            <linearGradient id="sg-gold" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#FFF5A8"/>
+              <stop offset="48%" stop-color="#FFE04A"/>
+              <stop offset="100%" stop-color="#C99616"/>
+            </linearGradient>
+          </defs>
+          <!-- Coin body with crisp cheese bite taken from top-right -->
+          <path d="M35 6 A26 26 0 1 0 58 29 C54 31 49 28 47 24 C45 20 40 20 38 16 C36 12 37 8 35 6 Z" fill="url(#sg-gold)" stroke="#6E4906" stroke-width="2.5"/>
+          <!-- Inner engraved celestial rim -->
+          <path d="M33 12 A20 20 0 1 0 52 32" fill="none" stroke="#FFF9CC" stroke-width="1.8" stroke-dasharray="4 3" opacity="0.85"/>
+          <!-- Sculpted cheese holes with dark interior + bright lower lip -->
+          <circle cx="19" cy="24" r="4.6" fill="#593506"/><path d="M16 27 A4.2 4.2 0 0 0 23 26" fill="none" stroke="#FFF5A8" stroke-width="1.4"/>
+          <circle cx="40" cy="43" r="5" fill="#593506"/><path d="M36 46 A4.6 4.6 0 0 0 44 45" fill="none" stroke="#FFF5A8" stroke-width="1.4"/>
+          <circle cx="22" cy="45" r="2.8" fill="#593506"/>
+          <!-- Crisp engraved $ in center -->
+          <path d="M31 19 V44 M36 24 C36 21 26 21 26 26 C26 31 36 30 36 36 C36 40 26 40 26 37" fill="none" stroke="#2B1238" stroke-width="3.6" stroke-linecap="round"/>
         </svg>`;
       }
-      // Hollow outline whose lower edge melts and drips
-      return `<svg class="m-icon" viewBox="0 0 64 64" aria-hidden="true">
-        <path d="M36 8 A22 22 0 1 0 54 29 A8 8 0 0 1 43 21 A8 8 0 0 1 36 8 Z" fill="none" stroke="#FFE04A" stroke-width="4.5" stroke-linejoin="round"/>
-        <path d="M18 46 V57 C18 60 22 60 22 57 V49 M32 51 V61 C32 63 36 63 36 61 V51 M44 45 V54 C44 57 48 57 48 54 V43" fill="none" stroke="#FFE04A" stroke-width="4" stroke-linecap="round"/>
+      // Hollow golden cheese-coin whose lower edge melts into Dalí liquid wax drips
+      return `<svg class="m-icon" viewBox="0 0 64 70" aria-hidden="true">
+        <!-- Upper crisp hollow rim with cheese bite -->
+        <path d="M11 36 A22 22 0 0 1 35 7 C36 12 40 16 44 17 C45 22 49 26 54 27 A22 22 0 0 1 52 38" fill="none" stroke="#FFE04A" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+        <!-- Melting lower rim flowing into sinuous Dalí wax tendrils & drops -->
+        <path d="M11 36 C11 44 15 47 16 55 C17 61 22 61 22 54 C22 48 25 46 29 48 C31 50 30 64 34 65 C38 66 38 52 41 48 C44 45 47 50 48 56 C49 60 53 59 53 53 C53 46 53 42 52 38" fill="none" stroke="#FFE04A" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <!-- Hollow craters & inner specular drip highlight -->
+        <circle cx="22" cy="24" r="3.4" fill="none" stroke="#FFE04A" stroke-width="2.4"/>
+        <circle cx="38" cy="36" r="3.8" fill="none" stroke="#FFE04A" stroke-width="2.4"/>
+        <path d="M31 18 V37 M35 22 C35 20 27 20 27 24 C27 28 35 27 35 32 C35 35 27 35 27 33" fill="none" stroke="#FFE04A" stroke-width="2.4" stroke-linecap="round" opacity="0.85"/>
       </svg>`;
     }
 
     if (kind === 'tap') {
       if (isGain) {
-        // Solid brass tap dripping coins
+        // Surrealist sculpted antique brass spigot dripping gleaming golden coins
         return `<svg class="m-icon" viewBox="0 0 64 64" aria-hidden="true">
-          <path d="M6 22 H38 C47 22 51 27 51 35 V39 H40 V35 C40 31 38 30 35 30 H6 Z" fill="#FFE04A"/>
-          <rect x="17" y="9" width="20" height="7" rx="3" fill="#FFE04A"/>
-          <rect x="25" y="14" width="4" height="8" fill="#FFE04A"/>
-          <circle cx="45" cy="48" r="6" fill="#FFE04A"/>
-          <circle cx="45" cy="59" r="3.5" fill="#FFE04A"/>
+          <defs>
+            <linearGradient id="sg-brass" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#FFF6B3"/>
+              <stop offset="50%" stop-color="#FFE04A"/>
+              <stop offset="100%" stop-color="#BD8A12"/>
+            </linearGradient>
+          </defs>
+          <!-- Wall rosette flange -->
+          <rect x="4" y="18" width="8" height="22" rx="3" fill="#BD8A12" stroke="#5E3E06" stroke-width="2"/>
+          <!-- Sculpted swan-neck faucet body -->
+          <path d="M11 23 H36 C47 23 53 28 53 37 V41 H41 V37 C41 33 38 32 34 32 H11 Z" fill="url(#sg-brass)" stroke="#5E3E06" stroke-width="2.2" stroke-linejoin="round"/>
+          <!-- Specular top ridge -->
+          <path d="M13 26 H36 C44 26 48 29 50 34" fill="none" stroke="#FFFBE0" stroke-width="2.2" stroke-linecap="round"/>
+          <!-- Ornate surreal winged T-valve handle -->
+          <rect x="24" y="14" width="6" height="10" fill="#D4A419"/>
+          <path d="M13 11 C19 6 35 6 41 11 C38 16 32 15 27 15 C22 15 16 16 13 11 Z" fill="url(#sg-brass)" stroke="#5E3E06" stroke-width="2"/>
+          <circle cx="27" cy="10" r="3" fill="#FFF9CC"/>
+          <!-- Molten coin drop + stamped falling coin -->
+          <path d="M47 42 C51 47 54 50 54 54 A7 7 0 1 1 40 54 C40 50 43 47 47 42 Z" fill="url(#sg-brass)" stroke="#5E3E06" stroke-width="1.8"/>
+          <path d="M47 49 V59" stroke="#2B1238" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="47" cy="54" r="3" fill="none" stroke="#2B1238" stroke-width="1.8"/>
         </svg>`;
       }
-      // Hollow outline tap whose lower edge drips
-      return `<svg class="m-icon" viewBox="0 0 64 64" aria-hidden="true">
-        <path d="M8 20 H37 C46 20 50 25 50 33 V37 H40 V33 C40 30 38 29 35 29 H8 Z" fill="none" stroke="#FFE04A" stroke-width="4" stroke-linejoin="round"/>
-        <line x1="18" y1="11" x2="36" y2="11" stroke="#FFE04A" stroke-width="4.5" stroke-linecap="round"/>
-        <line x1="27" y1="11" x2="27" y2="20" stroke="#FFE04A" stroke-width="4"/>
-        <path d="M16 30 V48 C16 51 20 51 20 48 V30 M45 43 V57" fill="none" stroke="#FFE04A" stroke-width="4" stroke-linecap="round"/>
+      // Hollow outline brass faucet whose lower pipe melts & drips into Dalí strings
+      return `<svg class="m-icon" viewBox="0 0 64 70" aria-hidden="true">
+        <path d="M6 21 H36 C46 21 52 26 52 35 V39 H41 V35 C41 32 39 31 35 31" fill="none" stroke="#FFE04A" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <!-- Winged valve handle outline -->
+        <path d="M15 11 C21 7 33 7 39 11 C36 15 31 14 27 14 C23 14 18 15 15 11 Z" fill="none" stroke="#FFE04A" stroke-width="2.8"/>
+        <line x1="27" y1="14" x2="27" y2="21" stroke="#FFE04A" stroke-width="3"/>
+        <!-- Lower pipe edge melting downward into long surreal liquid drips -->
+        <path d="M6 21 V32 C10 32 13 33 14 44 C15 52 19 52 19 43 C20 33 24 31 27 33 C29 36 28 57 32 58 C36 59 35 37 38 33" fill="none" stroke="#FFE04A" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M46 43 C49 49 52 53 52 57 A6 6 0 1 1 40 57 C40 53 43 49 46 43 Z" fill="none" stroke="#FFE04A" stroke-width="2.8"/>
       </svg>`;
     }
 
     if (kind === 'eye') {
       if (isGain) {
-        // Solid wide-open cyan eye
+        // Hypnotic surrealist wide-open cyan eye (Magritte/Dalí sky-iris, fanning lashes, radiant rings)
         return `<svg class="m-icon" viewBox="0 0 64 64" aria-hidden="true">
-          <path d="M4 32 C16 14 48 14 60 32 C48 50 16 50 4 32 Z" fill="#58E1F5"/>
-          <circle cx="32" cy="32" r="11" fill="#2B1238"/>
-          <circle cx="28" cy="28" r="3.5" fill="#FFFFFF"/>
+          <defs>
+            <radialGradient id="sg-eye" cx="44%" cy="40%" r="58%">
+              <stop offset="0%" stop-color="#D9FCFF"/>
+              <stop offset="52%" stop-color="#58E1F5"/>
+              <stop offset="100%" stop-color="#13859E"/>
+            </radialGradient>
+          </defs>
+          <!-- Surrealist sunburst eyelashes above & subtle below -->
+          <g stroke="#58E1F5" stroke-width="2.6" stroke-linecap="round">
+            <line x1="12" y1="21" x2="6" y2="12"/>
+            <line x1="22" y1="15" x2="19" y2="5"/>
+            <line x1="32" y1="13" x2="32" y2="3"/>
+            <line x1="42" y1="15" x2="45" y2="5"/>
+            <line x1="52" y1="21" x2="58" y2="12"/>
+          </g>
+          <!-- Almond sclera -->
+          <path d="M4 33 C16 14 48 14 60 33 C48 52 16 52 4 33 Z" fill="#58E1F5" stroke="#B6F8FF" stroke-width="2"/>
+          <!-- Inner luminous cornea -->
+          <path d="M10 33 C20 19 44 19 54 33 C44 47 20 47 10 33 Z" fill="#DDFBFF"/>
+          <!-- Sculpted hypnotic cyan iris -->
+          <circle cx="32" cy="33" r="13.5" fill="url(#sg-eye)" stroke="#2B1238" stroke-width="2.2"/>
+          <circle cx="32" cy="33" r="9.6" fill="none" stroke="#E8FDFF" stroke-width="1.3" stroke-dasharray="2.5 2.5"/>
+          <!-- Deep plum pupil & surreal crescent sky highlight -->
+          <circle cx="32" cy="33" r="6" fill="#2B1238"/>
+          <circle cx="27.5" cy="28.5" r="3" fill="#FFFFFF"/>
+          <circle cx="36" cy="36.5" r="1.4" fill="#B8F7FF"/>
         </svg>`;
       }
-      // Hollow outline eye whose lower edge melts & drips
-      return `<svg class="m-icon" viewBox="0 0 64 64" aria-hidden="true">
-        <path d="M6 28 C18 12 46 12 58 28 C46 42 18 42 6 28 Z" fill="none" stroke="#58E1F5" stroke-width="4.5" stroke-linejoin="round"/>
-        <circle cx="32" cy="28" r="7" fill="none" stroke="#58E1F5" stroke-width="4"/>
-        <path d="M21 39 V54 C21 57 25 57 25 54 V40 M37 41 V59 C37 62 41 62 41 59 V40" fill="none" stroke="#58E1F5" stroke-width="4" stroke-linecap="round"/>
+      // Hollow outline cyan eye whose lower lid melts into long liquid Dalí drips
+      return `<svg class="m-icon" viewBox="0 0 64 70" aria-hidden="true">
+        <!-- Upper crisp eye arch + lashes -->
+        <path d="M5 29 C17 11 47 11 59 29" fill="none" stroke="#58E1F5" stroke-width="3.6" stroke-linecap="round"/>
+        <path d="M16 17 L12 10 M32 13 L32 5 M48 17 L52 10" stroke="#58E1F5" stroke-width="2.4" stroke-linecap="round"/>
+        <!-- Hollow iris + pupil -->
+        <circle cx="32" cy="29" r="9.5" fill="none" stroke="#58E1F5" stroke-width="3"/>
+        <circle cx="32" cy="29" r="3.2" fill="#58E1F5"/>
+        <!-- Lower eyelid melting & sagging into 3 liquid surrealist drips -->
+        <path d="M5 29 C11 36 15 39 17 49 C18 56 23 56 23 48 C24 41 28 40 31 43 C33 47 32 63 36 64 C40 65 40 48 43 42 C46 39 49 45 50 51 C51 55 55 54 55 48 C55 40 57 34 59 29" fill="none" stroke="#58E1F5" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"/>
       </svg>`;
     }
 
     if (kind === 'heart-tail') {
-      // Solid coral pink heart with two small ears circled by a long tail ending in an arrowhead
+      // Sculpted coral-pink surrealist heart with two painterly rat ears encircled by a coiling rat-tail arrow
       return `<svg class="m-icon" viewBox="0 0 64 64" aria-hidden="true">
-        <path d="M55 32 A23 23 0 1 1 46 13" fill="none" stroke="#FF7F9F" stroke-width="4.5" stroke-linecap="round"/>
-        <polygon points="56,6 56,21 41,16" fill="#FF7F9F"/>
-        <!-- Two small ears on heart -->
-        <circle cx="23" cy="20" r="5" fill="#FF7F9F"/>
-        <circle cx="41" cy="20" r="5" fill="#FF7F9F"/>
-        <!-- Crisp solid heart -->
-        <path d="M32 46 C32 46 18 37 18 28 C18 22 22 19 26.5 19 C29.5 19 31.3 20.8 32 22.6 C32.7 20.8 34.5 19 37.5 19 C42 19 46 22 46 28 C46 37 32 46 32 46 Z" fill="#FF7F9F"/>
+        <defs>
+          <radialGradient id="sg-heart" cx="38%" cy="32%" r="68%">
+            <stop offset="0%" stop-color="#FFC2D2"/>
+            <stop offset="52%" stop-color="#FF7F9F"/>
+            <stop offset="100%" stop-color="#BD3F63"/>
+          </radialGradient>
+        </defs>
+        <!-- Coiling sculpted rat-tail loop ending in a sharp surreal compass arrowhead -->
+        <path d="M56 32 A24 24 0 1 1 46 12" fill="none" stroke="#FF7F9F" stroke-width="4.4" stroke-linecap="round"/>
+        <path d="M56 32 A24 24 0 1 1 46 12" fill="none" stroke="#FFD4E0" stroke-width="1.3" stroke-dasharray="2 5" opacity="0.75"/>
+        <polygon points="57,4 56,21 41,15" fill="#FF7F9F"/>
+        <polygon points="54,7 53,16 45,13" fill="#FFD4E0" opacity="0.7"/>
+        <!-- Two sculpted rat ears rising from the heart lobes -->
+        <circle cx="21" cy="19" r="6.4" fill="#FF7F9F" stroke="#7A1D38" stroke-width="1.8"/>
+        <circle cx="21.5" cy="19.5" r="3.2" fill="#2B1238"/>
+        <circle cx="43" cy="19" r="6.4" fill="#FF7F9F" stroke="#7A1D38" stroke-width="1.8"/>
+        <circle cx="42.5" cy="19.5" r="3.2" fill="#2B1238"/>
+        <!-- Sculpted surrealist solid coral-pink heart -->
+        <path d="M32 48 C32 48 16 38 16 28 C16 21.5 21 18 26 18 C29.2 18 31.1 20.1 32 22.2 C32.9 20.1 34.8 18 38 18 C43 18 48 21.5 48 28 C48 38 32 48 32 48 Z" fill="url(#sg-heart)" stroke="#7A1D38" stroke-width="2"/>
+        <!-- Painterly highlight crescent on heart -->
+        <path d="M21 25 C22 22 25 21 27 22" fill="none" stroke="#FFE6ED" stroke-width="2.2" stroke-linecap="round"/>
       </svg>`;
     }
     return '';
   }
 
-  /* Huge Painted Surrealist Lips SVG framing each mouth button */
-  const LIPS_SVG = `<svg class="mouth-lips-svg" viewBox="0 0 336 342" preserveAspectRatio="none" aria-hidden="true">
-    <!-- Outer painted lipstick silhouette (classic surrealist crimson-rose) -->
-    <path d="M12 172 C24 62 96 14 144 30 C156 34 162 42 168 42 C174 42 180 34 192 30 C240 14 312 62 324 172 C312 288 242 332 168 332 C94 332 24 288 12 172 Z" fill="#C93558" stroke="#4D0D20" stroke-width="7"/>
-    <!-- Oil-painted upper lip specular sheen -->
-    <path d="M84 44 C112 30 140 36 168 50 C196 36 224 30 252 44" fill="none" stroke="#F47C98" stroke-width="8" stroke-linecap="round" opacity="0.72"/>
-    <!-- Lower lip painted highlight -->
-    <path d="M98 312 C136 324 200 324 238 312" fill="none" stroke="#F47C98" stroke-width="9" stroke-linecap="round" opacity="0.62"/>
-    <!-- Subtle hint of clean white upper teeth edge along top lip rim, well above numbers -->
-    <path d="M86 68 Q168 54 250 68 L242 82 Q168 72 94 82 Z" fill="#F4ECDC" opacity="0.9"/>
+  /* Sculpted Oil-Painted Surrealist Lips SVG framing each mouth button */
+  const LIPS_SVG = `<svg class="mouth-lips-svg" viewBox="0 0 338 344" preserveAspectRatio="none" aria-hidden="true">
+    <defs>
+      <linearGradient id="lip-upper" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#E84E73"/>
+        <stop offset="45%" stop-color="#C4254C"/>
+        <stop offset="100%" stop-color="#750E2A"/>
+      </linearGradient>
+      <linearGradient id="lip-lower" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#7A0F2B"/>
+        <stop offset="45%" stop-color="#CC2B52"/>
+        <stop offset="82%" stop-color="#EC5A7D"/>
+        <stop offset="100%" stop-color="#8A1432"/>
+      </linearGradient>
+    </defs>
+    <!-- Sculpted lower lip volume -->
+    <path d="M10 172 C20 292 94 338 169 338 C244 338 318 292 328 172 C312 192 272 288 169 288 C66 288 26 192 10 172 Z" fill="url(#lip-lower)" stroke="#3D0817" stroke-width="5"/>
+    <!-- Sculpted upper lip with dramatic surrealist Cupid's bow -->
+    <path d="M10 172 C22 58 92 10 143 26 C155 30 162 40 169 40 C176 40 183 30 195 26 C246 10 316 58 328 172 C312 152 276 64 169 64 C62 64 26 152 10 172 Z" fill="url(#lip-upper)" stroke="#3D0817" stroke-width="5"/>
+    <!-- Painterly specular sheen strokes on Cupid's bow & lower lip pillow -->
+    <path d="M88 40 C114 26 138 32 156 44" fill="none" stroke="#FFA3B9" stroke-width="6.5" stroke-linecap="round" opacity="0.72"/>
+    <path d="M182 44 C200 32 224 26 250 40" fill="none" stroke="#FFA3B9" stroke-width="6.5" stroke-linecap="round" opacity="0.72"/>
+    <path d="M104 316 C140 328 198 328 234 316" fill="none" stroke="#FFA6BC" stroke-width="8" stroke-linecap="round" opacity="0.65"/>
+    <!-- Clean ivory upper teeth hint along top rim (well clear of dark plum interior) -->
+    <path d="M90 67 Q169 55 248 67 L240 81 Q169 72 98 81 Z" fill="#F4ECDC" opacity="0.92"/>
   </svg>`;
 
   function renderMouthButton(el, cfg) {
@@ -925,8 +1048,8 @@
 
   function updateMute() {
     muteBtn.innerHTML = state.muted
-      ? `<svg width="26" height="26" viewBox="0 0 64 64"><polygon points="8,22 22,22 36,10 36,54 22,42 8,42" fill="#8C739C"/><path d="M44 22 L56 42 M56 22 L44 42" stroke="#F7F1E6" stroke-width="5.5" stroke-linecap="round"/></svg>`
-      : `<svg width="26" height="26" viewBox="0 0 64 64"><polygon points="8,22 22,22 36,10 36,54 22,42 8,42" fill="#F7F1E6"/><path d="M44 20 C50 26 50 38 44 44" fill="none" stroke="#F7F1E6" stroke-width="5.5" stroke-linecap="round"/></svg>`;
+      ? `<svg width="28" height="28" viewBox="0 0 64 64"><path d="M18 44 C12 28 20 12 34 12 C44 12 48 22 44 30 C41 36 36 38 35 45 C34 52 24 54 18 44 Z" fill="none" stroke="#9C84AE" stroke-width="4.5"/><line x1="12" y1="12" x2="52" y2="52" stroke="#F7F1E6" stroke-width="5" stroke-linecap="round"/></svg>`
+      : `<svg width="28" height="28" viewBox="0 0 64 64"><path d="M18 44 C12 28 20 12 34 12 C44 12 48 22 44 30 C41 36 36 38 35 45 C34 52 24 54 18 44 Z" fill="none" stroke="#F7F1E6" stroke-width="4.5"/><path d="M25 26 C27 20 35 20 36 27 C36 31 31 33 30 37" fill="none" stroke="#D9B15F" stroke-width="3.5" stroke-linecap="round"/><path d="M51 22 C56 28 56 38 51 44" fill="none" stroke="#F7F1E6" stroke-width="4.5" stroke-linecap="round"/></svg>`;
     muteBtn.setAttribute('aria-pressed', String(state.muted));
   }
   updateMute();

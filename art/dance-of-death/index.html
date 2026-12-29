@@ -37,7 +37,6 @@
   :root {
     --parchment: #EBDDBB;
     --parchment-light: #F3E8CE;
-    --parchment-edge: #D5C194;
     --ink: #2A1C14;
     --gold: #D9A21B;
     --gold-leaf: #E8BA3B;
@@ -65,74 +64,177 @@
     height: 1280px;
     transform-origin: center center;
     overflow: hidden;
-    background: var(--parchment);
+    background: #E8D9B5;
     font-family: 'Almendra', Georgia, serif;
     color: var(--ink);
   }
 
-  /* Subtle aged parchment edge patina & vellum speckling */
-  #vellum-bg {
+  /* Upper Tarot Card Illustration Stage (0 - 766) */
+  #tarot-card-stage {
     position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background:
-      radial-gradient(ellipse at center, rgba(255, 249, 232, 0.35) 0%, rgba(235, 221, 187, 0) 62%, rgba(164, 134, 82, 0.42) 100%);
-    z-index: 1;
+    top: 12px;
+    left: 14px;
+    width: 692px;
+    height: 754px;
+    overflow: hidden;
+    border-radius: 10px;
+    box-shadow: 0 6px 18px rgba(42, 28, 20, 0.25);
   }
 
-  /* Page darkens as flame nears zero */
+  #tarot-bg-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center bottom;
+    display: block;
+  }
+
+  /* Page darkens around the candle when time runs low */
   #candle-dim {
     position: absolute;
     inset: 0;
     pointer-events: none;
-    background: radial-gradient(circle at 50% 44%, transparent 18%, rgba(26, 16, 10, 0.52) 100%);
+    background: radial-gradient(circle at 50% 62%, transparent 20%, rgba(28, 16, 10, 0.52) 100%);
     opacity: 0;
     transition: opacity 0.4s ease;
-    z-index: 4;
+    z-index: 12;
   }
-  #stage.dimming #candle-dim { opacity: 0.72; }
+  #stage.dimming #candle-dim { opacity: 0.78; }
   #stage.extinguished #candle-dim { opacity: 1; }
 
-  /* Manuscript Folio Frame + Central Scene SVG */
-  #folio-svg {
+  /* Raster Tarot Characters & Living Ten-Band Candle */
+  #tarot-merchant {
     position: absolute;
-    inset: 0;
-    width: 720px;
-    height: 1280px;
-    display: block;
-    z-index: 2;
+    left: 44px;
+    bottom: 34px;
+    width: 224px;
+    height: auto;
+    z-index: 5;
+    pointer-events: none;
   }
 
-  /* Money & Income illuminated ledger (top-left, clear of candle) */
+  #tarot-purse-overlay {
+    position: absolute;
+    left: 162px;
+    bottom: 244px;
+    width: 92px;
+    height: auto;
+    transform-origin: center top;
+    z-index: 6;
+    pointer-events: none;
+    transition: transform 0.25s ease;
+  }
+
+  #tarot-candlestick {
+    position: absolute;
+    left: 50%;
+    bottom: 36px;
+    transform: translateX(-50%);
+    width: 138px;
+    height: auto;
+    z-index: 6;
+    pointer-events: none;
+  }
+
+  /* Exact 10-band raster candle column: clips smoothly from top down as seconds burn! */
+  #candle-wax-window {
+    position: absolute;
+    left: 50%;
+    bottom: 164px;
+    transform: translateX(-50%);
+    width: 62px;
+    height: 270px; /* 10 bands * 27px */
+    overflow: hidden;
+    z-index: 5;
+    pointer-events: none;
+    transition: height 0.12s linear;
+  }
+  #candle-wax-img {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 62px;
+    height: 270px;
+    display: block;
+  }
+
+  /* Melted wax lip + woodcut flame + gilded rays riding on top of remaining candle wax */
+  #tarot-flame-wrap {
+    position: absolute;
+    left: 50%;
+    bottom: 404px;
+    transform: translateX(-50%);
+    width: 130px;
+    height: 152px;
+    z-index: 8;
+    pointer-events: none;
+    transition: bottom 0.12s linear;
+  }
+  #tarot-flame-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+    transform-origin: center 75%;
+  }
+  .burning #tarot-flame-img {
+    animation: flameFlicker 0.65s ease-in-out infinite;
+  }
+  @keyframes flameFlicker {
+    0%, 100% { transform: scale(1, 1) rotate(-1.5deg); }
+    50% { transform: scale(0.96, 1.05) rotate(1.8deg); }
+  }
+
+  /* Polite woodcut skeleton stepping closer with each lost band */
+  #tarot-skeleton {
+    position: absolute;
+    left: 448px;
+    bottom: 36px;
+    width: 222px;
+    height: auto;
+    z-index: 7;
+    pointer-events: none;
+    transition: left 0.15s linear;
+  }
+
+  /* Illuminated Money & Income Ledger (top-left, clear of sunbeams & flame clock) */
   #ledger-hud {
     position: absolute;
-    top: 32px;
-    left: 34px;
-    background: var(--parchment-light);
+    top: 26px;
+    left: 28px;
+    background: rgba(244, 234, 206, 0.94);
     border: 4px solid var(--ink);
-    box-shadow: inset 0 0 0 4px var(--gold), 3px 4px 0 rgba(42, 28, 20, 0.25);
+    box-shadow: inset 0 0 0 3px var(--gold), 3px 4px 0 rgba(42, 28, 20, 0.25);
     border-radius: 6px;
-    padding: 8px 18px 10px;
+    padding: 7px 14px 8px;
     display: flex;
     align-items: center;
-    gap: 16px;
-    z-index: 15;
+    gap: 12px;
+    z-index: 20;
   }
   .ledger-block {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 7px;
+  }
+  .ledger-block img {
+    width: 38px;
+    height: 38px;
+    object-fit: contain;
+    display: block;
   }
   .ledger-sep {
-    width: 3px;
-    height: 44px;
+    width: 2.5px;
+    height: 38px;
     background: var(--ink);
     opacity: 0.45;
   }
   #money-total {
     font-family: 'Almendra', serif;
     font-weight: 700;
-    font-size: 50px;
+    font-size: 46px;
     line-height: 1;
     color: var(--ink);
     font-variant-numeric: tabular-nums;
@@ -140,20 +242,20 @@
   #income-val {
     font-family: 'Almendra', serif;
     font-weight: 700;
-    font-size: 36px;
+    font-size: 34px;
     line-height: 1;
     color: var(--ink);
     font-variant-numeric: tabular-nums;
   }
 
-  /* Mute bell button top-right */
+  /* Mute Bell Button (top-right) */
   #mute-btn {
     position: absolute;
-    top: 34px;
-    right: 34px;
-    width: 56px;
-    height: 56px;
-    background: var(--parchment-light);
+    top: 28px;
+    right: 28px;
+    width: 54px;
+    height: 54px;
+    background: rgba(244, 234, 206, 0.94);
     border: 4px solid var(--ink);
     box-shadow: inset 0 0 0 3px var(--gold);
     border-radius: 8px;
@@ -162,30 +264,30 @@
     align-items: center;
     justify-content: center;
     padding: 0;
-    z-index: 20;
+    z-index: 22;
   }
   #mute-btn:active { transform: translateY(2px); }
 
-  /* Seconds left written in the glow of the candle flame */
+  /* Large Seconds Readout written in the warm glow of the candle flame */
   #flame-clock {
     position: absolute;
     left: 50%;
-    top: 196px;
+    top: 158px;
     transform: translate(-50%, -50%);
     pointer-events: none;
-    z-index: 12;
+    z-index: 16;
     display: flex;
     align-items: baseline;
     justify-content: center;
-    padding: 6px 20px;
+    padding: 6px 24px;
     border-radius: 999px;
-    background: radial-gradient(ellipse at center, rgba(255, 245, 200, 0.94) 0%, rgba(255, 226, 130, 0.72) 55%, rgba(255, 210, 90, 0) 100%);
+    background: radial-gradient(ellipse at center, rgba(255, 246, 206, 0.96) 0%, rgba(247, 220, 134, 0.78) 54%, rgba(247, 220, 134, 0) 100%);
     transition: top 0.14s linear;
   }
   #clock-num {
     font-family: 'Almendra', serif;
     font-weight: 700;
-    font-size: 86px;
+    font-size: 88px;
     line-height: 1;
     color: var(--ink);
     font-variant-numeric: tabular-nums;
@@ -202,144 +304,141 @@
     margin-left: 2px;
   }
 
-  /* Gentle flame flicker (<= 3 Hz) */
-  .burning #candle-flame {
-    transform-box: fill-box;
-    transform-origin: bottom center;
-    animation: flameFlicker 0.65s ease-in-out infinite;
+  /* Bottom Margin Family Strip (774 - 882) */
+  #margin-family {
+    position: absolute;
+    top: 774px;
+    left: 22px;
+    right: 22px;
+    height: 108px;
+    background: rgba(235, 221, 187, 0.85);
+    border-top: 3px solid var(--ink);
+    border-bottom: 3px solid var(--ink);
+    box-shadow: inset 0 2px 0 var(--gold), inset 0 -2px 0 var(--gold);
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 14px;
+    padding-bottom: 4px;
+    z-index: 15;
   }
-  @keyframes flameFlicker {
-    0%, 100% { transform: scale(1, 1) rotate(-2deg); }
-    50% { transform: scale(0.94, 1.08) rotate(2.5deg); }
+  .margin-fig {
+    display: block;
+    object-fit: contain;
   }
+  .margin-fig.wife { height: 98px; }
+  .margin-fig.kid-1 { height: 86px; }
+  .margin-fig.kid-2 { height: 78px; }
+  .margin-fig.kid-3 { height: 70px; }
+  .margin-fig.dog { height: 86px; }
 
-  /* Bottom TWO PARCHMENT PANEL BUTTONS WITH THICK PAINTED BORDERS (892 - 1252) */
+  /* Bottom TWO TAROT CARD BUTTONS (896 - 1262) */
   #buttons {
     position: absolute;
-    top: 894px;
-    left: 24px;
-    right: 24px;
-    height: 350px;
+    top: 896px;
+    left: 20px;
+    right: 20px;
+    height: 356px;
     display: flex;
     gap: 20px;
     z-index: 20;
   }
 
-  .panel-btn {
+  .tarot-btn {
     flex: 1;
     min-width: 300px;
     min-height: 300px;
-    height: 344px;
-    background: var(--parchment-light);
-    border: 7px solid var(--ink);
+    height: 348px;
+    border: 4px solid var(--ink);
     border-radius: 12px;
-    /* Thick painted manuscript border around outer perimeter only — middle stays clean! */
-    box-shadow:
-      inset 0 0 0 8px #7A4A2E,
-      inset 0 0 0 12px var(--ink),
-      0 8px 0 rgba(42, 28, 20, 0.45);
-    padding: 24px 20px;
+    background: url('img/tarot-card-btn.jpg') center/100% 100% no-repeat;
+    box-shadow: 0 9px 0 rgba(42, 28, 20, 0.55);
+    padding: 28px 22px;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 16px;
+    gap: 14px;
     cursor: pointer;
     position: relative;
     color: var(--ink);
     font-family: 'Almendra', serif;
   }
-  .panel-btn:active,
-  .panel-btn.pressed {
+  .tarot-btn:active,
+  .tarot-btn.pressed {
     transform: translateY(5px);
-    box-shadow:
-      inset 0 0 0 8px #5E3620,
-      inset 0 0 0 12px var(--ink),
-      0 3px 0 rgba(42, 28, 20, 0.45);
+    box-shadow: 0 4px 0 rgba(42, 28, 20, 0.55);
   }
 
-  /* Gold corner studs on button border (ornament strictly in corners, NEVER in middle!) */
-  .corner-stud {
-    position: absolute;
-    width: 12px;
-    height: 12px;
-    background: var(--gold-leaf);
-    border: 2px solid var(--ink);
-    pointer-events: none;
-  }
-  .cs-tl { top: 4px; left: 4px; }
-  .cs-tr { top: 4px; right: 4px; }
-  .cs-bl { bottom: 4px; left: 4px; }
-  .cs-br { bottom: 4px; right: 4px; }
-
-  /* GAIN = Painted in solid colour inside a gold frame */
+  /* GAIN = Painted in solid resource colour inside a gold frame */
   .row-gain {
     width: 100%;
-    min-height: 118px;
-    border: 4px solid var(--ink);
+    min-height: 122px;
+    border: 3.5px solid var(--ink);
     box-shadow: inset 0 0 0 5px var(--gold-leaf), 0 0 0 2px var(--gold);
-    border-radius: 8px;
-    padding: 12px 10px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    white-space: nowrap;
-  }
-  .row-gain.solo {
-    min-height: 234px;
-    flex-direction: column;
-    gap: 14px;
-  }
-  .row-gain.res-money { background: #E9BA3B; }
-  .row-gain.res-time { background: #8BB1E6; }
-  .row-gain.res-family { background: #E99BB2; }
-
-  .row-gain .m-icon {
-    width: 62px;
-    height: 62px;
-    flex-shrink: 0;
-  }
-  .row-gain.solo .m-icon {
-    width: 90px;
-    height: 90px;
-  }
-  .row-gain.compact .m-icon {
-    width: 52px;
-    height: 52px;
-  }
-  .row-gain .m-val {
-    font-family: 'Almendra', serif;
-    font-weight: 700;
-    font-size: 60px;
-    line-height: 1;
-    color: var(--ink);
-    font-variant-numeric: tabular-nums;
-  }
-  .row-gain.solo .m-val { font-size: 76px; }
-  .row-gain.compact .m-val { font-size: 50px; }
-
-  /* COST = Pen outline only, unpainted parchment, with a skeleton hand taking it */
-  .row-cost {
-    width: 100%;
-    min-height: 94px;
-    background: transparent;
-    border: 3.5px dashed var(--ink);
-    border-radius: 8px;
-    padding: 8px 10px;
+    border-radius: 7px;
+    padding: 10px 10px;
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 8px;
-    position: relative;
     white-space: nowrap;
   }
-  .row-cost .m-icon {
-    width: 46px;
-    height: 46px;
+  .row-gain.solo {
+    min-height: 244px;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .row-gain.res-money { background: rgba(232, 186, 59, 0.92); }
+  .row-gain.res-time { background: rgba(132, 168, 222, 0.92); }
+  .row-gain.res-family { background: rgba(228, 146, 170, 0.92); }
+
+  .row-gain .t-icon {
+    width: 68px;
+    height: 68px;
+    object-fit: contain;
     flex-shrink: 0;
   }
-  .row-cost .m-val {
+  .row-gain.solo .t-icon {
+    width: 106px;
+    height: 106px;
+  }
+  .row-gain.compact .t-icon {
+    width: 58px;
+    height: 58px;
+  }
+  .row-gain .t-val {
+    font-family: 'Almendra', serif;
+    font-weight: 700;
+    font-size: 58px;
+    line-height: 1;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .row-gain.solo .t-val { font-size: 76px; }
+  .row-gain.compact .t-val { font-size: 48px; }
+
+  /* COST = Pen outline only, unpainted parchment, with real woodcut skeleton hand taking it */
+  .row-cost {
+    width: 100%;
+    min-height: 94px;
+    background: transparent;
+    border: 3px dashed var(--ink);
+    border-radius: 7px;
+    padding: 6px 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+  .row-cost .t-icon {
+    width: 50px;
+    height: 50px;
+    object-fit: contain;
+    flex-shrink: 0;
+  }
+  .row-cost .t-val {
     font-family: 'Almendra', serif;
     font-weight: 700;
     font-size: 44px;
@@ -347,64 +446,139 @@
     color: var(--ink);
     font-variant-numeric: tabular-nums;
   }
-  .skel-take-hand {
-    width: 44px;
-    height: 36px;
+  .skel-hand-img {
+    width: 52px;
+    height: 44px;
+    object-fit: contain;
     flex-shrink: 0;
     margin-left: -2px;
+    transform: rotate(-16deg);
   }
 
-  /* Death / Illuminated Manuscript Obituary Page (#dead) */
+  /* Death / New Illuminated Tarot Obituary Page (#dead) */
   #dead-screen {
     position: absolute;
     inset: 0;
-    background: var(--parchment);
+    background: #E8D9B5;
     display: none;
     flex-direction: column;
     align-items: center;
-    padding: 28px 30px 30px;
+    padding: 24px 26px 26px;
     z-index: 45;
   }
   #dead-screen.visible { display: flex; }
 
   .obit-folio {
-    width: 660px;
+    width: 668px;
     flex: 1;
-    background: var(--parchment-light);
-    border: 6px solid var(--ink);
-    box-shadow: inset 0 0 0 8px var(--gold-leaf), inset 0 0 0 12px var(--ink);
-    padding: 28px 34px 20px;
+    background: url('img/tarot-card-btn.jpg') center/100% 100% no-repeat;
+    border: 5px solid var(--ink);
+    border-radius: 10px;
+    padding: 30px 48px 24px;
     display: flex;
     flex-direction: column;
     align-items: center;
     position: relative;
   }
 
-  .dance-miniature {
-    width: 584px;
+  /* Raster Tarot Death Miniature: extinguished candle, dropped purse, dancing merchant & skeleton! */
+  .death-tarot-box {
+    position: relative;
+    width: 566px;
     height: 312px;
-    border: 5px solid var(--ink);
+    border: 4px solid var(--ink);
     box-shadow: 0 0 0 4px var(--gold);
-    background: #E2D1A6;
     overflow: hidden;
-    margin-bottom: 22px;
+    margin-bottom: 20px;
+    background: #EBDDBB;
+  }
+  .death-bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center bottom;
+    filter: sepia(0.18) brightness(0.95);
+  }
+  .death-candlestick {
+    position: absolute;
+    left: 28px;
+    bottom: 18px;
+    width: 82px;
+    height: auto;
+  }
+  .death-stub {
+    position: absolute;
+    left: 51px;
+    bottom: 94px;
+    width: 36px;
+    height: 28px;
+    overflow: hidden;
+  }
+  .death-stub img {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 36px;
+    height: 150px;
+  }
+  .death-smoke {
+    position: absolute;
+    left: 58px;
+    bottom: 120px;
+    width: 24px;
+    height: 64px;
+    pointer-events: none;
+  }
+  .death-purse {
+    position: absolute;
+    left: 124px;
+    bottom: 18px;
+    width: 82px;
+    height: auto;
+    transform: rotate(-18deg);
+  }
+  .death-coins-spill {
+    position: absolute;
+    left: 186px;
+    bottom: 14px;
+    width: 68px;
+    height: auto;
+  }
+  /* Merchant woman & polite skeleton dancing off hand-in-hand! */
+  .death-merchant {
+    position: absolute;
+    left: 266px;
+    bottom: 16px;
+    width: 122px;
+    height: auto;
+    transform: rotate(7deg);
+  }
+  .death-skeleton {
+    position: absolute;
+    left: 382px;
+    bottom: 20px;
+    width: 138px;
+    height: auto;
+    transform: rotate(-8deg);
   }
 
-  /* Blackletter ONLY for the obituary name */
+  /* Blackletter ONLY for obituary name */
   .obit-name {
     font-family: 'Pirata One', serif;
     font-weight: 400;
     font-size: 58px;
-    line-height: 1.08;
+    line-height: 1.06;
     color: var(--ink);
     text-align: center;
-    margin: 0 0 16px;
+    margin: 0 0 14px;
     letter-spacing: 0.5px;
   }
 
   .obit-rule {
-    width: 300px;
-    height: 4px;
+    width: 290px;
+    height: 3.5px;
     background: var(--ink);
     margin-bottom: 18px;
     position: relative;
@@ -415,29 +589,29 @@
     left: 50%;
     top: -6px;
     transform: translateX(-50%) rotate(45deg);
-    width: 14px;
-    height: 14px;
+    width: 13px;
+    height: 13px;
     background: var(--gold-leaf);
     border: 3px solid var(--ink);
   }
 
   .obit-text-wrap {
     width: 100%;
-    min-height: 196px;
+    min-height: 188px;
+    padding: 0 6px;
     font-family: 'EB Garamond', Georgia, serif;
     font-weight: 500;
-    font-size: 36px;
-    line-height: 1.34;
+    font-size: 34px;
+    line-height: 1.35;
     color: var(--ink);
     margin: 0;
     text-align: left;
   }
 
-  /* Large decorated illuminated first letter (drop cap 'S') */
   .illuminated-dropcap {
     float: left;
-    width: 92px;
-    height: 92px;
+    width: 88px;
+    height: 88px;
     margin: 4px 16px 6px 0;
     background: var(--time);
     border: 4px solid var(--ink);
@@ -446,30 +620,36 @@
     align-items: center;
     justify-content: center;
     font-family: 'Pirata One', serif;
-    font-size: 68px;
+    font-size: 64px;
     line-height: 1;
     color: var(--gold-leaf);
     text-shadow: 2px 2px 0 var(--ink);
   }
 
-  /* Bottom margin of obituary: family already counting the coins! */
+  /* Bottom margin of obituary: family ALREADY counting the spilled gold coins! */
   .obit-margin-family {
     width: 100%;
-    height: 136px;
+    height: 122px;
     margin-top: auto;
     border-top: 3px solid rgba(42, 28, 20, 0.35);
     display: flex;
     align-items: flex-end;
     justify-content: center;
+    gap: 10px;
+    padding-bottom: 4px;
+  }
+  .obit-margin-family img {
+    display: block;
+    object-fit: contain;
   }
 
   #again-btn {
-    margin-top: 24px;
+    margin-top: 22px;
     width: 420px;
     height: 102px;
     background: var(--gold-leaf);
     color: var(--ink);
-    border: 6px solid var(--ink);
+    border: 5px solid var(--ink);
     border-radius: 10px;
     box-shadow: inset 0 0 0 5px var(--parchment-light), 0 8px 0 var(--ink);
     font-family: 'Almendra', serif;
@@ -485,150 +665,48 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .burning #candle-flame { animation: none !important; }
-    #flame-clock, #candle-dim { transition: none !important; }
+    .burning #tarot-flame-img { animation: none !important; }
+    #flame-clock, #candle-wax-window, #tarot-flame-wrap, #tarot-skeleton, #candle-dim, #tarot-purse-overlay {
+      transition: none !important;
+    }
   }
 </style>
 </head>
 <body>
 <div id="stage">
-  <div id="vellum-bg" aria-hidden="true"></div>
+  <!-- Main Illuminated Tarot Card Stage -->
+  <main id="tarot-card-stage">
+    <img id="tarot-bg-img" src="img/tarot-bg.jpg" alt="">
 
-  <!-- Illuminated Manuscript Page + Central Candle Scene SVG -->
-  <svg id="folio-svg" viewBox="0 0 720 1280">
-    <!-- Hand-inked slightly wobbly manuscript page border (thin, quiet, never fights candle or buttons) -->
-    <path d="M18 18 L702 20 L700 874 L20 872 Z" fill="none" stroke="#2A1C14" stroke-width="4" stroke-linejoin="round"/>
-    <path d="M26 26 L694 28 L692 866 L28 864 Z" fill="none" stroke="#D9A21B" stroke-width="2.5"/>
-    <!-- Subtle gilded manuscript ground hill for scene -->
-    <path d="M30 706 Q200 688 360 702 Q520 714 690 696 L690 742 L30 742 Z" fill="#D5C496" stroke="#2A1C14" stroke-width="3.5"/>
+    <!-- Merchant Woman + Swelling Gold Purse -->
+    <img id="tarot-merchant" src="img/tarot-merchant.png" alt="">
+    <img id="tarot-purse-overlay" src="img/tarot-purse.png" alt="">
 
-    <!-- Tiny deadpan medieval marginalia snail quietly perched on the far left border -->
-    <g transform="translate(36, 650)" stroke="#2A1C14" stroke-width="2.5" stroke-linejoin="round">
-      <path d="M4 34 C12 34 38 34 44 26 C48 20 44 16 40 20 C36 24 24 26 4 30 Z" fill="#D9C3A3"/>
-      <circle cx="20" cy="20" r="12" fill="#C48F58"/>
-      <path d="M20 20 m-5 0 a5 5 0 1 0 10 0 a3 3 0 1 0 -6 0" fill="none"/>
-      <line x1="42" y1="18" x2="48" y2="11"/><line x1="44" y1="21" x2="52" y2="16"/>
-    </g>
+    <!-- Center 10-Band Painted Tarot Candle -->
+    <div id="candle-wax-window">
+      <img id="candle-wax-img" src="img/tarot-candle-10.png" alt="">
+    </div>
+    <img id="tarot-candlestick" src="img/tarot-candlestick.png" alt="">
+    <div id="tarot-flame-wrap">
+      <img id="tarot-flame-img" src="img/tarot-flame.png" alt="">
+    </div>
 
-    <!-- MERCHANT WOMAN (left of candle): big hat, medieval gown, purse getting fatter -->
-    <g id="merchant-woman" transform="translate(56, 368)">
-      <!-- Gown (flat muted medieval olive-ochre so it doesn't collide with resource colours) -->
-      <path d="M74 140 C56 176 42 256 34 330 L152 330 C142 256 130 176 116 140 Z" fill="#7B825B" stroke="#2A1C14" stroke-width="4.5" stroke-linejoin="round"/>
-      <!-- Apron / over-tunic hem -->
-      <path d="M76 144 L64 328 M112 144 L124 328" stroke="#2A1C14" stroke-width="3" opacity="0.5"/>
-      <!-- Medieval draped sleeve -->
-      <path d="M112 152 L168 204 L148 228 L108 190 Z" fill="#5D6442" stroke="#2A1C14" stroke-width="4" stroke-linejoin="round"/>
-      <!-- Crisp white medieval linen wimple & collar -->
-      <path d="M68 104 C66 138 78 154 96 154 C114 154 126 138 122 104 Z" fill="#F5ECD6" stroke="#2A1C14" stroke-width="4"/>
-      <!-- Head (deadpan medieval 3/4 profile looking calmly at candle/skeleton) -->
-      <ellipse cx="98" cy="96" rx="25" ry="30" fill="#F0D2B2" stroke="#2A1C14" stroke-width="4"/>
-      <circle cx="106" cy="92" r="3" fill="#2A1C14"/>
-      <circle cx="88" cy="92" r="2.8" fill="#2A1C14"/>
-      <path d="M98 96 L102 104 L96 105" fill="none" stroke="#2A1C14" stroke-width="2.6" stroke-linecap="round"/>
-      <line x1="92" y1="114" x2="106" y2="113" stroke="#2A1C14" stroke-width="2.8" stroke-linecap="round"/>
-      <!-- Grand big medieval merchant hat (wide rolled chaperon / butterfly headdress) -->
-      <path d="M36 74 C38 30 92 14 134 32 C164 44 170 74 148 86 C126 74 74 72 48 86 C36 86 34 80 36 74 Z" fill="#9E4A36" stroke="#2A1C14" stroke-width="4.5" stroke-linejoin="round"/>
-      <path d="M54 68 C78 52 122 52 142 70" fill="none" stroke="#D9A21B" stroke-width="4.5"/>
-      <!-- Hand holding purse string -->
-      <circle cx="164" cy="218" r="10" fill="#F0D2B2" stroke="#2A1C14" stroke-width="3.5"/>
-      <!-- Purse (dynamically scales fatter with money!) -->
-      <g id="merchant-purse" transform="translate(164, 224)">
-        <path d="M-8 0 L8 0 L18 14 C32 28 34 58 0 60 C-34 58 -32 28 -18 14 Z" fill="#D9A21B" stroke="#2A1C14" stroke-width="4" stroke-linejoin="round"/>
-        <line x1="-12" y1="12" x2="12" y2="12" stroke="#2A1C14" stroke-width="3.5"/>
-        <circle cx="0" cy="36" r="9" fill="none" stroke="#2A1C14" stroke-width="2.5"/>
-      </g>
-    </g>
+    <!-- Polite Bowing Skeleton (steps closer each lost band!) -->
+    <img id="tarot-skeleton" src="img/tarot-skeleton.png" alt="">
 
-    <!-- THE TALL TEN-BAND CANDLE IN CENTER (x=360, base at y=706) -->
-    <g id="candle-scene">
-      <!-- Ornate medieval brass candlestick holder -->
-      <path d="M308 712 H412 L398 692 H322 Z" fill="#C4933B" stroke="#2A1C14" stroke-width="4.5" stroke-linejoin="round"/>
-      <rect x="344" y="666" width="32" height="28" fill="#D9A21B" stroke="#2A1C14" stroke-width="4"/>
-      <ellipse cx="360" cy="666" rx="48" ry="12" fill="#E8BA3B" stroke="#2A1C14" stroke-width="4.5"/>
+    <!-- Candlelit Dimming Vignette -->
+    <div id="candle-dim" aria-hidden="true"></div>
+  </main>
 
-      <!-- Ten painted bands (populated/adjusted by JS, growing from y=662 upward 38px per band -> 380px tall) -->
-      <g id="candle-bands"></g>
-
-      <!-- Wax drip & wick + flame group (moves down smoothly as candle burns!) -->
-      <g id="candle-top" transform="translate(360, 282)">
-        <!-- Melted wax lip -->
-        <path d="M-36 2 C-36 -6 36 -6 36 2 C36 10 26 8 22 18 C18 28 10 12 4 10 C-6 8 -14 22 -20 14 C-26 6 -36 10 -36 2 Z" fill="#F7EED8" stroke="#2A1C14" stroke-width="3.5" stroke-linejoin="round"/>
-        <!-- Wick -->
-        <path d="M0 -2 Q2 -14 0 -22" fill="none" stroke="#2A1C14" stroke-width="4" stroke-linecap="round"/>
-        <!-- Lit Flame -->
-        <g id="candle-flame">
-          <path d="M0 -84 C16 -62 24 -36 16 -20 C10 -12 -10 -12 -16 -20 C-24 -36 -16 -62 0 -84 Z" fill="#E8A21B" stroke="#2A1C14" stroke-width="3.5" stroke-linejoin="round"/>
-          <path d="M0 -64 C8 -50 12 -34 6 -24 C2 -20 -2 -20 -6 -24 C-12 -34 -8 -50 0 -64 Z" fill="#FFF4C2"/>
-        </g>
-      </g>
-    </g>
-
-    <!-- SMALL POLITE SKELETON (right of candle, steps closer with each lost band; offers hand at <= 2s!) -->
-    <g id="polite-skeleton" transform="translate(540, 448)">
-      <!-- Skull (deadpan cheerful medieval Danse Macabre) -->
-      <path d="M36 10 C18 10 10 26 14 44 L18 54 H54 L58 44 C62 26 54 10 36 10 Z" fill="#F5ECD6" stroke="#2A1C14" stroke-width="4" stroke-linejoin="round"/>
-      <!-- Eye sockets & nose -->
-      <circle cx="26" cy="32" r="6" fill="#2A1C14"/>
-      <circle cx="44" cy="32" r="6" fill="#2A1C14"/>
-      <polygon points="35,38 32,45 38,45" fill="#2A1C14"/>
-      <!-- Polite grinning teeth -->
-      <line x1="22" y1="50" x2="48" y2="50" stroke="#2A1C14" stroke-width="2.5"/>
-      <line x1="28" y1="47" x2="28" y2="54" stroke="#2A1C14" stroke-width="2"/>
-      <line x1="35" y1="47" x2="35" y2="54" stroke="#2A1C14" stroke-width="2"/>
-      <line x1="42" y1="47" x2="42" y2="54" stroke="#2A1C14" stroke-width="2"/>
-      <!-- Spine & Ribcage -->
-      <line x1="36" y1="54" x2="36" y2="144" stroke="#2A1C14" stroke-width="6" stroke-linecap="round"/>
-      <path d="M18 72 Q36 66 54 72 M16 86 Q36 80 56 86 M18 100 Q36 94 54 100 M22 114 Q36 109 50 114" fill="none" stroke="#2A1C14" stroke-width="4.5" stroke-linecap="round"/>
-      <!-- Pelvis -->
-      <path d="M18 142 C16 158 56 158 54 142 Z" fill="#F5ECD6" stroke="#2A1C14" stroke-width="4" stroke-linejoin="round"/>
-      <!-- Polite stepping legs -->
-      <path d="M26 154 L14 202 L26 248 L12 252" fill="none" stroke="#2A1C14" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M46 154 L56 202 L48 248 L62 250" fill="none" stroke="#2A1C14" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
-      <!-- Right arm tucked politely behind/at hip -->
-      <path d="M52 72 L72 104 L58 134" fill="none" stroke="#2A1C14" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
-      <!-- Left arm: polite idle bow vs extended offering hand! -->
-      <g id="skel-arm-idle">
-        <path d="M20 72 L2 108 L18 128" fill="none" stroke="#2A1C14" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
-      </g>
-      <g id="skel-arm-offer" style="display:none">
-        <path d="M20 72 L-20 96 L-64 88" fill="none" stroke="#2A1C14" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
-        <!-- Polite open bony palm offered toward her -->
-        <path d="M-64 88 L-78 82 M-64 88 L-79 88 M-64 88 L-76 94" stroke="#2A1C14" stroke-width="3.5" stroke-linecap="round"/>
-      </g>
-    </g>
-
-    <!-- Bottom Margin Divider Line & Family Gathering (y=746..862) -->
-    <line x1="34" y1="742" x2="686" y2="742" stroke="#2A1C14" stroke-width="3" stroke-dasharray="10 6" opacity="0.55"/>
-    <g id="margin-family"></g>
-  </svg>
-
-  <!-- Candle dimming vignette -->
-  <div id="candle-dim" aria-hidden="true"></div>
-
-  <!-- Illuminated Money & Income Ledger -->
+  <!-- Money & Income Ledger -->
   <header id="ledger-hud">
     <div class="ledger-block">
-      <!-- Gold coin stamped with queen's head -->
-      <svg width="40" height="40" viewBox="0 0 64 64" aria-hidden="true">
-        <circle cx="32" cy="32" r="25" fill="#D9A21B" stroke="#2A1C14" stroke-width="4.5"/>
-        <circle cx="32" cy="32" r="19" fill="none" stroke="#2A1C14" stroke-width="2" stroke-dasharray="3 3"/>
-        <!-- Queen's crowned profile -->
-        <polygon points="23,23 26,15 31,20 36,15 39,23" fill="#2A1C14"/>
-        <path d="M26 25 C26 35 28 42 36 44 C38 38 41 34 39 25 Z" fill="#2A1C14"/>
-      </svg>
+      <img src="img/icon-coin-gain.png" alt="">
       <span id="money-total">$1,240</span>
     </div>
     <div class="ledger-sep"></div>
     <div class="ledger-block">
-      <!-- Hen on a pile of golden eggs -->
-      <svg width="42" height="42" viewBox="0 0 64 64" aria-hidden="true">
-        <ellipse cx="22" cy="52" rx="7" ry="5" fill="#D9A21B" stroke="#2A1C14" stroke-width="3"/>
-        <ellipse cx="34" cy="53" rx="7" ry="5" fill="#D9A21B" stroke="#2A1C14" stroke-width="3"/>
-        <ellipse cx="45" cy="51" rx="7" ry="5" fill="#D9A21B" stroke="#2A1C14" stroke-width="3"/>
-        <path d="M14 44 C12 28 24 24 36 28 C40 20 42 14 48 16 C52 18 52 24 48 28 C52 36 48 46 34 46 C22 46 16 46 14 44 Z" fill="#E8BA3B" stroke="#2A1C14" stroke-width="3.5" stroke-linejoin="round"/>
-        <polygon points="52,20 59,23 51,26" fill="#2A1C14"/>
-        <circle cx="46" cy="21" r="2.2" fill="#2A1C14"/>
-      </svg>
+      <img src="img/icon-hen-gain.png" alt="">
       <span id="income-val">+$34/s</span>
     </div>
   </header>
@@ -636,76 +714,35 @@
   <!-- Mute Bell Button -->
   <button id="mute-btn" type="button" aria-label="Mute" aria-pressed="false"></button>
 
-  <!-- Seconds left in the glow of the candle flame -->
+  <!-- Seconds Left in the Glow of the Flame -->
   <div id="flame-clock" aria-live="off">
     <span id="clock-num"></span><span class="cu">s</span>
   </div>
 
-  <!-- Bottom Two Parchment Panel Buttons -->
+  <!-- Bottom Margin Family Strip -->
+  <section id="margin-family" aria-label="Family"></section>
+
+  <!-- Bottom Two Tarot Card Buttons -->
   <section id="buttons" aria-label="Choices">
-    <button id="btn-left" class="panel-btn" type="button"></button>
-    <button id="btn-right" class="panel-btn" type="button"></button>
+    <button id="btn-left" class="tarot-btn" type="button"></button>
+    <button id="btn-right" class="tarot-btn" type="button"></button>
   </section>
 
-  <!-- Death / New Illuminated Manuscript Obituary Page (#dead) -->
+  <!-- Death / New Illuminated Tarot Obituary Page (#dead) -->
   <section id="dead-screen" aria-label="Obituary">
     <article class="obit-folio">
-      <!-- Top Illuminated Miniature: Extinguished candle, she takes skeleton's hand & they dance off, purse left behind -->
-      <div class="dance-miniature">
-        <svg viewBox="0 0 584 312" width="584" height="312" aria-hidden="true">
-          <!-- Sky (flat medieval faded lapis wash) & rolling parchment hills -->
-          <rect width="584" height="312" fill="#C9D2DC"/>
-          <path d="M0 226 Q150 198 300 220 Q450 242 584 208 L584 312 L0 312 Z" fill="#C7B685" stroke="#2A1C14" stroke-width="4"/>
-
-          <!-- Extinguished candle stub with thin curl of smoke on left -->
-          <g transform="translate(86, 178)">
-            <ellipse cx="0" cy="64" rx="28" ry="8" fill="#C4933B" stroke="#2A1C14" stroke-width="3.5"/>
-            <rect x="-18" y="34" width="36" height="30" fill="#F5ECD6" stroke="#2A1C14" stroke-width="3.5"/>
-            <path d="M0 34 V24" stroke="#2A1C14" stroke-width="3.5"/>
-            <path d="M0 20 C-10 8 12 -4 2 -18 C-6 -28 8 -38 2 -48" fill="none" stroke="#5A4D43" stroke-width="3" stroke-linecap="round" stroke-dasharray="6 4"/>
-          </g>
-
-          <!-- Fat gold purse left behind on the ground -->
-          <g transform="translate(182, 232)">
-            <path d="M-12 0 L12 0 L24 14 C38 26 36 52 0 54 C-36 52 -38 26 -24 14 Z" fill="#D9A21B" stroke="#2A1C14" stroke-width="4"/>
-            <line x1="-14" y1="12" x2="14" y2="12" stroke="#2A1C14" stroke-width="3.5"/>
-            <!-- A few spilled gold coins beside the purse -->
-            <circle cx="38" cy="48" r="8" fill="#E8BA3B" stroke="#2A1C14" stroke-width="3"/>
-            <circle cx="52" cy="54" r="7" fill="#D9A21B" stroke="#2A1C14" stroke-width="3"/>
-          </g>
-
-          <!-- She takes the skeleton's hand and they dance off merrily to the right! -->
-          <!-- Merchant woman dancing -->
-          <g transform="translate(274, 58)">
-            <path d="M44 102 C30 132 22 184 18 228 L108 220 C98 176 90 128 78 102 Z" fill="#7B825B" stroke="#2A1C14" stroke-width="4"/>
-            <path d="M44 74 C44 98 54 110 64 110 C74 110 84 98 82 74 Z" fill="#F5ECD6" stroke="#2A1C14" stroke-width="3.5"/>
-            <ellipse cx="64" cy="68" rx="19" ry="22" fill="#F0D2B2" stroke="#2A1C14" stroke-width="3.5"/>
-            <circle cx="70" cy="65" r="2.5" fill="#2A1C14"/>
-            <path d="M62 79 Q68 83 74 78" fill="none" stroke="#2A1C14" stroke-width="2.5" stroke-linecap="round"/>
-            <!-- Big hat -->
-            <path d="M20 52 C24 20 66 10 96 26 C114 36 116 54 98 62 C80 52 44 52 24 62 Z" fill="#9E4A36" stroke="#2A1C14" stroke-width="4"/>
-            <!-- Arm reaching forward to hold skeleton's hand -->
-            <path d="M78 116 L124 128" stroke="#5D6442" stroke-width="14" stroke-linecap="round"/>
-            <path d="M78 116 L124 128" stroke="#2A1C14" stroke-width="3.5" stroke-linecap="round"/>
-            <circle cx="128" cy="129" r="8" fill="#F0D2B2" stroke="#2A1C14" stroke-width="3"/>
-          </g>
-
-          <!-- Skeleton dancing happily beside her, holding her hand -->
-          <g transform="translate(422, 66)">
-            <path d="M36 10 C20 10 14 24 18 40 L22 48 H50 L54 40 C58 24 52 10 36 10 Z" fill="#F5ECD6" stroke="#2A1C14" stroke-width="3.5"/>
-            <circle cx="28" cy="28" r="5" fill="#2A1C14"/><circle cx="42" cy="28" r="5" fill="#2A1C14"/>
-            <line x1="36" y1="48" x2="36" y2="128" stroke="#2A1C14" stroke-width="5.5"/>
-            <path d="M22 66 Q36 60 50 66 M20 80 Q36 74 52 80 M22 94 Q36 88 50 94" fill="none" stroke="#2A1C14" stroke-width="4" stroke-linecap="round"/>
-            <path d="M22 126 C20 138 52 138 50 126 Z" fill="#F5ECD6" stroke="#2A1C14" stroke-width="3.5"/>
-            <!-- Jaunty dancing legs -->
-            <path d="M28 136 L10 174 L30 206" fill="none" stroke="#2A1C14" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M44 136 L66 168 L84 156" fill="none" stroke="#2A1C14" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
-            <!-- Left arm holding her hand -->
-            <path d="M24 66 L-18 118" fill="none" stroke="#2A1C14" stroke-width="5" stroke-linecap="round"/>
-            <!-- Right arm flung joyfully aloft -->
-            <path d="M48 66 L76 42 L92 22" fill="none" stroke="#2A1C14" stroke-width="5" stroke-linecap="round"/>
-          </g>
+      <div class="death-tarot-box">
+        <img class="death-bg" src="img/tarot-bg.jpg" alt="">
+        <div class="death-stub"><img src="img/tarot-candle-10.png" alt=""></div>
+        <img class="death-candlestick" src="img/tarot-candlestick.png" alt="">
+        <!-- Thin curl of rising smoke from extinguished wick -->
+        <svg class="death-smoke" viewBox="0 0 24 64" aria-hidden="true">
+          <path d="M12 62 C6 48 18 36 10 22 C4 12 16 4 12 0" fill="none" stroke="#5A4B3E" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="5 4" opacity="0.75"/>
         </svg>
+        <img class="death-purse" src="img/tarot-purse.png" alt="">
+        <img class="death-coins-spill" src="img/margin-coins.png" alt="">
+        <img class="death-merchant" src="img/tarot-merchant.png" alt="">
+        <img class="death-skeleton" src="img/tarot-skeleton.png" alt="">
       </div>
 
       <h1 class="obit-name">Marguerite Bell, 34</h1>
@@ -715,59 +752,14 @@
         <span class="illuminated-dropcap" aria-hidden="true">S</span>urvived by her wife, three kids, and a dog who inherited her estate of $5000.
       </p>
 
-      <!-- Bottom Margin: Family ALREADY counting the gold coins! -->
+      <!-- Bottom Margin: Family already counting the coins -->
       <div class="obit-margin-family">
-        <svg viewBox="0 0 584 128" width="584" height="128" aria-hidden="true">
-          <!-- Pile of gold coins on the margin table -->
-          <g transform="translate(216, 86)" fill="#E8BA3B" stroke="#2A1C14" stroke-width="3">
-            <ellipse cx="0" cy="24" rx="18" ry="7"/><ellipse cx="0" cy="17" rx="18" ry="7"/><ellipse cx="0" cy="10" rx="18" ry="7"/>
-            <ellipse cx="32" cy="26" rx="16" ry="6"/><ellipse cx="32" cy="19" rx="16" ry="6"/>
-            <ellipse cx="-30" cy="27" rx="15" ry="6"/>
-          </g>
-          <!-- Wife calmly counting coins -->
-          <g transform="translate(64, 16)">
-            <path d="M18 62 C12 86 10 112 10 112 H76 C76 112 72 84 64 62 Z" fill="#C4476A" stroke="#2A1C14" stroke-width="3.5"/>
-            <path d="M20 26 C18 52 24 68 42 68 C60 68 66 52 64 26 C56 12 28 12 20 26 Z" fill="#F5ECD6" stroke="#2A1C14" stroke-width="3.5"/>
-            <circle cx="42" cy="40" r="15" fill="#F0D2B2" stroke="#2A1C14" stroke-width="3"/>
-            <circle cx="38" cy="39" r="2.2" fill="#2A1C14"/><circle cx="48" cy="39" r="2.2" fill="#2A1C14"/>
-            <line x1="39" y1="47" x2="47" y2="47" stroke="#2A1C14" stroke-width="2.2"/>
-            <!-- Hand holding up a gold coin -->
-            <circle cx="88" cy="76" r="11" fill="#E8BA3B" stroke="#2A1C14" stroke-width="3"/>
-          </g>
-          <!-- Three hooded kids peering excitedly at the coins -->
-          <g transform="translate(284, 34)">
-            <path d="M14 48 L6 94 H52 L44 48 Z" fill="#5D7B9D" stroke="#2A1C14" stroke-width="3.5"/>
-            <path d="M14 46 C10 20 28 4 46 2 C40 16 44 26 44 46 Z" fill="#5D7B9D" stroke="#2A1C14" stroke-width="3.5"/>
-            <circle cx="29" cy="34" r="12" fill="#F0D2B2" stroke="#2A1C14" stroke-width="3"/>
-            <circle cx="25" cy="33" r="2" fill="#2A1C14"/><circle cx="33" cy="33" r="2" fill="#2A1C14"/>
-          </g>
-          <g transform="translate(348, 42)">
-            <path d="M12 44 L6 86 H48 L42 44 Z" fill="#8B6F4E" stroke="#2A1C14" stroke-width="3.5"/>
-            <path d="M12 42 C8 18 26 4 42 2 C38 14 42 24 42 42 Z" fill="#8B6F4E" stroke="#2A1C14" stroke-width="3.5"/>
-            <circle cx="27" cy="31" r="11" fill="#F0D2B2" stroke="#2A1C14" stroke-width="3"/>
-            <circle cx="23" cy="30" r="2" fill="#2A1C14"/><circle cx="31" cy="30" r="2" fill="#2A1C14"/>
-          </g>
-          <g transform="translate(408, 52)">
-            <path d="M10 38 L6 76 H42 L38 38 Z" fill="#9E5A68" stroke="#2A1C14" stroke-width="3.5"/>
-            <path d="M10 36 C8 16 22 4 36 2 C32 14 36 22 36 36 Z" fill="#9E5A68" stroke="#2A1C14" stroke-width="3.5"/>
-            <circle cx="24" cy="27" r="10" fill="#F0D2B2" stroke="#2A1C14" stroke-width="3"/>
-            <circle cx="21" cy="26" r="1.8" fill="#2A1C14"/><circle cx="27" cy="26" r="1.8" fill="#2A1C14"/>
-          </g>
-          <!-- Medieval dog with weird human-like deadpan face, paw resting on a gold coin -->
-          <g transform="translate(466, 54)">
-            <path d="M18 42 C18 28 58 28 62 48 L64 72 H14 Z" fill="#C7A67B" stroke="#2A1C14" stroke-width="3.5"/>
-            <path d="M62 42 C74 36 78 24 72 18" fill="none" stroke="#2A1C14" stroke-width="4" stroke-linecap="round"/>
-            <circle cx="22" cy="26" r="16" fill="#D5B68B" stroke="#2A1C14" stroke-width="3.5"/>
-            <!-- Wrong, slightly human deadpan medieval eyes & nose -->
-            <ellipse cx="16" cy="24" rx="4" ry="2.5" fill="#F5ECD6" stroke="#2A1C14" stroke-width="2"/>
-            <circle cx="16" cy="24" r="1.3" fill="#2A1C14"/>
-            <ellipse cx="28" cy="24" rx="4" ry="2.5" fill="#F5ECD6" stroke="#2A1C14" stroke-width="2"/>
-            <circle cx="28" cy="24" r="1.3" fill="#2A1C14"/>
-            <path d="M22 24 L21 31 L24 31" fill="none" stroke="#2A1C14" stroke-width="2"/>
-            <line x1="17" y1="35" x2="27" y2="35" stroke="#2A1C14" stroke-width="2.2"/>
-            <circle cx="6" cy="68" r="8" fill="#E8BA3B" stroke="#2A1C14" stroke-width="2.8"/>
-          </g>
-        </svg>
+        <img src="img/margin-wife.png" style="height:102px" alt="">
+        <img src="img/margin-coins.png" style="height:82px" alt="">
+        <img src="img/margin-kid-1.png" style="height:88px" alt="">
+        <img src="img/margin-kid-2.png" style="height:80px" alt="">
+        <img src="img/margin-kid-3.png" style="height:72px" alt="">
+        <img src="img/margin-dog.png" style="height:88px" alt="">
       </div>
     </article>
 
@@ -778,17 +770,14 @@
 <script>
 (function () {
   const stage = document.getElementById('stage');
-  const candleBandsEl = document.getElementById('candle-bands');
-  const candleTopEl = document.getElementById('candle-top');
-  const candleFlameEl = document.getElementById('candle-flame');
+  const candleWaxWindow = document.getElementById('candle-wax-window');
+  const flameWrap = document.getElementById('tarot-flame-wrap');
   const flameClockEl = document.getElementById('flame-clock');
   const clockNumEl = document.getElementById('clock-num');
   const moneyTotalEl = document.getElementById('money-total');
   const incomeValEl = document.getElementById('income-val');
-  const merchantPurse = document.getElementById('merchant-purse');
-  const skeletonEl = document.getElementById('polite-skeleton');
-  const skelArmIdle = document.getElementById('skel-arm-idle');
-  const skelArmOffer = document.getElementById('skel-arm-offer');
+  const purseOverlay = document.getElementById('tarot-purse-overlay');
+  const skeletonEl = document.getElementById('tarot-skeleton');
   const marginFamilyEl = document.getElementById('margin-family');
   const muteBtn = document.getElementById('mute-btn');
   const btnLeft = document.getElementById('btn-left');
@@ -803,24 +792,9 @@
   window.addEventListener('resize', fitStage);
   fitStage();
 
-  /* --- TEN PAINTED CANDLE BANDS --- */
-  const BAND_H = 38;
-  const BASE_Y = 662;
-  const CANDLE_X = 326;
-  const CANDLE_W = 68;
-
-  const bandEls = [];
-  for (let i = 0; i < 10; i++) {
-    const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-    rect.setAttribute('x', String(CANDLE_X));
-    rect.setAttribute('width', String(CANDLE_W));
-    // Alternating painted blue & warm ivory-blue bands with bold wobbly ink dividers
-    rect.setAttribute('fill', i % 2 === 0 ? '#2F5DA8' : '#7CA0D8');
-    rect.setAttribute('stroke', '#2A1C14');
-    rect.setAttribute('stroke-width', '4');
-    candleBandsEl.appendChild(rect);
-    bandEls.push(rect);
-  }
+  /* --- LIVING 10-BAND TAROT CANDLE, SWELLING PURSE & STEPPING SKELETON --- */
+  const MAX_WAX_H = 270; // 10 painted bands * 27px
+  const WAX_BASE_BOTTOM = 164; // px from bottom of #tarot-card-stage (height 754)
 
   function renderClockAndScene(seconds, money) {
     const clamped = Math.max(0, Math.min(10, seconds));
@@ -829,179 +803,71 @@
       ch === '.' ? `<span class="cdot">.</span>` : `<span class="cd">${ch}</span>`
     ).join('');
 
-    // Candle burns down 1 band per second (38px per second, total 380px)
-    const totalH = clamped * BAND_H;
-    const topY = BASE_Y - totalH;
+    // Candle burns down 1 painted band per second (27px per band)
+    const waxH = clamped * (MAX_WAX_H / 10);
+    candleWaxWindow.style.height = `${waxH.toFixed(1)}px`;
 
-    for (let i = 0; i < 10; i++) {
-      const bandBottom = BASE_Y - i * BAND_H;
-      const bandTop = Math.max(topY, bandBottom - BAND_H);
-      const h = bandBottom - bandTop;
-      if (h > 1) {
-        bandEls[i].style.display = '';
-        bandEls[i].setAttribute('y', bandTop.toFixed(1));
-        bandEls[i].setAttribute('height', h.toFixed(1));
-      } else {
-        bandEls[i].style.display = 'none';
-      }
-    }
+    // Flame & dripping wax lip sit right on top of remaining wax column
+    const flameBottom = WAX_BASE_BOTTOM + waxH - 36;
+    flameWrap.style.bottom = `${flameBottom.toFixed(1)}px`;
+    flameWrap.style.display = clamped > 0.02 ? 'block' : 'none';
 
-    // Move wax lip & flame right onto top of remaining wax
-    candleTopEl.setAttribute('transform', `translate(360, ${topY.toFixed(1)})`);
-    candleFlameEl.style.display = clamped > 0.02 ? '' : 'none';
-
-    // Keep large seconds readout nestled right in the glow above the flame (clamped nicely inside scene)
-    const clockY = Math.max(182, Math.min(520, topY - 102));
+    // Large seconds readout floats right in the luminous glow above the flame
+    // #tarot-card-stage top is 12px, height 754px -> stage-top of flame tip is roughly (766 - flameBottom - 152)
+    const flameTipY = 766 - (flameBottom + 140);
+    const clockY = Math.max(154, Math.min(466, flameTipY - 24));
     flameClockEl.style.top = `${clockY.toFixed(1)}px`;
 
-    // Page dims gently as candle burns low
+    // Page darkens gently as flame nears zero
     stage.classList.toggle('dimming', clamped < 3 && clamped > 0);
     stage.classList.toggle('extinguished', clamped <= 0);
 
-    // Merchant woman's purse grows visibly fatter as money rises!
-    const purseScale = Math.min(1.65, 0.85 + Math.sqrt(Math.max(0, money)) / 130);
-    merchantPurse.setAttribute('transform', `translate(164, 224) scale(${purseScale.toFixed(2)})`);
+    // Merchant woman's purse swells visibly fatter as wealth climbs
+    const purseScale = Math.min(1.52, 0.96 + Math.sqrt(Math.max(0, money)) / 185);
+    purseOverlay.style.transform = `scale(${purseScale.toFixed(2)})`;
 
-    // Polite skeleton steps closer with each lost band: x=580 at 10s -> x=428 at 0s
+    // Polite skeleton steps closer with each lost band: left=462px at 10s -> left=376px at 0s
     const lost = 10 - clamped;
-    const skelX = 582 - lost * 15.2;
-    skeletonEl.setAttribute('transform', `translate(${skelX.toFixed(1)}, 448)`);
-
-    // At ~2s and under (especially <=1.5s), skeleton offers her its polite bony hand!
-    const offerHand = clamped <= 2.2;
-    skelArmIdle.style.display = offerHand ? 'none' : '';
-    skelArmOffer.style.display = offerHand ? '' : 'none';
+    const skelLeft = 462 - lost * 8.6;
+    skeletonEl.style.left = `${skelLeft.toFixed(1)}px`;
   }
 
-  /* --- BOTTOM MARGIN FAMILY (wife, kids in pointed hoods, human-faced medieval dog) --- */
+  /* --- BOTTOM MARGIN FAMILY --- */
   function renderMarginFamily(spec) {
-    let html = '';
-    const members = [];
-    if (spec.wife) members.push('wife');
-    for (let k = 0; k < spec.kids; k++) members.push(`kid${k}`);
-    if (spec.dog) members.push('dog');
-
-    const spacing = 114;
-    const startX = 360 - ((members.length - 1) * spacing) / 2;
-
-    members.forEach((role, idx) => {
-      const cx = startX + idx * spacing;
-      if (role === 'wife') {
-        html += `<g transform="translate(${(cx - 42).toFixed(1)}, 752)">
-          <path d="M18 58 C12 82 10 108 10 108 H76 C76 108 72 80 64 58 Z" fill="#C4476A" stroke="#2A1C14" stroke-width="3.5" stroke-linejoin="round"/>
-          <path d="M20 22 C18 48 24 64 42 64 C60 64 66 48 64 22 C56 8 28 8 20 22 Z" fill="#F5ECD6" stroke="#2A1C14" stroke-width="3.5"/>
-          <circle cx="42" cy="36" r="15" fill="#F0D2B2" stroke="#2A1C14" stroke-width="3"/>
-          <circle cx="37" cy="35" r="2.2" fill="#2A1C14"/><circle cx="47" cy="35" r="2.2" fill="#2A1C14"/>
-          <line x1="38" y1="43" x2="46" y2="43" stroke="#2A1C14" stroke-width="2.2"/>
-        </g>`;
-      } else if (role.startsWith('kid')) {
-        const kIdx = parseInt(role.slice(3), 10);
-        const colors = ['#5D7B9D', '#8B6F4E', '#9E5A68'];
-        const scale = 1 - kIdx * 0.08;
-        const yOff = 768 + kIdx * 8;
-        html += `<g transform="translate(${(cx - 30 * scale).toFixed(1)}, ${yOff}) scale(${scale})">
-          <path d="M14 48 L6 94 H52 L44 48 Z" fill="${colors[kIdx % 3]}" stroke="#2A1C14" stroke-width="3.5" stroke-linejoin="round"/>
-          <!-- Pointed medieval liripipe hood -->
-          <path d="M14 46 C10 20 28 4 48 2 C40 16 44 26 44 46 Z" fill="${colors[kIdx % 3]}" stroke="#2A1C14" stroke-width="3.5" stroke-linejoin="round"/>
-          <circle cx="29" cy="34" r="12" fill="#F0D2B2" stroke="#2A1C14" stroke-width="3"/>
-          <circle cx="25" cy="33" r="2" fill="#2A1C14"/><circle cx="33" cy="33" r="2" fill="#2A1C14"/>
-          <line x1="26" y1="39" x2="32" y2="39" stroke="#2A1C14" stroke-width="2"/>
-        </g>`;
-      } else if (role === 'dog') {
-        html += `<g transform="translate(${(cx - 42).toFixed(1)}, 782)">
-          <!-- Medieval hound with wrong, slightly human deadpan face -->
-          <path d="M18 42 C18 28 58 28 62 48 L64 76 H14 Z" fill="#C7A67B" stroke="#2A1C14" stroke-width="3.5" stroke-linejoin="round"/>
-          <path d="M62 42 C74 36 78 24 72 18" fill="none" stroke="#2A1C14" stroke-width="4" stroke-linecap="round"/>
-          <!-- Floppy medieval ears -->
-          <path d="M10 18 C2 28 4 44 12 42 Z" fill="#9E7C52" stroke="#2A1C14" stroke-width="3"/>
-          <path d="M36 18 C44 28 42 44 34 42 Z" fill="#9E7C52" stroke="#2A1C14" stroke-width="3"/>
-          <circle cx="23" cy="26" r="16" fill="#D5B68B" stroke="#2A1C14" stroke-width="3.5"/>
-          <!-- Uncanny slightly human almond eyes, straight nose, deadpan mouth -->
-          <ellipse cx="17" cy="24" rx="4.2" ry="2.5" fill="#F5ECD6" stroke="#2A1C14" stroke-width="2"/>
-          <circle cx="17" cy="24" r="1.4" fill="#2A1C14"/>
-          <ellipse cx="29" cy="24" rx="4.2" ry="2.5" fill="#F5ECD6" stroke="#2A1C14" stroke-width="2"/>
-          <circle cx="29" cy="24" r="1.4" fill="#2A1C14"/>
-          <path d="M23 24 L22 31 L25 31" fill="none" stroke="#2A1C14" stroke-width="2"/>
-          <line x1="18" y1="35" x2="28" y2="35" stroke="#2A1C14" stroke-width="2.2"/>
-        </g>`;
-      }
-    });
-    marginFamilyEl.innerHTML = html;
+    const parts = [];
+    if (spec.wife) parts.push(`<img class="margin-fig wife" src="img/margin-wife.png" alt="">`);
+    if (spec.kids >= 1) parts.push(`<img class="margin-fig kid-1" src="img/margin-kid-1.png" alt="">`);
+    if (spec.kids >= 2) parts.push(`<img class="margin-fig kid-2" src="img/margin-kid-2.png" alt="">`);
+    if (spec.kids >= 3) parts.push(`<img class="margin-fig kid-3" src="img/margin-kid-3.png" alt="">`);
+    if (spec.dog) parts.push(`<img class="margin-fig dog" src="img/margin-dog.png" alt="">`);
+    marginFamilyEl.innerHTML = parts.join('');
   }
 
-  /* --- MEDIEVAL MANUSCRIPT ICONS --- */
-  function iconSvg(kind, isGain) {
-    const stroke = '#2A1C14';
-    if (kind === 'queen-coin') {
-      const fill = isGain ? '#D9A21B' : 'none';
-      const innerStroke = isGain ? '#2A1C14' : '#B58112';
-      return `<svg class="m-icon" viewBox="0 0 64 64" aria-hidden="true">
-        <circle cx="32" cy="32" r="24" fill="${fill}" stroke="${isGain ? stroke : '#A3720E'}" stroke-width="4.5"/>
-        <circle cx="32" cy="32" r="18" fill="none" stroke="${innerStroke}" stroke-width="2" stroke-dasharray="3 3"/>
-        <polygon points="23,23 26,15 31,20 36,15 39,23" fill="${isGain ? stroke : 'none'}" stroke="${isGain ? stroke : '#A3720E'}" stroke-width="2.5"/>
-        <path d="M26 26 C26 36 28 43 36 45 C38 39 41 34 39 26 Z" fill="${isGain ? stroke : 'none'}" stroke="${isGain ? stroke : '#A3720E'}" stroke-width="2.5"/>
-      </svg>`;
-    }
+  /* --- RASTER TAROT BUTTONS --- */
+  const ICON_SRC = {
+    'coin-gain': 'img/icon-coin-gain.png',
+    'coin-cost': 'img/icon-coin-cost.png',
+    'hen-gain': 'img/icon-hen-gain.png',
+    'hen-cost': 'img/icon-hen-cost.png',
+    'candle-gain': 'img/icon-candle-gain.png',
+    'candle-cost': 'img/icon-candle-cost.png',
+    'heart-gain': 'img/icon-heart-gain.png'
+  };
 
-    if (kind === 'hen') {
-      const s = isGain ? stroke : '#A3720E';
-      return `<svg class="m-icon" viewBox="0 0 64 64" aria-hidden="true">
-        <ellipse cx="21" cy="52" rx="7" ry="5" fill="${isGain ? '#D9A21B' : 'none'}" stroke="${s}" stroke-width="3.2"/>
-        <ellipse cx="33" cy="53" rx="7" ry="5" fill="${isGain ? '#D9A21B' : 'none'}" stroke="${s}" stroke-width="3.2"/>
-        <ellipse cx="45" cy="51" rx="7" ry="5" fill="${isGain ? '#D9A21B' : 'none'}" stroke="${s}" stroke-width="3.2"/>
-        <path d="M13 43 C11 26 23 23 36 27 C40 19 42 13 48 15 C52 17 52 24 48 28 C52 36 47 45 34 45 C22 45 15 45 13 43 Z" fill="${isGain ? '#FFF2C6' : 'none'}" stroke="${s}" stroke-width="3.8" stroke-linejoin="round"/>
-        <polygon points="52,19 59,22 51,25" fill="${s}"/>
-        <circle cx="46" cy="20" r="2.3" fill="${s}"/>
-      </svg>`;
-    }
-
-    if (kind === 'candle') {
-      const s = isGain ? stroke : '#2F5DA8';
-      return `<svg class="m-icon" viewBox="0 0 64 64" aria-hidden="true">
-        <rect x="20" y="28" width="24" height="28" rx="2" fill="${isGain ? '#2F5DA8' : 'none'}" stroke="${s}" stroke-width="4"/>
-        <line x1="20" y1="42" x2="44" y2="42" stroke="${s}" stroke-width="3"/>
-        <path d="M32 6 C39 14 41 21 37 25 C34 27 30 27 27 25 C23 21 25 14 32 6 Z" fill="${isGain ? '#F4C63D' : 'none'}" stroke="${s}" stroke-width="3.2"/>
-      </svg>`;
-    }
-
-    if (kind === 'heart-vine') {
-      // Solid rose heart held in two hands, circled by a medieval vine!
-      return `<svg class="m-icon" viewBox="0 0 64 64" aria-hidden="true">
-        <path d="M56 32 A24 24 0 1 1 46 12" fill="none" stroke="#2A1C14" stroke-width="3.5" stroke-linecap="round"/>
-        <!-- Tiny vine leaves along the circle -->
-        <path d="M12 18 C6 12 14 8 18 14 Z M10 44 C4 48 10 54 16 48 Z M48 50 C54 54 58 46 50 44 Z" fill="#C4476A" stroke="#2A1C14" stroke-width="2"/>
-        <polygon points="55,6 56,19 43,15" fill="#2A1C14"/>
-        <!-- Solid rose heart -->
-        <path d="M32 45 C32 45 19 36 19 27 C19 22 23 19 27 19 C29.8 19 31.3 20.8 32 22.4 C32.7 20.8 34.2 19 37 19 C41 19 45 22 45 27 C45 36 32 45 32 45 Z" fill="#C4476A" stroke="#2A1C14" stroke-width="3.2"/>
-        <!-- Two tiny cradling hands at bottom of heart -->
-        <path d="M18 39 C22 47 28 49 32 48 C36 49 42 47 46 39" fill="none" stroke="#2A1C14" stroke-width="3.5" stroke-linecap="round"/>
-      </svg>`;
-    }
-    return '';
-  }
-
-  /* Bony skeleton hand reaching in to take the cost */
-  const SKEL_HAND_SVG = `<svg class="skel-take-hand" viewBox="0 0 48 38" aria-hidden="true">
-    <path d="M46 19 H26 L16 11 M26 19 L12 17 M26 19 L14 25 M26 19 L20 30" fill="none" stroke="#2A1C14" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
-    <circle cx="28" cy="19" r="3.2" fill="#F3E8CE" stroke="#2A1C14" stroke-width="2.5"/>
-  </svg>`;
-
-  function renderPanelButton(el, cfg) {
+  function renderTarotButton(el, cfg) {
     const soloCls = cfg.cost ? '' : ' solo';
     const compactCls = cfg.gain.compact ? ' compact' : '';
 
-    let inner = `<span class="corner-stud cs-tl"></span><span class="corner-stud cs-tr"></span><span class="corner-stud cs-bl"></span><span class="corner-stud cs-br"></span>`;
-
-    inner += `<div class="row-gain res-${cfg.gain.res}${soloCls}${compactCls}">
-      ${iconSvg(cfg.gain.icon, true)}
-      <span class="m-val">${cfg.gain.text}</span>
+    let inner = `<div class="row-gain res-${cfg.gain.res}${soloCls}${compactCls}">
+      <img class="t-icon" src="${ICON_SRC[cfg.gain.icon]}" alt="">
+      <span class="t-val">${cfg.gain.text}</span>
     </div>`;
 
     if (cfg.cost) {
       inner += `<div class="row-cost">
-        ${iconSvg(cfg.cost.icon, false)}
-        <span class="m-val">${cfg.cost.text}</span>
-        ${SKEL_HAND_SVG}
+        <img class="t-icon" src="${ICON_SRC[cfg.cost.icon]}" alt="">
+        <span class="t-val">${cfg.cost.text}</span>
+        <img class="skel-hand-img" src="img/tarot-skel-hand.png" alt="">
       </div>`;
     }
     el.innerHTML = inner;
@@ -1009,23 +875,23 @@
 
   const EARLY_PAIR = [
     {
-      gain: { res: 'money', icon: 'queen-coin', text: '+$180' },
-      cost: { res: 'time', icon: 'candle', text: '−1.5s' }
+      gain: { res: 'money', icon: 'coin-gain', text: '+$180' },
+      cost: { res: 'time', icon: 'candle-cost', text: '−1.5s' }
     },
     {
-      gain: { res: 'family', icon: 'heart-vine', text: '+0.25s', compact: true },
-      cost: { res: 'money', icon: 'hen', text: '−$8/s' }
+      gain: { res: 'family', icon: 'heart-gain', text: '+0.25s', compact: true },
+      cost: { res: 'money', icon: 'hen-cost', text: '−$8/s' }
     }
   ];
 
   const LATE_PAIR = [
     {
-      gain: { res: 'time', icon: 'candle', text: '+2.0s' },
+      gain: { res: 'time', icon: 'candle-gain', text: '+2.0s' },
       cost: null
     },
     {
-      gain: { res: 'money', icon: 'hen', text: '+$45/s', compact: true },
-      cost: { res: 'money', icon: 'queen-coin', text: '−$600' }
+      gain: { res: 'money', icon: 'hen-gain', text: '+$45/s', compact: true },
+      cost: { res: 'money', icon: 'coin-cost', text: '−$600' }
     }
   ];
 
@@ -1052,8 +918,8 @@
 
   function updateMute() {
     muteBtn.innerHTML = state.muted
-      ? `<svg width="28" height="28" viewBox="0 0 64 64"><path d="M22 44 C22 24 26 14 32 14 C38 14 42 24 42 44 Z" fill="none" stroke="#2A1C14" stroke-width="4.5"/><line x1="12" y1="12" x2="52" y2="52" stroke="#2A1C14" stroke-width="5" stroke-linecap="round"/></svg>`
-      : `<svg width="28" height="28" viewBox="0 0 64 64"><path d="M20 44 C20 22 25 14 32 14 C39 14 44 22 44 44 H20 Z" fill="#D9A21B" stroke="#2A1C14" stroke-width="4.5" stroke-linejoin="round"/><circle cx="32" cy="50" r="5" fill="#2A1C14"/></svg>`;
+      ? `<svg width="26" height="26" viewBox="0 0 64 64"><path d="M22 44 C22 24 26 14 32 14 C38 14 42 24 42 44 Z" fill="none" stroke="#2A1C14" stroke-width="4.5"/><line x1="12" y1="12" x2="52" y2="52" stroke="#2A1C14" stroke-width="5" stroke-linecap="round"/></svg>`
+      : `<svg width="26" height="26" viewBox="0 0 64 64"><path d="M20 44 C20 22 25 14 32 14 C39 14 44 22 44 44 H20 Z" fill="#D9A21B" stroke="#2A1C14" stroke-width="4.5" stroke-linejoin="round"/><circle cx="32" cy="50" r="5" fill="#2A1C14"/></svg>`;
     muteBtn.setAttribute('aria-pressed', String(state.muted));
   }
   updateMute();
@@ -1077,8 +943,8 @@
     deadScreen.classList.remove('visible');
     stage.classList.add('burning');
     renderMarginFamily({ wife: true, kids: 3, dog: true });
-    renderPanelButton(btnLeft, RUN_PAIRS[0][0]);
-    renderPanelButton(btnRight, RUN_PAIRS[0][1]);
+    renderTarotButton(btnLeft, RUN_PAIRS[0][0]);
+    renderTarotButton(btnRight, RUN_PAIRS[0][1]);
     renderHud(state.money, state.income);
     renderClockAndScene(state.timeLeft, state.money);
   }
@@ -1119,16 +985,16 @@
       renderHud(1240, 34);
       renderClockAndScene(7.4, 1240);
       renderMarginFamily({ wife: true, kids: 1, dog: false });
-      renderPanelButton(btnLeft, EARLY_PAIR[0]);
-      renderPanelButton(btnRight, EARLY_PAIR[1]);
+      renderTarotButton(btnLeft, EARLY_PAIR[0]);
+      renderTarotButton(btnRight, EARLY_PAIR[1]);
     } else if (state.mode === 'late') {
       deadScreen.classList.remove('visible');
       stage.classList.remove('burning');
       renderHud(8600, 120);
       renderClockAndScene(2.1, 8600);
       renderMarginFamily({ wife: true, kids: 3, dog: true });
-      renderPanelButton(btnLeft, LATE_PAIR[0]);
-      renderPanelButton(btnRight, LATE_PAIR[1]);
+      renderTarotButton(btnLeft, LATE_PAIR[0]);
+      renderTarotButton(btnRight, LATE_PAIR[1]);
     } else if (state.mode === 'dead') {
       stage.classList.remove('burning');
       renderHud(5000, 0);
@@ -1148,8 +1014,8 @@
     state.timeLeft = Math.min(10.0, state.timeLeft + 2.0);
     state.money += 180;
     state.pairIdx = (state.pairIdx + 1) % RUN_PAIRS.length;
-    renderPanelButton(btnLeft, RUN_PAIRS[state.pairIdx][0]);
-    renderPanelButton(btnRight, RUN_PAIRS[state.pairIdx][1]);
+    renderTarotButton(btnLeft, RUN_PAIRS[state.pairIdx][0]);
+    renderTarotButton(btnRight, RUN_PAIRS[state.pairIdx][1]);
     renderClockAndScene(state.timeLeft, state.money);
     renderHud(state.money, state.income);
   }
