@@ -120,8 +120,10 @@ function begin() {
 function choose(side) {
   if (!run || run.isDead || $('board').open) return;
   wakeAudio();
-  if (!session.isRunning) begin();
-  const atMs = lifeMsNow();
+  const isFirstPick = !session.isRunning;
+  if (isFirstPick) begin();
+  // Not measured for the first pick: begin() takes a few ms on a phone, and the server only accepts 0.
+  const atMs = isFirstPick ? 0 : lifeMsNow();
   Rules.advanceTo(run, atMs);
   const chosen = Rules.pick(run, side);
   if (!chosen) return die(); // the clock ran out between two screen refreshes
