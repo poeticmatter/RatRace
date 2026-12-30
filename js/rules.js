@@ -21,7 +21,7 @@ globalThis.RatRaceRules = (() => {
   const KNOBS = [
     { id: 'cap', label: 'Most time you can hold', value: 10, min: 10, max: 30, step: 1, format: value => value + 's' },
     { id: 'fade', label: 'Time rewards shrink per pick', value: 2, min: 0, max: 6, step: .5, format: percent },
-    { id: 'rush', label: 'How much time ordinary choices cost', value: 150, min: 0, max: 300, step: 25, format: percent },
+    { id: 'rush', label: 'How much time ordinary choices cost', value: 100, min: 0, max: 300, step: 25, format: percent },
     { id: 'timeprice', label: 'What a choice of only time costs in money', value: 100, min: 0, max: 300, step: 25, format: percent },
     { id: 'grow', label: 'Money grows per second lived', value: 7, min: 0, max: 15, step: 1, format: percent },
     { id: 'trap', label: 'How often one button is a trap', value: 0, min: 0, max: 60, step: 5, format: percent },
@@ -132,7 +132,7 @@ globalThis.RatRaceRules = (() => {
 
   /** Time isn't free, or always taking the most time would be as good as thinking. */
   function timeOption(run, roll) {
-    return option({ money: -Math.round(roll.money(10, 30) * run.settings.timeprice / 100), seconds: roll.gain(2, 4) });
+    return option({ money: -Math.round(roll.money(15, 35) * run.settings.timeprice / 100), seconds: roll.gain(3, 5) });
   }
 
   /** The ordinary alternative to a special offer. Always time when she is about to die. */
