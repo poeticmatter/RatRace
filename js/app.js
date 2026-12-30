@@ -12,8 +12,9 @@ const $ = id => document.getElementById(id);
 
 const LONGEST_WAIT_FOR_TICKET_MS = 5000; // a sleeping server needs about two seconds
 const AGAIN_LOCK_MS = 500; // so a last frantic tap doesn't skip the obituary
-const FIRST_RUN_NOTE = 'The clock starts on your first pick. Get as much money as you can before it hits zero.';
-const LATER_RUN_NOTE = 'The clock starts on your first pick.';
+const OPENING_MS = 300;   // a double tap must not pick something that nobody has seen yet
+const FIRST_RUN_NOTE = 'Tap a mouth to start the clock. Get as much money as you can before it hits zero.';
+const LATER_RUN_NOTE = 'Tap a mouth to start the clock.';
 
 const store = {
   get(key, fallback) { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } },
@@ -27,7 +28,7 @@ const leaderboard = globalThis.RatRaceLeaderboard.create({ fingerprint: Rules.ru
 const board = globalThis.RatRaceBoard.create({ leaderboard, describeEntry, money: View.money });
 
 let best = store.get('rr-best-per-pick', 0);
-let run = null;     // the rules' state of the current run
+let run = null;     // the rules' state of the current run, or null while the mouths are shut
 let session = null; // what the game adds to it: { seed, ticket, startedAt, picks, isRunning, cast, faces, life }
 let runCount = 0, isMuted = false;
 
@@ -86,21 +87,27 @@ function dealRun() {
   drawClock();
 }
 
-/** Everything but the choices: a new scene, a full clock and the note. */
+/** A new scene with a full clock, a note, and the mouths shut. The first tap on one starts the run. */
 function setUpRun() {
-  View.newScene();
+  run = session = null;
   runCount++;
   board.clear();
+  View.newScene();
+  View.showTotals({ dollars: 0, standing: 0 });
   $('note').textContent = (runCount === 1 ? FIRST_RUN_NOTE : LATER_RUN_NOTE) + (best ? ` Your best is ${View.money(best)}.` : '');
   $('intro').hidden = false;
 }
 
-function fresh() {
-  setUpRun();
-  dealRun();
-}
+let isStarting = false;
 
-function begin() {
+/** Opens the mouths and starts the clock, as soon as the server's ticket is here or not coming. */
+async function startRun() {
+  if (isStarting) return;
+  isStarting = true;
+  Music.unlock(); // while this still counts as the player's tap
+  await firstTickets;
+  isStarting = false;
+  dealRun();
   session.isRunning = true;
   session.startedAt = performance.now();
   $('intro').hidden = true;
@@ -117,11 +124,10 @@ function playSounds(chosen, diesRich, grownUps) {
 }
 
 function choose(side) {
-  if (!run || run.isDead || board.isOpen()) return;
-  const isFirstPick = !session.isRunning;
-  if (isFirstPick) begin();
-  // Not measured for the first pick: begin() takes a few ms on a phone, and the server only accepts 0.
-  const atMs = isFirstPick ? 0 : lifeMsNow();
+  if (board.isOpen()) return;
+  if (!run) return startRun();
+  const atMs = lifeMsNow();
+  if (run.isDead || (!session.picks.length && atMs < OPENING_MS)) return;
   Rules.advanceTo(run, atMs);
   if (run.isDead) return die(); // the clock ran out between two screen refreshes
   session.life.note(run, side);
@@ -170,7 +176,7 @@ function frame() {
   $(id).addEventListener('pointerdown', event => { if (event.button === 0) choose(side); });
   $(id).addEventListener('click', event => { if (event.detail === 0) choose(side); }); // keyboard and assistive tech
 });
-$('again').onclick = fresh;
+$('again').onclick = setUpRun;
 document.querySelectorAll('.openboard').forEach(button => { button.onclick = board.open; });
 $('mute').onclick = () => {
   isMuted = !isMuted;
@@ -188,21 +194,17 @@ addEventListener('keydown', event => {
   else if (key === 'arrowright' || key === 'd') { event.preventDefault(); choose(1); }
   else if ((key === ' ' || key === 'enter') && !event.target.matches('button') && run?.isDead && !$('again').disabled) {
     event.preventDefault();
-    fresh();
+    setUpRun();
   }
 });
 
-/** The server's ticket decides the first pair, so the mouths stay shut until it is here, or not coming. */
-async function startFirstRun() {
-  setUpRun();
-  const longEnough = new Promise(resolve => setTimeout(resolve, LONGEST_WAIT_FOR_TICKET_MS));
-  await Promise.race([leaderboard.fetchTickets(), longEnough]);
-  dealRun();
-}
+/** The server's ticket decides the first pair. Fetched while the player reads, and not waited for too long. */
+const firstTickets = Watch.isOn ? Promise.resolve() : Promise.race([
+  leaderboard.fetchTickets(),
+  new Promise(resolve => setTimeout(resolve, LONGEST_WAIT_FOR_TICKET_MS)),
+]);
 
+setUpRun();
 requestAnimationFrame(frame);
-if (Watch.isOn) {
-  fresh();
-  Watch.start({ getRun: () => run, choose, restart: fresh });
-} else startFirstRun();
+if (Watch.isOn) Watch.start({ getRun: () => run, choose, restart: setUpRun });
 }

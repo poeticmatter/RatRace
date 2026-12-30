@@ -73,7 +73,6 @@ function readPicks(value: unknown): PickLog {
       Number.isSafeInteger(entry[0]) && entry[0] >= 0 && (entry[1] === 0 || entry[1] === 1);
     if (!isPick) throw new Refusal("bad-request");
   }
-  if (value[0][0] !== 0) throw new Refusal("bad-request"); // the clock starts on the first pick
   return value as PickLog;
 }
 

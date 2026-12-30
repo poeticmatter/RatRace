@@ -24,7 +24,7 @@ globalThis.RatRaceBoard = (() => {
     async function rank(finished) {
       shownRun = finished;
       const showIfCurrent = (...message) => { if (shownRun === finished) showPlace(...message); };
-      if (!finished.ticket) return showIfCurrent('This run is not ranked.');
+      if (!finished.ticket || !finished.picks.length) return showIfCurrent('This run is not ranked.');
       showIfCurrent('Finding your place…');
       try {
         const { place } = await leaderboard.finishRun(finished.ticket, finished.picks);

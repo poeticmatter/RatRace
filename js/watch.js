@@ -22,11 +22,11 @@ globalThis.RatRaceWatch = (() => {
   function start({ getRun, choose, restart }) {
     function step() {
       const run = getRun();
-      if (run.isDead) {
+      if (run?.isDead) {
         setTimeout(() => { restart(); setTimeout(step, PICK_EVERY_MS); }, OBITUARY_MS);
         return;
       }
-      choose(chooseSide(run));
+      choose(run ? chooseSide(run) : 0); // the first tap opens the mouths
       setTimeout(step, PICK_EVERY_MS);
     }
     setTimeout(step, PICK_EVERY_MS);

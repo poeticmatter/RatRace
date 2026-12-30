@@ -41,6 +41,7 @@ globalThis.RatRaceView = (() => {
     $('effects').replaceChildren();
     $('dead').hidden = true;
     showClock(FULL_CLOCK_MS);
+    showDeadly([false, false]);
     mouths.forEach(mouth => mouth.shut());
   }
 
@@ -91,6 +92,7 @@ globalThis.RatRaceView = (() => {
   /** The money she has counts up or down to its new amount. The other number is her expenses for every pick. */
   function showTotals({ dollars, standing }) {
     showAmount('standing', standing, signedMoney(standing));
+    $('standing').parentElement.hidden = !standing;
     cancelAnimationFrame(counting);
     const from = shownDollars, startedAt = performance.now();
     (function count() {

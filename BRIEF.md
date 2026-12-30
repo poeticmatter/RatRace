@@ -14,7 +14,7 @@ A two-button push-your-luck game for Slapjam #4. The theme is **10 Seconds**. `i
 
 ## The game
 
-You have 10 seconds to live. The clock starts on your first pick and never pauses. Two buttons each offer some trade between money, time, income and family. Pick one, get the next pair, repeat. At zero you die and get an obituary. The score is the money you leave behind.
+You have 10 seconds to live. The mouths start shut. A tap opens them on the first choice and starts the clock, which never pauses. Two buttons each offer some trade between money, time, income and family. Pick one, get the next pair, repeat. At zero you die and get an obituary. The score is the money you leave behind.
 
 The metaphor is the rat race: work gives you money, people give you life.
 
