@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Rat Race: art preview</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="css/preview.css">
+</head>
+<body>
+<header>
+  <h1>Rat Race: art preview</h1>
+  <p>Everything here comes straight from the game's files, so it is always the latest art. Nothing needs playing.</p>
+  <nav><a href="#run">A run</a><a href="#animations">Animations</a><a href="#people">People and pets</a><a href="#scenes">Scenes</a><a href="#icons">Icons</a></nav>
+</header>
+<main>
+  <section id="run">
+    <h2>A whole run, playing itself</h2>
+    <p>It picks once a second, dies, shows the obituary and starts again with new faces. Tap the picture once for sound.</p>
+    <iframe src="index.html#watch" title="The game playing itself"></iframe>
+  </section>
+  <section id="animations">
+    <h2>Animations, one at a time</h2>
+    <p>Each one repeats. They only move while they are on screen.</p>
+    <div id="demos" class="grid wide"></div>
+  </section>
+  <section id="people"><h2>People and pets</h2><div id="portraits"></div></section>
+  <section id="scenes"><h2>Scenes</h2><div id="paintings"></div></section>
+  <section id="icons"><h2>Icons</h2><div id="symbols"></div></section>
+</main>
+<script src="art/bad-trip/pictures.js"></script>
+<script src="art/bad-trip/scene.js"></script>
+<script src="js/preview.js"></script>
+</body>
+</html>

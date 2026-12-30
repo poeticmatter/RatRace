@@ -1,0 +1,24 @@
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:#14081b;color:#f7f1e6;font:16px/1.5 system-ui,sans-serif}
+header,main{max-width:1100px;margin:auto;padding:20px 16px}
+h1{margin:0;font-size:28px}
+h2{margin:32px 0 4px;color:#58e1f5;font-size:22px}
+h3{margin:24px 0 8px;color:#ff7f9f;font-size:17px}
+p{margin:0 0 12px;max-width:65ch}
+nav{display:flex;flex-wrap:wrap;gap:8px}
+nav a{padding:10px 14px;border:1px solid #6b4a7d;border-radius:22px;color:inherit;text-decoration:none}
+section{scroll-margin-top:12px}
+iframe{display:block;width:min(100%,405px);aspect-ratio:9/16;margin:auto;border:2px solid #d9b15f;border-radius:14px;background:#180922}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+.grid.wide{gap:20px;grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}
+.grid.trios{grid-template-columns:repeat(auto-fill,minmax(310px,1fr))}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.demo,figure{margin:0;padding:8px;border-radius:12px;background:#2b1238}
+.demo h3{margin:8px 4px 0;color:#ffe04a}
+.demo p{margin:0 4px 4px;font-size:15px}
+.window{position:relative;width:100%;aspect-ratio:720/936;overflow:hidden;border-radius:8px;background:#180922}
+/* The scene is always drawn at this size, and preview.js scales it to fit its window. */
+.mount{position:absolute;left:0;top:0;width:720px;height:936px;transform-origin:0 0}
+figure img{display:block;width:100%;border-radius:6px;background:#4a3558}
+figcaption{margin-top:6px;font-size:13px;overflow-wrap:anywhere}

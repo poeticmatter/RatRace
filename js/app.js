@@ -7,6 +7,7 @@ const Rules = globalThis.RatRaceRules;
 const Obituary = globalThis.RatRaceObituary;
 const View = globalThis.RatRaceView;
 const Music = globalThis.BadTripMusic;
+const Watch = globalThis.RatRaceWatch;
 const $ = id => document.getElementById(id);
 
 const LONGEST_WAIT_FOR_TICKET_MS = 1500;
@@ -16,7 +17,10 @@ const LATER_RUN_NOTE = 'The clock starts on your first pick.';
 
 const store = {
   get(key, fallback) { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } },
-  set(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* storage can be blocked; nothing is lost but the memory */ } },
+  set(key, value) {
+    if (Watch.isOn) return; // a run that plays itself must not become the player's best
+    try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* storage can be blocked; nothing is lost but the memory */ }
+  },
 };
 const tuning = globalThis.RatRaceTuning.create({ knobs: Rules.KNOBS, defaults: Rules.DEFAULT_SETTINGS, store });
 const leaderboard = globalThis.RatRaceLeaderboard.create({ fingerprint: Rules.rulesFingerprint(), store });
@@ -60,7 +64,7 @@ function drawClock() {
 const lifeMsNow = () => Math.floor(performance.now() - session.startedAt);
 
 function dealRun() {
-  const ticket = tuning.isChanged() ? null : leaderboard.takeTicket();
+  const ticket = tuning.isChanged() || Watch.isOn ? null : leaderboard.takeTicket();
   const seed = ticket?.seed ?? crypto.getRandomValues(new Uint32Array(1))[0];
   run = Rules.createRun(seed, tuning.current());
   const cast = globalThis.RatRaceCast.create(globalThis.BadTripPictures);
@@ -167,10 +171,17 @@ function adoptLateTicket() {
   if (isUntouched && !session.ticket) dealRun();
 }
 
-// The seed decides the first pair, so wait briefly for a ticket before dealing it.
-const wait = duration => new Promise(resolve => setTimeout(resolve, duration));
+/** The seed decides the first pair, so wait briefly for a ticket before dealing it. */
+function dealFirstRankedRun() {
+  const wait = new Promise(resolve => setTimeout(resolve, LONGEST_WAIT_FOR_TICKET_MS));
+  const firstTickets = leaderboard.fetchTickets();
+  Promise.race([firstTickets, wait]).then(fresh);
+  firstTickets.then(adoptLateTicket);
+}
+
 requestAnimationFrame(frame);
-const firstTickets = leaderboard.fetchTickets();
-Promise.race([firstTickets, wait(LONGEST_WAIT_FOR_TICKET_MS)]).then(fresh);
-firstTickets.then(adoptLateTicket);
+if (Watch.isOn) {
+  fresh();
+  Watch.start({ getRun: () => run, choose, restart: fresh });
+} else dealFirstRankedRun();
 }
