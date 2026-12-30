@@ -62,21 +62,21 @@ window.BadTripPictures = {
     ]
   },
   icons: {
-    coinGain:       'img/icons/coin-gain.svg',
-    coinCost:       'img/icons/coin-cost.svg',
-    incomeGain:     'img/icons/income-gain.svg',
-    incomeCost:     'img/icons/income-cost.svg',
-    timeGain:       'img/icons/time-gain.svg',
-    timeCost:       'img/icons/time-cost.svg',
-    familyLoopGain: 'img/icons/family-loop-gain.svg',
-    familyLoopCost: 'img/icons/family-loop-cost.svg',
-    tailLoopMoney:  'img/icons/tail-loop-money.svg',
-    tailLoopTime:   'img/icons/tail-loop-time.svg',
-    weddingRing:    'img/icons/wedding-ring.svg',
-    frameCrack:     'img/icons/frame-crack.svg',
-    stillCostsHand: 'img/icons/still-costs-hand.svg',
-    soundOn:        'img/icons/sound-on.svg',
-    soundOff:       'img/icons/sound-off.svg',
-    mouthLips:      'img/icons/mouth-lips.svg'
+    coinGain:       'img/icons/coin-gain.webp',
+    coinCost:       'img/icons/coin-cost.webp',
+    incomeGain:     'img/icons/income-gain.webp',
+    incomeCost:     'img/icons/income-cost.webp',
+    timeGain:       'img/icons/time-gain.webp',
+    timeCost:       'img/icons/time-cost.webp',
+    familyLoopGain: 'img/icons/family-loop-gain.webp',
+    familyLoopCost: 'img/icons/family-loop-cost.webp',
+    tailLoopMoney:  'img/icons/tail-loop-money.webp',
+    tailLoopTime:   'img/icons/tail-loop-time.webp',
+    weddingRing:    'img/icons/wedding-ring.webp',
+    frameCrack:     'img/icons/frame-crack.webp',
+    stillCostsHand: 'img/icons/still-costs-hand.webp',
+    soundOn:        'img/icons/sound-on.webp',
+    soundOff:       'img/icons/sound-off.webp',
+    mouthLips:      'img/mouth/bite-1.webp'
   }
 };

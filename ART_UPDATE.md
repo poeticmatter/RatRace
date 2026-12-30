@@ -83,9 +83,11 @@ Keep the ideas: the moth bow tie, the door in the forehead, the fish in the glas
 
 **5. The sky objects.** Repaint `sky-01` to `sky-04`.
 
-**6. The melting,** in `scene.js`. Each strip moves by its own random amount, so the picture looks cut into blocks, like a broken video. Neighbouring strips should move almost alike, in slow waves, with more and thinner strips. The same goes for the seam across the picture at 40% of its height.
+**6. Animations: done, please leave them.** Claude has rebuilt them. `scene.js` now only puts the parts together, `world.js` bends and melts the paintings, and `family.js` moves the portraits. Don't edit these three files. Tell Aurore if something looks wrong in them.
 
-**7. Her change of stage,** in `scene.js`. Halfway through she looks like two see-through ghosts. Keep one of the two solid while the other dissolves over it. The gold frames that `scene.js` draws with CSS should use `portraitFrame`.
+- The pictures in `img/her/` are **no longer used**, because she is already painted into every world. Don't spend images on them. More versions of the **worlds** are worth much more.
+- In every new world, keep the horizon at the same height as in the first four, and her in the middle.
+- The gold frames use `ui.portraitFrame` as soon as it is in `pictures.js`.
 
 **8. Then** carry on with "Then" in section 8. New portraits first.
 

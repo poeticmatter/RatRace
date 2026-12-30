@@ -40,24 +40,24 @@
   // Each `play` returns a function that is called again and again with the scene and the time.
   const DEMOS = [
     {
-      name: 'Breathing', about: 'Over 8 seconds left. The desert slowly swells and shrinks.',
+      name: 'Calm', about: 'Over 8 seconds left. The sky sways gently, and she runs.',
       timeLeft: 9, family: () => nobody,
     },
     {
-      name: 'Melting', about: '3.5 seconds left. The picture slides down in strips.',
+      name: 'Melting', about: '3.5 seconds left. The sky flows, and the paint runs down in drips.',
       timeLeft: 3.5, family: () => nobody,
     },
     {
-      name: 'Turning into a rat', about: 'From 10 seconds to 0 and back, through all four stages.',
+      name: 'Turning into a rat', about: 'From 10 seconds to 0 and back. Each world melts off the next one, and climbs back up when she gains time.',
       timeLeft: 10, family: () => nobody,
       play: () => (scene, elapsedMs) => scene.setTimeLeft(5 + 5 * Math.cos(elapsedMs / 2500)),
     },
     {
-      name: 'Echoes', about: '2.4 seconds left. She leaves trails, each more rat than the last.',
-      timeLeft: 2.4, family: () => nobody,
+      name: 'Double vision', about: 'Under 3 seconds, she starts to see double.',
+      timeLeft: 2.2, family: () => nobody,
     },
     {
-      name: 'The endless picture', about: '1 second left. The scene repeats inside the circle where the clock is.',
+      name: 'Vertigo', about: 'Under 2 seconds, the room tips and closes in.',
       timeLeft: 1, family: () => nobody,
     },
     {
@@ -71,7 +71,7 @@
       play: () => steps([[2000, scene => scene.setTimeLeft(9)], [3000, scene => scene.setTimeLeft(1.5)]]),
     },
     {
-      name: 'Wedding and divorce', about: 'A new spouse flies in. Later the frame cracks and drifts away.',
+      name: 'Wedding and divorce', about: 'A new spouse flies up from the mouth and swings on the nail. Later the frame cracks and falls in two pieces.',
       timeLeft: 7, family: () => nobody,
       play: () => {
         let spouse = null;
@@ -82,7 +82,7 @@
       },
     },
     {
-      name: 'Growing up', about: 'The left child turns out well, the right one badly. The hand means one still costs money.',
+      name: 'Growing up', about: 'Pulled up like taffy. The left child turns out well and bounces, the right one badly and slumps. The hand means one still costs money.',
       timeLeft: 7, family: () => nobody,
       play: () => {
         let pair = [];

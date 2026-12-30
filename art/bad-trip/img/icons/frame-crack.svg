@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" preserveAspectRatio="none">
-  <polyline points="56,0 44,24 58,46 39,72 52,100" fill="none" stroke="#1A0922" stroke-width="8" stroke-linejoin="miter"/>
-  <polyline points="56,0 44,24 58,46 39,72 52,100" fill="none" stroke="#FF7F9F" stroke-width="2.6" stroke-linejoin="miter"/>
-  <polyline points="44,24 28,32" fill="none" stroke="#1A0922" stroke-width="4"/>
-  <polyline points="58,46 76,54" fill="none" stroke="#1A0922" stroke-width="4"/>
-</svg>
