@@ -1,22 +1,23 @@
 /*
- * The family portraits: gold frames that hang on both sides of her, sway, arrive, grow up and break.
+ * The family portraits: gold frames that stand on her desk under the mouths. They rock, arrive, grow up and break.
  *
- * Each frame has two parts. The outer one hangs and sways all the time. The inner one plays the
+ * Each frame has two parts. The outer one rocks all the time. The inner one plays the
  * one-off movements, so that the two never fight over the same position.
  */
 (function (global) {
   'use strict';
 
   const WIDTH = 720;
-  const BOTTOM = 936;
-  const LOWEST = 840; // the mouths begin below this
-  const MOUTH_X = [180, 540]; // new faces fly up from the mouth that was pressed
+  const BOTTOM = 1280;
+  const DESK = { left: 24, right: 696, top: 978, bottom: 1262 }; // the free space under the money
+  const MOUTH_X = [180, 540]; // new faces come out of the mouth that was pressed
+  const MOUTH_Y = 711;
   const ARRIVE_DELAY_MS = 110; // the mouth is shut by then
   const REACH_BELOW_SECONDS = 2.2;
 
   const STYLE = `
     .bt-wall{position:absolute;inset:0;pointer-events:none;z-index:6}
-    .bt-frame{position:absolute;transform-origin:50% -12%;will-change:transform;transition:left .45s cubic-bezier(.3,1.3,.5,1),top .45s cubic-bezier(.3,1.3,.5,1),width .3s,height .3s}
+    .bt-frame{position:absolute;transform-origin:50% 105%;will-change:transform;transition:left .45s cubic-bezier(.3,1.3,.5,1),top .45s cubic-bezier(.3,1.3,.5,1),width .3s,height .3s}
     .bt-body{position:absolute;inset:0;padding:6px;background:linear-gradient(135deg,#F6DD8B 0%,#B88630 42%,#6B4711 68%,#E7C36A 100%);border:2.5px solid #3D2507;border-radius:5px;box-shadow:0 8px 18px rgba(20,8,26,.58);box-sizing:border-box}
     .bt-body.bt-painted{padding:10%;background:none;border:0}
     .bt-photo{position:relative;width:100%;height:100%;overflow:hidden}
@@ -31,41 +32,34 @@
     document.head.append(Object.assign(document.createElement('style'), { id: 'bt-family-style', textContent: STYLE }));
   }
 
-  /** Where each of `count` frames hangs: down both sides, close to the mouths, and clear of the clock and her. */
+  /** Where each of `count` frames stands: in centred rows on the desk, the front row lowest. */
   function slotsFor(count) {
-    if (count <= 6) {
-      const size = count <= 4 ? 114 : 104;
-      return Array.from({ length: count }, (_, index) => {
-        const isLeft = index % 2 === 0, row = Math.floor(index / 2);
-        const inset = [16, 22, 18][row];
-        return { x: isLeft ? inset : WIDTH - inset - size, y: 330 + row * 158, size, tilt: (isLeft ? 1 : -1) * [-2, 2, -3][row] };
-      });
-    }
-    const size = count <= 10 ? 84 : 74;
-    const onLeft = Math.ceil(count / 2);
-    const side = (amount, isLeft) => {
-      const rowHeight = Math.min(size + 14, 560 / Math.ceil(amount / 2));
-      return Array.from({ length: amount }, (_, index) => {
-        const inset = index % 2 ? 10 + size * 0.92 : 10;
-        const y = LOWEST - 18 - size - (Math.ceil(amount / 2) - 1 - Math.floor(index / 2)) * rowHeight + (index % 2 ? 18 : 0);
-        return { x: isLeft ? inset : WIDTH - inset - size, y, size, tilt: (index % 3 - 1) * 3.5 };
-      });
-    };
-    return [...side(onLeft, true), ...side(count - onLeft, false)];
+    const rows = count <= 5 ? 1 : count <= 12 ? 2 : Math.max(3, Math.ceil(count / 9));
+    const perRow = Math.ceil(count / rows);
+    const height = DESK.bottom - DESK.top, width = DESK.right - DESK.left;
+    const gap = 12;
+    const size = Math.min(150, (height - (rows - 1) * gap) / rows, (width - (perRow - 1) * gap) / perRow);
+    const blockTop = DESK.top + (height - rows * size - (rows - 1) * gap) / 2;
+    return Array.from({ length: count }, (_, index) => {
+      const row = Math.floor(index / perRow), column = index % perRow;
+      const inThisRow = Math.min(perRow, count - row * perRow);
+      const rowWidth = inThisRow * size + (inThisRow - 1) * gap;
+      return { x: (WIDTH - rowWidth) / 2 + column * (size + gap), y: blockTop + row * (size + gap), size, tilt: (index % 3 - 1) * 2.4 };
+    });
   }
 
   // ---- One-off movements ----
   function flyIn(body, slot, side, isSpouse) {
     const fromX = MOUTH_X[side] - (slot.x + slot.size / 2);
-    const fromY = BOTTOM - (slot.y + slot.size / 2);
+    const fromY = MOUTH_Y - (slot.y + slot.size / 2);
     const lean = side ? -1 : 1;
     const flight = [
       { offset: 0, opacity: 0, transform: `translate(${fromX}px,${fromY}px) rotate(${lean * 35}deg) scale(.3)`, easing: 'cubic-bezier(.2,.7,.4,1)' },
       { offset: 0.08, opacity: 1 },
-      { offset: 0.42, transform: `translate(${fromX * 0.12}px,${-46}px) rotate(${lean * -10}deg) scale(1.28)`, easing: 'ease-in' },
+      { offset: 0.42, transform: `translate(${fromX * 0.12}px,-70px) rotate(${lean * -10}deg) scale(1.28)`, easing: 'ease-in' },
       { offset: 0.6, transform: `translate(0,6px) rotate(${lean * 9}deg) scale(.97)`, easing: 'ease-in-out' },
     ];
-    // A spouse swings on the nail for a while; the others settle at once.
+    // A spouse rocks for a while; the others settle at once.
     const swing = isSpouse
       ? [[0.72, -7], [0.83, 4.5], [0.92, -2]].map(([offset, degrees]) => ({ offset, transform: `translate(0,0) rotate(${lean * degrees}deg) scale(1)`, easing: 'ease-in-out' }))
       : [{ offset: 0.8, transform: `translate(0,0) rotate(${lean * -3}deg) scale(1.01)`, easing: 'ease-in-out' }];
@@ -106,7 +100,7 @@
         half.animate([
           { transform: 'none', opacity: 1, easing: 'cubic-bezier(.2,.6,.6,1)' },
           { offset: 0.2, transform: `translate(${direction * 22}px,-18px) rotate(${direction * 9}deg)`, opacity: 1, easing: 'cubic-bezier(.5,0,.9,.6)' },
-          { transform: `translate(${direction * 95}px,${BOTTOM - 300}px) rotate(${direction * (90 + Math.random() * 60)}deg)`, opacity: 1 },
+          { transform: `translate(${direction * 95}px,${BOTTOM - DESK.top + 80}px) rotate(${direction * (90 + Math.random() * 60)}deg)`, opacity: 1 },
         ], { duration: FALL_MS, fill: 'forwards' });
       }
       setTimeout(() => frame.remove(), FALL_MS);
@@ -122,7 +116,7 @@
     const hanging = new Map(); // by who it is: { frame, body, person, slot, phase }
     let pressedSide = 0;
     let time = 0;
-    let reach = 0;                     // 0 to 1: how much they reach for her
+    let reach = 0;                     // 0 to 1: how much they reach up for her
     const lean = { angle: 0, speed: 0 }; // everyone's glance at the pressed mouth, as a spring
 
     function hang(person, slot) {
@@ -190,9 +184,9 @@
         for (const { frame, slot, phase } of hanging.values()) {
           const inward = slot.x < WIDTH / 2 ? 1 : -1;
           const sway = Math.sin(time * 1.3 + phase) * (1.6 + 2.6 * wildness);
-          const lift = Math.sin(time * 0.9 + phase * 1.7) * (2 + 4 * wildness);
+          const lift = Math.sin(time * 0.9 + phase * 1.7) * 4 * wildness;
           const strain = reach * (1 + 0.35 * Math.sin(time * 5 + phase)); // it takes effort
-          frame.style.transform = `translate(${(inward * 24 * strain).toFixed(1)}px,${lift.toFixed(1)}px) rotate(${(slot.tilt + sway - lean.angle + inward * -9 * strain).toFixed(2)}deg) scale(${(1 + 0.07 * reach).toFixed(3)})`;
+          frame.style.transform = `translate(${(inward * 8 * strain).toFixed(1)}px,${(lift - 26 * strain).toFixed(1)}px) rotate(${(slot.tilt + sway - lean.angle + inward * 5 * strain).toFixed(2)}deg) scale(${(1 + 0.07 * reach).toFixed(3)})`;
         }
       },
     };

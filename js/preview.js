@@ -40,15 +40,15 @@
   // Each `play` returns a function that is called again and again with the scene and the time.
   const DEMOS = [
     {
-      name: 'Calm', about: 'Over 8 seconds left. The sky sways gently, and she runs.',
+      name: 'Calm', about: 'Over 9 seconds left. An ordinary office, swaying very slightly.',
       timeLeft: 9, family: () => nobody,
     },
     {
-      name: 'Melting', about: '3.5 seconds left. The sky flows, and the paint runs down in drips.',
+      name: 'Melting', about: '3.5 seconds left. The room flows, and the paint runs down in drips.',
       timeLeft: 3.5, family: () => nobody,
     },
     {
-      name: 'Turning into a rat', about: 'From 10 seconds to 0 and back. Each world melts off the next one, and climbs back up when she gains time.',
+      name: 'Losing her mind', about: 'From 10 seconds to 0 and back, through all four paintings.',
       timeLeft: 10, family: () => nobody,
       play: () => (scene, elapsedMs) => scene.setTimeLeft(5 + 5 * Math.cos(elapsedMs / 2500)),
     },
@@ -66,12 +66,12 @@
       play: () => steps([[1200, scene => scene.swallow(0)], [1200, scene => scene.swallow(1)]]),
     },
     {
-      name: 'Portraits reach', about: 'Under 2 seconds, the family leans in to hold on to her.',
+      name: 'Portraits reach', about: 'Under 2 seconds, the family strains up towards her.',
       timeLeft: 9, family: smallFamily,
       play: () => steps([[2000, scene => scene.setTimeLeft(9)], [3000, scene => scene.setTimeLeft(1.5)]]),
     },
     {
-      name: 'Wedding and divorce', about: 'A new spouse flies up from the mouth and swings on the nail. Later the frame cracks and falls in two pieces.',
+      name: 'Wedding and divorce', about: 'A new spouse comes out of the mouth and rocks on the desk. Later the frame cracks and falls in two pieces.',
       timeLeft: 7, family: () => nobody,
       play: () => {
         let spouse = null;

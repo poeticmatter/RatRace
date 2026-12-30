@@ -29,10 +29,10 @@ window.BadTripPictures = {
     'img/cats/cat-01.webp'
   ],
   worlds: {
-    1: ['img/worlds/world-1-01.webp'],
-    2: ['img/worlds/world-2-01.webp'],
-    3: ['img/worlds/world-3-01.webp'],
-    4: ['img/worlds/world-4-01.webp']
+    1: ['img/worlds/cubicle-1.webp'],
+    2: ['img/worlds/cubicle-2.webp'],
+    3: ['img/worlds/cubicle-3.webp'],
+    4: ['img/worlds/cubicle-4.webp']
   },
   her: {
     1: ['img/her/her-1-01.webp'],

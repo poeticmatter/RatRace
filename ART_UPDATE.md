@@ -24,7 +24,29 @@ Your work is in the real game now, and `preview.html` in the main folder shows a
 
 ### Order of work
 
-Finish each step before the next, and tell Aurore after steps 1 and 3.
+Steps 0 and 3 to 5 are open. The mouth and the icons are done and approved.
+
+**0. FIRST: four new backgrounds, before any portrait.** Aurore's decision: no more running woman. The background is now **one empty office cubicle that slowly goes insane**. The game blends each picture into the next as time runs out, and puts the mouths, clock and family on top.
+
+Files, 720 × 1280 px or larger in the same shape, in `img/worlds/`. Overwrite the tinted stand-ins that are there now:
+
+| File | Time left | What |
+|---|---|---|
+| `cubicle-1.webp` | 10 to 9 s | **Reality.** An ordinary, slightly sad office. Straight walls, clean desk. Where the maze is in picture 4, there is a **suspended office ceiling with square tiles and strip lights**, seen in the same perspective. Where the dunes are, rows of other cubicles fade into the distance. Calm beige, grey and wood |
+| `cubicle-2.webp` | about 6.5 s | **Something is off.** The same room. The ceiling tiles ripple and a few hang loose, showing a strange sky behind them. The wall tops begin to sag, the wood grain moves, the phone cord floats. The far cubicles start to look like dunes. Colours slightly wrong |
+| `cubicle-3.webp` | about 4 s | **The sky goes dark.** The ceiling is gone. A dark, swirling purple and teal sky like in `world-3-01`, in which the lines of the maze begin to show. Dunes behind the walls. The walls drip |
+| `cubicle-4.webp` | under 1.5 s | **The maze.** `world-4-01` as it is, but **without the big rat and without the small one in the maze**. Paint the cubicle and the wooden desk where the rat was |
+
+**They must line up.** This matters more than anything else:
+
+- Same camera, same room, same objects. The corners of the walls, the edge of the desk, the phone, the papers, the pen cup and the drawers are **on the same pixels** in all four. Only their state changes.
+- Start with picture 4, by editing `world-4-01`. Then make 3 by editing 4, make 2 by editing 3, and make 1 by editing 2. Never start one from nothing.
+- Lay them over each other at 50%. If you see two phones or two desks, it isn't finished.
+- **Nobody is in them.** No woman, no rat, no people or animals.
+
+**What gets covered** (on 720 × 1280): the clock at x 246 to 474, y 376 to 604. The mouths from y 530 to 890, almost the whole width. The money bar at y 890 to 962. The family on the desk from y 978 to 1262. So the maze or ceiling at the top, the horizon, the outer edges and the wood of the desk are what players really see. Make the top 400 px the most interesting part. Keep the desk below y 960 free of objects, because the family photos stand there.
+
+Tell Aurore when the four are done. **Then go on with the cat and the spouses in step 3.**
 
 **1. The mouth, as a real animation.** 8 painted frames, `img/mouth/bite-1.webp` to `bite-8.webp`:
 
@@ -75,7 +97,7 @@ Keep the ideas: the moth bow tie, the door in the forehead, the fish in the glas
 | `clockFace` | `clock-face.webp` | 612 × 612 | The round clock without eyes. Pale and calm in the middle. It sits in the notch between the two mouths, 224 px wide on the 720 px screen, so keep it bold and simple |
 | `eye` (a list) | `eye-1.webp` to `eye-4.webp` | 120 × 96 | One eye closing: open, half shut, nearly shut, shut. Same position in each |
 | `portraitFrame` | `portrait-frame.webp` | 320 × 320 | Carved gold picture frame, see-through in the middle |
-| `totals` | `totals.webp` | 960 × 124 | Long, low dark plaque with a gold edge, empty. It lies under the two mouths, with the money in the middle |
+| `totals` | `totals.webp` | 1184 × 144 | Long, low dark plaque with a gold edge, empty. It lies under the two mouths, with the money in the middle |
 | `soundButton` | `sound-button.webp` | 176 × 176 | Round, dark, gold edge, empty |
 | `panel` | `panel.webp` | 1000 × 560 | Dark plum panel with a gold edge, empty |
 | `memo` | `memo.webp` | 1288 × 560 | Paper memo with a red pin at the top, empty |
@@ -85,8 +107,8 @@ Keep the ideas: the moth bow tie, the door in the forehead, the fish in the glas
 
 **6. Animations: done, please leave them.** Claude has rebuilt them. `scene.js` now only puts the parts together, `world.js` bends and melts the paintings, and `family.js` moves the portraits. Don't edit these three files. Tell Aurore if something looks wrong in them.
 
-- The pictures in `img/her/` are **no longer used**, because she is already painted into every world. Don't spend images on them. More versions of the **worlds** are worth much more.
-- In every new world, keep the horizon at the same height as in the first four, and her in the middle. The top 265 px of the 1280 are cut off, and the clock covers the lowest part of her.
+- The pictures in `img/her/` and the old `world-1-01` to `world-4-01` are **no longer used**. Don't make more of them.
+- The sample page `art/bad-trip/index.html` is out of date. Use the main `index.html` and `preview.html` instead.
 - The gold frames use `ui.portraitFrame` as soon as it is in `pictures.js`.
 
 **8. Then** carry on with "Then" in section 8. New portraits first.
@@ -227,20 +249,7 @@ window.BadTripPictures = {
 
 ## 7. The sample page
 
-`art/bad-trip/index.html` shows these. It should use `scene.js` and `pictures.js`, not its own copies.
-
-| Address | Shows |
-|---|---|
-| `#early` | 7.4s left, $1,240. Per pick: +$34, +0.82s. Family: spouse, one child. **Left:** −0.7s, +$214. **Right:** a baby joins (+0.09s per pick), +0.2s, +$34, −$8 per pick |
-| `#late` | 2.1s left, $8,600. Per pick: +$120, +0.70s. Family: spouse, one child, one grown up well who still costs money, one grown up badly who doesn't, dog, cat. **Left:** +2.7s, +$120. **Right:** +0.3s, −$480, +$45 per pick |
-| `#wedding` | 6.0s left, $900. Nobody yet. **Left:** a spouse joins (+0.80s per pick), −2.1s, −$160. **Right:** +3.1s |
-| `#divorce` | 5.2s left, $3,150. Per pick: −$40, +0.48s. Family: spouse, two children. **Left:** divorce (−0.45s per pick), −0.2s, −$40, −$12 per pick. **Right:** −2.6s, −$40 |
-| `#crowd` | As `#late`, with ten kids of mixed ages |
-| `#dead` | The obituary as before, with **the same family** as `#late` in the photo frame |
-| `#run` | The clock runs down with everything moving. One child grows up halfway through. Press a button to gain two seconds |
-| `#gallery` | Every picture in `pictures.js` with its file name, so that Aurore can reject any she doesn't like |
-
-The family photo on the death screen must match who she really has, so build it from the portraits in small frames on the desk. Don't paint one fixed group photo.
+No longer used. Check your work in the main `index.html` and in `preview.html`.
 
 ## 8. Order of work
 
