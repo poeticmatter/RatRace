@@ -22,6 +22,7 @@ globalThis.RatRaceRules = (() => {
     { id: 'cap', label: 'Most time you can hold', value: 10, min: 10, max: 30, step: 1, format: value => value + 's' },
     { id: 'fade', label: 'Time rewards shrink per pick', value: 2, min: 0, max: 6, step: .5, format: percent },
     { id: 'rush', label: 'How much time ordinary choices cost', value: 150, min: 0, max: 300, step: 25, format: percent },
+    { id: 'timeprice', label: 'What a choice of only time costs in money', value: 100, min: 0, max: 300, step: 25, format: percent },
     { id: 'grow', label: 'Money grows per second lived', value: 7, min: 0, max: 15, step: 1, format: percent },
     { id: 'trap', label: 'How often one button is a trap', value: 0, min: 0, max: 60, step: 5, format: percent },
     { id: 'ring', label: 'How often a ring is offered when single', value: 15, min: 0, max: 100, step: 5, format: percent },
@@ -37,7 +38,7 @@ globalThis.RatRaceRules = (() => {
     { id: 'warm', label: 'How much time family gives or takes', value: 100, min: 0, max: 300, step: 25, format: percent },
     { id: 'upkeep', label: 'What family costs', value: 100, min: 0, max: 300, step: 25, format: percent },
     { id: 'asset', label: 'How often an asset is offered', value: 40, min: 0, max: 100, step: 5, format: percent },
-    { id: 'yield', label: 'How well assets pay', value: 100, min: 25, max: 300, step: 25, format: percent },
+    { id: 'yield', label: 'How well assets pay', value: 125, min: 25, max: 300, step: 25, format: percent },
     { id: 'greed', label: 'How often big money costs a lot of time', value: 55, min: 0, max: 100, step: 5, format: percent },
   ];
   const DEFAULT_SETTINGS = Object.freeze({
@@ -129,13 +130,18 @@ globalThis.RatRaceRules = (() => {
   const upkeepOf = (settings, dollars) =>
     -Math.max(settings.upkeep ? 1 : 0, Math.round(dollars * settings.upkeep / 100));
 
+  /** Time isn't free, or always taking the most time would be as good as thinking. */
+  function timeOption(run, roll) {
+    return option({ money: -Math.round(roll.money(10, 30) * run.settings.timeprice / 100), seconds: roll.gain(2, 4) });
+  }
+
   /** The ordinary alternative to a special offer. Always time when she is about to die. */
   function everydayOption(run, roll, moneyChance) {
     const LIFELINE_MS = 2_000;
     const isMoney = roll.chance(moneyChance) && run.timeLeftMs >= LIFELINE_MS;
     return isMoney
       ? option({ money: roll.money(25, 95), seconds: roll.cost(.2, .8) })
-      : option({ seconds: roll.gain(2, 4) });
+      : timeOption(run, roll);
   }
 
   function ringPair(run, roll, price) {
@@ -199,9 +205,9 @@ globalThis.RatRaceRules = (() => {
     return [bigMoney, everydayOption(run, roll, 35)];
   }
 
-  function plainPair(roll) {
+  function plainPair(run, roll) {
     return roll.chance(70)
-      ? [option({ money: roll.money(20, 90), seconds: roll.cost(.2, .8) }), option({ seconds: roll.gain(2, 4) })]
+      ? [option({ money: roll.money(20, 90), seconds: roll.cost(.2, .8) }), timeOption(run, roll)]
       : [option({ money: roll.money(50, 90), seconds: roll.cost(.6, 1.4) }), option({ money: roll.money(10, 30), seconds: roll.gain(.5, 1.5) })];
   }
 
@@ -241,7 +247,7 @@ globalThis.RatRaceRules = (() => {
     if (pair) return pair;
     if (roll.chance(settings.asset)) return assetPair(run, roll);
     if (roll.chance(settings.greed)) return greedyPair(run, roll);
-    return plainPair(roll);
+    return plainPair(run, roll);
   }
 
   /** Adds income and family time to an option, so the button shows exactly what a pick will do. */

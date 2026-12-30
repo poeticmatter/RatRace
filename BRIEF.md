@@ -40,7 +40,7 @@ The numbers are Claude's placeholders.
 |---|---|
 | Clock | Starts at 10s and can't go above 10s |
 | Money offers | Grow 7% per **second lived**, compounding |
-| Time offers | Shrink 2% per pick |
+| Time offers | Shrink 2% per pick. A choice of only time costs about $10 to $30, growing like the other prices |
 | Income | $ per pick, included in both buttons; can go negative |
 | 💍 Spouse | One at a time, when affordable. +0.8s per pick on the wedding day, shrinking 5% with each pick of the marriage |
 | 💔 Divorce | 6% of pairs while married, with 3 seconds or more left. A little time, alimony per pick for the rest of the run, and the spouse with their boost. Always against another loss: 2.5 to 4 seconds, or a one-off bill |
@@ -59,6 +59,8 @@ Offers are drawn in this order: divorce or ring, baby, pet, asset 40%, "big mone
 Money used to grow per **pick**. Mashing one button then beat thinking by a wide margin, because it raced ahead to the huge late offers. Growth now follows seconds lived. Aurore's own results after the fix: about $8k mashing, $44k thinking.
 
 Income is paid per pick, which could bring this back. The guard is that money nearly always costs time. In simulation a masher (0.2 to 0.35s a pick) makes about $1.3k to $1.9k, and a thinker (0.6s a pick) about $12k.
+
+**Always taking the most time** was nearly as good as thinking, and the best way to play slowly, until time got a price (30 December). In simulation at 0.7s a pick it now makes $1.4k against $6.7k for thinking. Check this again after every rule change; there is a test for it.
 
 **Still open:** a slow thinker (1.3s a pick) makes about $1.1k, no better than a masher. First-time players and judges will be slow. Re-check mashing after every rule change.
 

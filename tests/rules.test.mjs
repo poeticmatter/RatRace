@@ -139,6 +139,30 @@ test('income is included in the price on the button', () => {
   }
 });
 
+/** The typical estate of a player who chooses like this, picking every 0.7 seconds. */
+function typicalEstate(chooseSide) {
+  const estates = SEEDS.map(seed => {
+    const run = createRun(seed);
+    while (!run.isDead) {
+      pick(run, chooseSide(run));
+      advanceTo(run, run.lifeMs + 700);
+    }
+    return estate(run);
+  });
+  return estates.sort((a, b) => a - b)[Math.floor(estates.length / 2)];
+}
+
+test('always taking the most time is clearly worse than weighing time against money', () => {
+  const weighing = run => {
+    const secondsLeft = run.timeLeftMs / 1000;
+    const secondValue = (secondsLeft < 4 ? 120 : 60) * 1.07 ** (run.lifeMs / 1000);
+    const worth = ({ money, seconds, income, boost }) => secondsLeft + seconds <= .4 ? -1e9
+      : money + Math.min(seconds, 10 - secondsLeft) * secondValue + income * 12 + boost * 8 * secondValue;
+    return worth(run.pair[0]) >= worth(run.pair[1]) ? 0 : 1;
+  };
+  assert.ok(typicalEstate(weighing) > 2 * typicalEstate(longerSide));
+});
+
 test('waiting earns nothing', () => {
   const run = createRun(1);
   run.income = 100;
