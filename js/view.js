@@ -6,7 +6,6 @@ globalThis.RatRaceView = (() => {
   const STAGE_WIDTH = 720;
   const STAGE_HEIGHT = 1280;
   const CLOCK_EYES = 10;
-  const SWALLOW_MS = 300; // as long as the longest swallow animation in game.css
   const $ = id => document.getElementById(id);
   const pictures = globalThis.BadTripPictures;
   const icon = name => ART + pictures.icons[name];
@@ -93,29 +92,29 @@ globalThis.RatRaceView = (() => {
   }
 
   /** Every mouth has the same four rows, so each kind of number is always in the same place. */
-  function mouth(option, face) {
+  function choice(option, face) {
     return whoRow(option, face)
       + numberRow('time', option.seconds, signedSeconds(option.seconds, 1), 'time')
       + numberRow('money', option.money, signedMoney(option.money), 'coin')
       + numberRow('income', option.income, signedMoney(option.income), 'income');
   }
 
-  const mouthButtons = [$('a'), $('b')];
+  const mouths = ['a', 'b'].map(id => globalThis.RatRaceMouth.create($(id), {
+    frames: pictures.mouth?.bite.map(file => ART + file),
+  }));
+
   function showPair(pair, faces) {
-    mouthButtons.forEach((button, side) => {
-      button.querySelector('.inside').innerHTML = mouth(pair[side], faces[side]);
-    });
+    mouths.forEach((mouth, side) => mouth.show(choice(pair[side], faces[side])));
   }
 
-  const swallowTimers = [null, null];
-  function swallow(side) {
-    scene.swallow(side); // the portraits glance at the mouth
-    const button = mouthButtons[side];
-    clearTimeout(swallowTimers[side]);
-    button.classList.remove('swallow');
-    void button.offsetWidth; // restarts the animation
-    button.classList.add('swallow');
-    swallowTimers[side] = setTimeout(() => button.classList.remove('swallow'), SWALLOW_MS);
+  /** Bites the choice on one side. That mouth opens on the next pair; the other shows it at once. */
+  function bite(bittenSide, nextPair, nextFaces) {
+    scene.swallow(bittenSide); // the portraits glance at the mouth
+    mouths.forEach((mouth, side) => {
+      const next = choice(nextPair[side], nextFaces[side]);
+      if (side === bittenSide) mouth.bite(next);
+      else mouth.show(next);
+    });
   }
 
   // ---- The family ----
@@ -167,10 +166,16 @@ globalThis.RatRaceView = (() => {
 
   const showMuted = isMuted => { $('mute').firstElementChild.src = icon(isMuted ? 'soundOff' : 'soundOn'); };
 
+  /** Icons named in the page itself, so that every picture's file name is only in pictures.js. */
+  function loadPageIcons() {
+    for (const image of document.querySelectorAll('img[data-icon]')) image.src = icon(image.dataset.icon);
+  }
+
   addEventListener('resize', fitStage);
   $('initials').addEventListener('blur', fitStage);
   fitStage();
+  loadPageIcons();
   preloadPortraits();
 
-  return { money, newScene, showClock, showTotals, showPair, showFamily, swallow, showDeath, showMuted };
+  return { money, newScene, showClock, showTotals, showPair, showFamily, bite, showDeath, showMuted };
 })();

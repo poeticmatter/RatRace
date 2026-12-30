@@ -37,9 +37,11 @@ function describeEntry({ seed, lifeMs, spouses, kids, dogs }) {
 }
 
 // ---- Drawing ----
-function drawPair() {
+/** Shows the current pair. After a pick, the mouth on `bittenSide` bites before it shows its half. */
+function drawPair(bittenSide = null) {
   session.faces = run.pair.map(option => session.cast.faceFor(option));
-  View.showPair(run.pair, session.faces);
+  if (bittenSide === null) View.showPair(run.pair, session.faces);
+  else View.bite(bittenSide, run.pair, session.faces);
 }
 
 function drawStanding() {
@@ -106,10 +108,9 @@ function choose(side) {
   if (run.isDead) return die();
   session.cast.apply(chosen, session.faces[side]);
   Music.playPick(soundOf(chosen));
-  drawPair();
+  drawPair(side);
   drawStanding();
   drawClock();
-  View.swallow(side);
 }
 
 function die() {

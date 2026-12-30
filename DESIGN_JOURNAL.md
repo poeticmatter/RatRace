@@ -39,3 +39,5 @@ Slapjam #4, theme "10 Seconds". Decisions made before 2026-12-29 are in `BRIEF.m
 - **The obituary's wife, husband or spouse now matches the person in the portrait.** CLAUDE.
 - **A child is always offered as a baby, and nobody is offered twice until everyone has been seen.** CLAUDE.
 - **Most portraits were flat avatars, so Gemini is asked to paint them.** CLAUDE, checking Gemini's delivery.
+- **No vector art anywhere, not even the icons: everything is painted.** AURORE.
+- **The bite is a proper animation made of frames.** AURORE. Eight painted frames, where the lips close over the old numbers and open on the new ones: CLAUDE.

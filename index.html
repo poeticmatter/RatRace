@@ -12,8 +12,8 @@
   <div id="scene"></div>
   <div id="totals">
     <div id="cash">$0</div>
-    <p hidden><img src="art/bad-trip/img/icons/tail-loop-money.svg" alt="Every pick"><span id="income"></span></p>
-    <p hidden><img src="art/bad-trip/img/icons/tail-loop-time.svg" alt="Every pick"><span id="boost"></span></p>
+    <p hidden><img data-icon="tailLoopMoney" alt="Every pick"><span id="income"></span></p>
+    <p hidden><img data-icon="tailLoopTime" alt="Every pick"><span id="boost"></span></p>
   </div>
   <div id="dial">
     <svg viewBox="0 0 326 326" aria-hidden="true">
@@ -24,11 +24,11 @@
     </svg>
     <div id="clock">10.0</div>
   </div>
-  <button id="mute" aria-pressed="false" aria-label="Mute"><img src="art/bad-trip/img/icons/sound-on.svg" alt=""></button>
+  <button id="mute" aria-pressed="false" aria-label="Mute"><img data-icon="soundOn" alt=""></button>
   <div id="intro" hidden><p id="note"></p><button class="openboard">Leaderboard</button></div>
   <div id="mouths">
-    <button id="a"><img class="lips" src="art/bad-trip/img/icons/mouth-lips.svg" alt=""><span class="inside"></span><span class="jaw"></span></button>
-    <button id="b"><img class="lips" src="art/bad-trip/img/icons/mouth-lips.svg" alt=""><span class="inside"></span><span class="jaw"></span></button>
+    <button id="a"><img class="lips" data-icon="mouthLips" alt=""><canvas></canvas><span class="inside"></span></button>
+    <button id="b"><img class="lips" data-icon="mouthLips" alt=""><canvas></canvas><span class="inside"></span></button>
   </div>
   <section id="dead" hidden>
     <div id="desk"><img id="cubicle" alt="An empty office cubicle with a small rat on the desk"><div id="photos"></div></div>
@@ -56,6 +56,7 @@
 <script src="js/obituary.js"></script>
 <script src="js/leaderboard.js"></script>
 <script src="js/cast.js"></script>
+<script src="js/mouth.js"></script>
 <script src="js/view.js"></script>
 <script src="js/board.js"></script>
 <script src="js/tuning.js"></script>

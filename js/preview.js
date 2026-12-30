@@ -148,6 +148,23 @@
     }
   }
 
+  // ---- The bite ----
+  function showBites() {
+    const frames = pictures.mouth?.bite.map(file => ART + file);
+    if (!frames) return;
+    const speeds = [{ name: 'The bite', speed: 1, everyMs: 1200 }, { name: 'The bite, five times slower', speed: .2, everyMs: 2600 }];
+    for (const { name, speed, everyMs } of speeds) {
+      const card = document.createElement('article');
+      card.className = 'demo';
+      card.innerHTML = `<div class="bite"><canvas></canvas><span class="inside"></span></div><h3>${name}</h3>`;
+      $('bites').append(card);
+      const mouth = globalThis.RatRaceMouth.create(card.firstElementChild, { frames, speed });
+      let seconds = 1;
+      mouth.show(`+${seconds}.0s`);
+      setInterval(() => { seconds = seconds % 9 + 1; mouth.bite(`+${seconds}.0s`); }, everyMs);
+    }
+  }
+
   // ---- Pictures ----
   const baseName = file => file.split('/').at(-1);
   const figure = (file, caption = baseName(file)) =>
@@ -156,7 +173,7 @@
   const byStage = stages => Object.entries(stages).flatMap(([stage, files]) => files.map(file => figure(file, `Stage ${stage}: ${baseName(file)}`)));
 
   function showPictures() {
-    const { spouses, kids, dogs, cats, her, worlds, sky, death, icons } = pictures;
+    const { spouses, kids, dogs, cats, her, worlds, sky, death, icons, mouth, ui } = pictures;
     $('portraits').innerHTML = [
       group('Spouses', spouses.map(({ file, word }) => figure(file, `${baseName(file)} (${word})`))),
       group('Children, then grown up well, then badly', kids.map(({ child, good, bad }) =>
@@ -170,9 +187,14 @@
       group('Things in the sky', sky.map(file => figure(file))),
       group('Death', death.map(file => figure(file))),
     ].join('');
-    $('symbols').innerHTML = group('Icons', Object.values(icons).map(file => figure(file)));
+    $('symbols').innerHTML = [
+      group('Icons', Object.values(icons).map(file => figure(file))),
+      ...(mouth ? [group('The mouth, frame by frame', mouth.bite.map(file => figure(file)))] : []),
+      ...(ui ? [group('Clock, frames and panels', Object.values(ui).flat().map(file => figure(file)))] : []),
+    ].join('');
   }
 
   showDemos();
+  showBites();
   showPictures();
 })();

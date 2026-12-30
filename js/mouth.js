@@ -1,0 +1,100 @@
+/*
+ * One mouth button: the choice inside it, and the bite, played from painted frames.
+ * The choice lies over the frames and is cut to the size of the opening, so the lips seem to close
+ * over the old numbers. While the mouth is shut the choice is swapped, and it opens on the new one.
+ */
+globalThis.RatRaceMouth = (() => {
+  'use strict';
+
+  // How long each painted frame shows, and how much of the choice its opening leaves visible.
+  // The first frame is the mouth at rest, so it isn't listed. ART_UPDATE.md gives the same numbers.
+  const BITE = [
+    { frame: 1, ms: 30, opening: .65 },  // closing
+    { frame: 2, ms: 30, opening: .2 },   // nearly shut
+    { frame: 3, ms: 50, opening: 0 },    // shut
+    { frame: 4, ms: 50, opening: 0 },    // swallowing
+    { frame: 5, ms: 35, opening: .5 },   // opening
+    { frame: 6, ms: 45, opening: 1 },    // open too wide
+    { frame: 7, ms: 45, opening: 1 },    // settling
+  ];
+  const SHUT_FRAME = 3;
+
+  /** What shows this long after the press, and whether the new choice is in place yet. */
+  function biteAt(elapsedMs) {
+    let left = elapsedMs;
+    for (const { frame, ms, opening } of BITE) {
+      if (left < ms) return { frame, opening, isSwapped: frame >= SHUT_FRAME, isOver: false };
+      left -= ms;
+    }
+    return { frame: 0, opening: 1, isSwapped: true, isOver: true };
+  }
+
+  /**
+   * `button` holds a canvas with an .inside element over it.
+   * `frames` are the addresses of the 8 painted frames, or undefined while there are none.
+   */
+  function create(button, { frames, speed = 1 } = {}) {
+    const inside = button.querySelector('.inside');
+    const canvas = button.querySelector('canvas');
+    const context = canvas.getContext('2d');
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    const images = (frames ?? []).map(src => Object.assign(new Image(), { src }));
+    let isReady = false;
+    let waiting = null; // the choice that appears once the mouth is shut
+    let animation = 0;
+
+    function draw({ frame, opening }) {
+      context.clearRect(0, 0, canvas.width, canvas.height);
+      context.drawImage(images[frame], 0, 0, canvas.width, canvas.height);
+      inside.style.clipPath = opening === 1 ? '' : `ellipse(60% ${opening * 50}% at 50% 50%)`;
+    }
+    const drawAtRest = () => draw({ frame: 0, opening: 1 });
+
+    function putWaitingInside() {
+      if (waiting === null) return;
+      inside.innerHTML = waiting;
+      waiting = null;
+    }
+
+    /** Shows a choice at once, with the mouth open. */
+    function show(choice) {
+      cancelAnimationFrame(animation);
+      waiting = null;
+      inside.innerHTML = choice;
+      if (isReady) drawAtRest();
+    }
+
+    /** Bites off the choice that is showing, and opens on the next one. */
+    function bite(nextChoice) {
+      if (!isReady || reducedMotion.matches) return show(nextChoice);
+      cancelAnimationFrame(animation);
+      putWaitingInside(); // a quick second press bites the choice that was on its way
+      waiting = nextChoice;
+      const startedAt = performance.now();
+      let shownFrame = null;
+      (function step() {
+        const moment = biteAt((performance.now() - startedAt) * speed);
+        if (moment.isSwapped) putWaitingInside();
+        if (moment.frame !== shownFrame) {
+          shownFrame = moment.frame;
+          draw(moment);
+        }
+        if (!moment.isOver) animation = requestAnimationFrame(step);
+      })();
+    }
+
+    if (images.length) {
+      // Decoded before the first bite, or the first one would stutter.
+      Promise.all(images.map(image => image.decode())).then(() => {
+        canvas.width = images[0].naturalWidth;
+        canvas.height = images[0].naturalHeight;
+        isReady = true;
+        button.classList.add('painted');
+        drawAtRest();
+      }).catch(error => console.error('The mouth frames could not be loaded.', error));
+    }
+    return { show, bite };
+  }
+
+  return { create, biteAt, FRAME_COUNT: BITE.length + 1 };
+})();

@@ -20,5 +20,9 @@ iframe{display:block;width:min(100%,405px);aspect-ratio:9/16;margin:auto;border:
 .window{position:relative;width:100%;aspect-ratio:720/936;overflow:hidden;border-radius:8px;background:#180922}
 /* The scene is always drawn at this size, and preview.js scales it to fit its window. */
 .mount{position:absolute;left:0;top:0;width:720px;height:936px;transform-origin:0 0}
+#bites{margin-top:20px}
+.bite{position:relative;width:100%;aspect-ratio:342/362;border-radius:8px;background:#180922}
+.bite canvas{position:absolute;inset:0;width:100%;height:100%}
+.bite .inside{position:absolute;inset:16% 10%;display:grid;place-items:center;color:#58e1f5;font-weight:900;font-size:44px}
 figure img{display:block;width:100%;border-radius:6px;background:#4a3558}
 figcaption{margin-top:6px;font-size:13px;overflow-wrap:anywhere}

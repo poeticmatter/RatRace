@@ -10,22 +10,84 @@ The style, colours and scene are in `ART_OPTIONS.md`, section 5. Where that file
 
 ## Do this next (30 December)
 
-The first delivery is now in the real game: open the main `index.html`. It uses your `pictures.js`, `scene.js` and `music.js` directly, so anything you improve appears there. **Keep every file name and function as it is.**
+Your work is in the real game now, and `preview.html` in the main folder shows all of it. **Aurore looked at it and says: there is too much vector art, and it doesn't match the paintings.**
 
-The scene, the mouths, the clock and the cubicle are right. In this order:
+### The rule from now on: everything is painted
 
-1. **Repaint 22 of the 27 portraits.** They are flat cartoon avatars drawn with code, all with the same head. They must be **paintings, made with your image generator**, in the same oil style as `spouse-01`, `kid-01-child`, `kid-02-child`, `kid-03-child` and `dog-01`, which are right. Replace, under the same names:
-   - `spouse-02` to `spouse-08`
-   - `kid-01`, `kid-02` and `kid-03`: `-good` and `-bad`, recognisably the same person as the painted child
-   - `kid-04`, `kid-05` and `kid-06`: all three ages. The child must look like a small child, not a small adult
-   - `cat-01`
-   
-   Keep the ideas: the moth bow tie, the door in the forehead, the fish in the glasses, the clock being eaten. Don't draw any picture of a person or animal with shapes or code. If you can't paint them all, deliver fewer and take the rest out of `pictures.js`. **Six good paintings are better than twenty avatars.**
-2. **Repaint `sky-01` to `sky-04`** the same way. They are flat drawings too.
-3. **Crop `kid-03-child`** so that only the child is in the picture. Half of another person's face is showing.
-4. **Smooth the melting** in `scene.js`. Each strip moves by its own random amount, so under 5 seconds the picture looks cut into blocks, like a broken video. Neighbouring strips should move almost alike, in slow waves, with more and thinner strips. The same goes for the seam across the picture at 40% of its height.
-5. **Smooth her change of stage.** Halfway through she looks like two see-through ghosts. Keep one of the two solid while the other dissolves over it.
-6. Then carry on with "Then" in section 8. New portraits first.
+**No vector art anywhere.** No SVG, no shapes drawn with code, and no CSS gradients or borders pretending to be objects. This replaces every line in `ART_OPTIONS.md` that asks for SVG.
+
+- Paint everything with your **image generator**, in the same oil style as `spouse-01`, `dog-01` and the worlds: visible brush strokes, light from the upper left, soft shadows.
+- Saving an SVG as a WebP does **not** count. If it has flat colours and even outlines, it isn't finished.
+- Icons too. Paint each as a small oil painting of a real object on a see-through background. Keep it simple and bold: it is shown about 23 px wide on a phone, and must still be recognised.
+- The only thing that stays as real text is letters and numbers.
+- Everything is WebP, see-through where needed, with clean edges and no white or dark halo.
+
+### Order of work
+
+Finish each step before the next, and tell Aurore after steps 1 and 3.
+
+**1. The mouth, as a real animation.** 8 painted frames, `img/mouth/bite-1.webp` to `bite-8.webp`:
+
+| Frame | Shows | Time |
+|---|---|---|
+| 1 | At rest: wide open. The mouth looks like this most of the time | Until pressed |
+| 2 | Closing: both lips have moved about a third of the way | 30 ms |
+| 3 | Nearly shut: a narrow gap, a glimpse of teeth | 30 ms |
+| 4 | Shut: lips pressed together and wrinkled. **Nothing of the throat shows** | 50 ms |
+| 5 | Swallowing: still shut, pushed forward, cheeks and corners pulled in | 50 ms |
+| 6 | Opening: about half, the lips stretching apart | 35 ms |
+| 7 | Open too wide: a bit taller than frame 1, the lips thin and stretched | 45 ms |
+| 8 | Settling: between frames 7 and 1 | 45 ms |
+
+- Every frame is **684 × 724 px**, with the mouth in the same place and the **corners of the mouth on exactly the same pixels**. Otherwise it jumps.
+- It is one mouth in one light. Paint frame 1 first, then make each next frame by **editing the one before it**, not from nothing.
+- The lips move like flesh: they bulge, fold and stretch, and the lower lip moves more than the upper. Don't just slide or squash the picture.
+- Paint the **dark plum throat** into every frame. The game puts the numbers on top of it, so keep it very dark and calm in the middle. Around the mouth, the picture is see-through.
+- The game hides the numbers as the lips close, so the opening must have these heights, always centred on the middle of the picture (y = 362): frame 1: 488 px, frame 2: 320, frame 3: 100, frames 4 and 5: 0, frame 6: 245, frame 7: 520, frame 8: 500. In frames 1, 7 and 8 it is at least 548 px wide.
+- Teeth, tongue and wet shine may show at the edges of the opening in frames 2, 3 and 6.
+
+The game already plays these frames. Add this to `pictures.js` and the bite works at once:
+
+```js
+mouth: {
+  bite: ['img/mouth/bite-1.webp', /* … */ 'img/mouth/bite-8.webp'],
+},
+```
+
+Check it in `preview.html`, which shows the bite at normal speed and five times slower.
+
+**2. The icons.** All of `img/icons/`, painted, 160 × 160 px, with the same names but ending in `.webp`. Change the file names in `pictures.js` and nothing else. Gain and cost must be told apart by **shape**: the cost version is melting, bitten or broken.
+
+**3. The portraits.** 22 of the 27 are flat avatars that all have the same head. Repaint, under the same names:
+
+- `spouse-02` to `spouse-08`
+- `kid-01`, `kid-02` and `kid-03`: `-good` and `-bad`, recognisably the same person as the painted child
+- `kid-04`, `kid-05` and `kid-06`: all three ages. The child must look like a small child, not a small adult
+- `cat-01`
+- `kid-03-child`: crop it so that only the child is in the picture
+
+Keep the ideas: the moth bow tie, the door in the forehead, the fish in the glasses, the clock being eaten. If you can't paint them all, deliver fewer and take the rest out of `pictures.js`. **Six good paintings are better than twenty avatars.**
+
+**4. The clock, frames and panels.** Paint these, and list them in `pictures.js` under `ui`. Claude will put them in the game.
+
+| Name in `ui` | File in `img/ui/` | Size in px | What |
+|---|---|---|---|
+| `clockFace` | `clock-face.webp` | 612 × 612 | The round clock without eyes. Pale and calm in the middle |
+| `eye` (a list) | `eye-1.webp` to `eye-4.webp` | 120 × 96 | One eye closing: open, half shut, nearly shut, shut. Same position in each |
+| `portraitFrame` | `portrait-frame.webp` | 320 × 320 | Carved gold picture frame, see-through in the middle |
+| `totals` | `totals.webp` | 372 × 250 | Dark plaque with a gold edge, empty |
+| `soundButton` | `sound-button.webp` | 176 × 176 | Round, dark, gold edge, empty |
+| `panel` | `panel.webp` | 1000 × 560 | Dark plum panel with a gold edge, empty |
+| `memo` | `memo.webp` | 1288 × 560 | Paper memo with a red pin at the top, empty |
+| `button` | `button.webp` | 760 × 224 | Yellow painted button, empty |
+
+**5. The sky objects.** Repaint `sky-01` to `sky-04`.
+
+**6. The melting,** in `scene.js`. Each strip moves by its own random amount, so the picture looks cut into blocks, like a broken video. Neighbouring strips should move almost alike, in slow waves, with more and thinner strips. The same goes for the seam across the picture at 40% of its height.
+
+**7. Her change of stage,** in `scene.js`. Halfway through she looks like two see-through ghosts. Keep one of the two solid while the other dissolves over it. The gold frames that `scene.js` draws with CSS should use `portraitFrame`.
+
+**8. Then** carry on with "Then" in section 8. New portraits first.
 
 ## 1. Make many variations
 
@@ -120,8 +182,8 @@ How intense they are follows the time left: almost still above 8 seconds, wild b
 
 ### Technical limits
 
-- Use a 2D canvas (`drawImage` in strips or a grid), CSS transforms and SVG. **Don't use WebGL, `getImageData` or `toDataURL` on the pictures.** The page must work when opened by double-clicking, and browsers block those on local files.
-- Avoid large SVG filters and CSS blur. They are too slow on phones.
+- Use a 2D canvas (`drawImage` in strips or a grid), and CSS transforms, to move the paintings. **Don't use WebGL, `getImageData` or `toDataURL` on the pictures.** The page must work when opened by double-clicking, and browsers block those on local files.
+- Avoid SVG filters and CSS blur. They are too slow on phones.
 - Aim for 60 frames a second on an ordinary phone, and never below 30. Drop effects before dropping frames.
 - Pressing a button must respond at once. Never wait for an animation before showing the next pair.
 - **The clock number and everything inside the mouths stay still and sharp.** Only the background, the scene and the frames move.
@@ -132,7 +194,7 @@ How intense they are follows the time left: almost still above 8 seconds, wild b
 
 Aurore's game will use these directly, so the names and structure matter.
 
-- Every picture and icon is **its own file** in `art/bad-trip/img/`, in the folders `spouses/`, `kids/`, `dogs/`, `cats/`, `worlds/`, `her/`, `sky/`, `death/` and `icons/`. Icons are SVG files, not drawn inside the page.
+- Every picture and icon is **its own file** in `art/bad-trip/img/`, in the folders `spouses/`, `kids/`, `dogs/`, `cats/`, `worlds/`, `her/`, `sky/`, `death/`, `icons/`, `mouth/` and `ui/`. All of them are painted WebP pictures, never SVG.
 - Names look like `spouse-01.webp`, `kid-01-child.webp`, `kid-01-good.webp`, `world-3-02.webp` (stage 3, version 2), `her-2-01.webp`.
 - List them all in `art/bad-trip/pictures.js`, a plain script and not a module:
 

@@ -35,8 +35,11 @@ button{cursor:pointer;touch-action:manipulation}
 /* The mouths */
 #mouths{position:absolute;z-index:22;inset:892px 0 0;display:flex;gap:12px;padding:10px 12px 14px;background:linear-gradient(180deg,rgb(24 9 34/0),#190924 14%,#14071d)}
 #mouths button{position:relative;flex:1;padding:0;border:0;background:none}
-.lips{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.inside,.jaw{position:absolute;left:50%;top:50%;width:274px;height:244px;translate:-50% -50%;border-radius:44%/38%;pointer-events:none}
+.lips,#mouths canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+/* The painted frames include the lips and the throat. */
+.painted .lips{visibility:hidden}
+.painted .inside{background:none}
+.inside{position:absolute;left:50%;top:50%;width:274px;height:244px;translate:-50% -50%;border-radius:44%/38%;pointer-events:none}
 .inside{padding:10px 0;background:var(--plum)}
 .row{display:flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;font-weight:900;line-height:1;letter-spacing:-1.5px;font-variant-numeric:tabular-nums}
 .row.who{height:72px;font-weight:700;font-size:27px;letter-spacing:-.5px;color:var(--family)}
@@ -54,18 +57,6 @@ button{cursor:pointer;touch-action:manipulation}
 .portrait .ring{position:absolute;right:-13px;top:-9px;width:34px;height:34px}
 .portrait .crack{position:absolute;inset:-2px;width:calc(100% + 4px);height:calc(100% + 4px)}
 .portrait .hand{position:absolute;right:-14px;bottom:-6px;width:34px;height:30px}
-
-/* The bite: the mouth is shut in the first frame, and opens on the next pair. */
-.jaw{overflow:hidden}
-.jaw::before,.jaw::after{content:'';position:absolute;left:0;right:0;height:51%;background:linear-gradient(#b8294b,#8a1734);opacity:0}
-.jaw::before{top:0;border-bottom:4px solid #4a0b1c}
-.jaw::after{bottom:0;border-top:4px solid #4a0b1c}
-.swallow .jaw::before{animation:open-top .2s ease-in}
-.swallow .jaw::after{animation:open-bottom .2s ease-in}
-.swallow .lips{animation:gulp .3s ease-out}
-@keyframes open-top{0%,35%{opacity:1;transform:none}100%{opacity:1;transform:translateY(-104%)}}
-@keyframes open-bottom{0%,35%{opacity:1;transform:none}100%{opacity:1;transform:translateY(104%)}}
-@keyframes gulp{0%{transform:scale(.97,.88)}55%{transform:scale(1.02,1.03)}100%{transform:none}}
 
 /* Death */
 #dead{position:absolute;z-index:45;inset:0;padding:24px 26px;background:#cfc8ba;color:#26231f;display:flex;flex-direction:column;align-items:center}
