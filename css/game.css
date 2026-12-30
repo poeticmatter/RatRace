@@ -40,18 +40,19 @@ button{cursor:pointer;touch-action:manipulation}
 .painted .lips{visibility:hidden}
 .painted .inside{background:none}
 .inside{position:absolute;left:50%;top:50%;width:274px;height:244px;translate:-50% -50%;border-radius:44%/38%;pointer-events:none}
-.inside{padding:10px 0;background:var(--plum)}
+.inside{padding:30px 0 0;background:var(--plum)}
 .row{display:flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;font-weight:900;line-height:1;letter-spacing:-1.5px;font-variant-numeric:tabular-nums}
-.row.who{height:72px;font-weight:700;font-size:27px;letter-spacing:-.5px;color:var(--family)}
+.row.who{height:58px;font-weight:700;font-size:25px;letter-spacing:-.5px;color:var(--family)}
 .row.who>img{width:26px;height:26px}
-.row.time{height:56px;font-size:48px;color:var(--time)}
+.row.time{height:52px;font-size:46px;color:var(--time)}
 .row.time img{width:44px;height:44px}
-.row.money{height:54px;font-size:44px;color:var(--money)}
+.row.money{height:48px;font-size:42px;color:var(--money)}
 .row.money img{width:42px;height:42px}
-.row.income{height:40px;font-weight:700;font-size:31px;letter-spacing:-.5px;color:var(--money)}
-.row.income img{width:31px;height:31px}
+.row.income{height:34px;font-weight:700;font-size:29px;letter-spacing:-.5px;color:var(--money)}
+.row.income img{width:29px;height:29px}
+.row .portrait{width:56px;height:56px}
 
-.portrait{position:relative;flex:none;width:68px;height:68px;padding:3px;background:linear-gradient(135deg,#f6dd8b,#a87624);border:2px solid #4a300a;border-radius:4px}
+.portrait{position:relative;flex:none;padding:3px;background:linear-gradient(135deg,#f6dd8b,#a87624);border:2px solid #4a300a;border-radius:4px}
 .portrait>img:first-child{display:block;width:100%;height:100%;object-fit:cover}
 .portrait.leaving{rotate:-5deg}
 .portrait .ring{position:absolute;right:-13px;top:-9px;width:34px;height:34px}

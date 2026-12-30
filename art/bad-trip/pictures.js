@@ -49,6 +49,18 @@ window.BadTripPictures = {
   death: [
     'img/death/death-01.webp'
   ],
+  mouth: {
+    bite: [
+      'img/mouth/bite-1.webp',
+      'img/mouth/bite-2.webp',
+      'img/mouth/bite-3.webp',
+      'img/mouth/bite-4.webp',
+      'img/mouth/bite-5.webp',
+      'img/mouth/bite-6.webp',
+      'img/mouth/bite-7.webp',
+      'img/mouth/bite-8.webp'
+    ]
+  },
   icons: {
     coinGain:       'img/icons/coin-gain.svg',
     coinCost:       'img/icons/coin-cost.svg',

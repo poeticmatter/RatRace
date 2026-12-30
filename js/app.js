@@ -57,9 +57,14 @@ function drawStanding() {
   });
 }
 
+let heardTenths = null; // the time left that the music last heard about, in tenths of a second
+
 function drawClock() {
   View.showClock(run.timeLeftMs);
-  Music.setTimeLeft(run.timeLeftMs / 1000);
+  const tenths = Math.ceil(run.timeLeftMs / 100);
+  if (tenths === heardTenths) return;
+  heardTenths = tenths;
+  Music.setTimeLeft(tenths / 10);
 }
 
 // ---- A run ----
@@ -89,6 +94,7 @@ function begin() {
   session.isRunning = true;
   session.startedAt = performance.now();
   $('intro').hidden = true;
+  Music.setDead(false); // must come before start(), or the music plays all the notes it missed while she was dead
   Music.start();
   if (session.ticket) leaderboard.startRun(session.ticket);
 }

@@ -41,3 +41,4 @@ Slapjam #4, theme "10 Seconds". Decisions made before 2026-12-29 are in `BRIEF.m
 - **Most portraits were flat avatars, so Gemini is asked to paint them.** CLAUDE, checking Gemini's delivery.
 - **No vector art anywhere, not even the icons: everything is painted.** AURORE.
 - **The bite is a proper animation made of frames.** AURORE. Eight painted frames, where the lips close over the old numbers and open on the new ones: CLAUDE.
+- **Gemini's finished music and painted mouth are in the game.** The music was too eager to catch up after a death, and played every missed note at once; the game now tells it to pick up from where it is. CLAUDE.

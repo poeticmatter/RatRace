@@ -6,16 +6,17 @@
 globalThis.RatRaceMouth = (() => {
   'use strict';
 
-  // How long each painted frame shows, and how much of the choice its opening leaves visible.
-  // The first frame is the mouth at rest, so it isn't listed. ART_UPDATE.md gives the same numbers.
+  // How long each painted frame shows, and the oval of the choice that its opening leaves visible,
+  // as fitted to the paintings by eye. The first frame is the mouth at rest, so it isn't listed.
+  const NOTHING = 'ellipse(0 0)';
   const BITE = [
-    { frame: 1, ms: 30, opening: .65 },  // closing
-    { frame: 2, ms: 30, opening: .2 },   // nearly shut
-    { frame: 3, ms: 50, opening: 0 },    // shut
-    { frame: 4, ms: 50, opening: 0 },    // swallowing
-    { frame: 5, ms: 35, opening: .5 },   // opening
-    { frame: 6, ms: 45, opening: 1 },    // open too wide
-    { frame: 7, ms: 45, opening: 1 },    // settling
+    { frame: 1, ms: 30, opening: 'ellipse(46% 27%)' },  // closing
+    { frame: 2, ms: 30, opening: 'ellipse(30% 6%)' },   // nearly shut
+    { frame: 3, ms: 50, opening: NOTHING },  // shut
+    { frame: 4, ms: 50, opening: NOTHING },  // swallowing
+    { frame: 5, ms: 35, opening: 'ellipse(35% 10% at 50% 47%)' },  // opening
+    { frame: 6, ms: 45, opening: 'none' },  // open too wide
+    { frame: 7, ms: 45, opening: 'none' },  // settling
   ];
   const SHUT_FRAME = 3;
 
@@ -26,7 +27,7 @@ globalThis.RatRaceMouth = (() => {
       if (left < ms) return { frame, opening, isSwapped: frame >= SHUT_FRAME, isOver: false };
       left -= ms;
     }
-    return { frame: 0, opening: 1, isSwapped: true, isOver: true };
+    return { frame: 0, opening: 'none', isSwapped: true, isOver: true };
   }
 
   /**
@@ -46,9 +47,9 @@ globalThis.RatRaceMouth = (() => {
     function draw({ frame, opening }) {
       context.clearRect(0, 0, canvas.width, canvas.height);
       context.drawImage(images[frame], 0, 0, canvas.width, canvas.height);
-      inside.style.clipPath = opening === 1 ? '' : `ellipse(60% ${opening * 50}% at 50% 50%)`;
+      inside.style.clipPath = opening;
     }
-    const drawAtRest = () => draw({ frame: 0, opening: 1 });
+    const drawAtRest = () => draw({ frame: 0, opening: 'none' });
 
     function putWaitingInside() {
       if (waiting === null) return;

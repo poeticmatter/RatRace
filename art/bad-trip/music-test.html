@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Bad Trip — Gnossienne No. 1 Darkwave Soundtrack</title>
+<title>Bad Trip — Slow Gnossienne 1 + Synced Fast Synth Overlay</title>
 <style>
   @font-face {
     font-family: 'Work Sans';
@@ -56,11 +56,11 @@
 
   .card {
     width: 100%;
-    max-width: 660px;
-    background: rgba(34, 13, 46, 0.92);
+    max-width: 680px;
+    background: rgba(34, 13, 46, 0.94);
     border: 3px solid #D9B15F;
     border-radius: 20px;
-    padding: 28px 28px 24px;
+    padding: 26px 28px 24px;
     box-shadow: 0 20px 48px rgba(0, 0, 0, 0.55);
   }
 
@@ -76,13 +76,13 @@
   h1 {
     margin: 0 0 6px;
     font-weight: 900;
-    font-size: 30px;
+    font-size: 28px;
     letter-spacing: -0.5px;
     color: var(--cream);
   }
 
   .subtitle {
-    margin: 0 0 20px;
+    margin: 0 0 18px;
     font-family: 'IBM Plex Mono', monospace;
     font-size: 13px;
     color: #C9B7D6;
@@ -91,12 +91,12 @@
 
   #scope {
     width: 100%;
-    height: 136px;
+    height: 130px;
     background: #13071B;
     border: 2px solid #593275;
     border-radius: 12px;
     display: block;
-    margin-bottom: 16px;
+    margin-bottom: 14px;
   }
 
   .status-bar {
@@ -106,7 +106,7 @@
     font-family: 'IBM Plex Mono', monospace;
     font-size: 13px;
     color: #D7C5E3;
-    margin-bottom: 18px;
+    margin-bottom: 16px;
     padding: 8px 12px;
     background: #1C0B27;
     border-radius: 8px;
@@ -115,8 +115,8 @@
 
   .transport {
     display: flex;
-    gap: 12px;
-    margin-bottom: 20px;
+    gap: 10px;
+    margin-bottom: 18px;
   }
 
   button {
@@ -125,14 +125,14 @@
     cursor: pointer;
     border-radius: 12px;
     border: 2px solid transparent;
-    transition: transform 0.07s ease, opacity 0.15s ease;
+    transition: transform 0.07s ease;
   }
   button:active { transform: scale(0.97); }
 
   #play-btn {
-    flex: 1.4;
-    height: 56px;
-    font-size: 20px;
+    flex: 1.3;
+    height: 54px;
+    font-size: 19px;
     background: var(--money);
     color: var(--plum);
     border-color: #FFF4B8;
@@ -143,35 +143,89 @@
     border-color: #FFD1DE;
   }
 
-  #cycle-btn {
+  #sim-btn {
     flex: 1;
-    height: 56px;
+    height: 54px;
     font-size: 15px;
     background: #2E1440;
     color: var(--time);
     border-color: var(--time);
   }
-  #cycle-btn.active {
+  #sim-btn.active {
     background: var(--time);
     color: #14081D;
+  }
+
+  #boost-btn {
+    width: 112px;
+    height: 54px;
+    font-size: 16px;
+    background: #230E31;
+    color: var(--acid);
+    border-color: var(--acid);
   }
 
   .section-label {
     font-family: 'IBM Plex Mono', monospace;
     font-size: 12px;
     text-transform: uppercase;
-    letter-spacing: 1.5px;
+    letter-spacing: 1.4px;
     color: #B69EC9;
     margin: 0 0 8px;
   }
 
-  .stages {
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    gap: 8px;
-    margin-bottom: 20px;
+  /* Main Time-Left Blend Control */
+  .time-box {
+    background: #1C0B27;
+    border: 2px solid #593375;
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 16px;
   }
-  .stage-btn {
+  .time-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 8px;
+  }
+  .time-big {
+    font-size: 28px;
+    font-weight: 900;
+    color: var(--time);
+    font-variant-numeric: tabular-nums;
+  }
+  .overlay-meter {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    color: var(--acid);
+  }
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--time);
+    cursor: pointer;
+  }
+  .meter-bar-bg {
+    margin-top: 10px;
+    height: 10px;
+    background: #12061A;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  #meter-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--time) 0%, var(--violet) 55%, var(--acid) 100%);
+    transition: width 0.08s linear;
+  }
+
+  /* Solo / Layer Audition Buttons */
+  .solo-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .solo-btn {
     padding: 10px 6px;
     background: #230E31;
     color: var(--cream);
@@ -179,30 +233,29 @@
     font-size: 13px;
     line-height: 1.25;
   }
-  .stage-btn span {
+  .solo-btn span {
     display: block;
     font-family: 'IBM Plex Mono', monospace;
-    font-size: 11px;
+    font-size: 10.5px;
     font-weight: 400;
     opacity: 0.78;
     margin-top: 2px;
   }
-  .stage-btn.active {
+  .solo-btn.active {
     background: var(--violet);
     border-color: var(--acid);
     color: #FFFFFF;
   }
-  .stage-btn[data-stage="dead"].active {
+  .solo-btn[data-mode="dead"].active {
     background: #CFC8BA;
     border-color: #FAF8F2;
     color: #201E1B;
   }
 
-  .sliders {
+  .bottom-row {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 16px;
-    margin-bottom: 18px;
+    gap: 12px;
   }
   .slider-box {
     background: #1C0B27;
@@ -215,23 +268,18 @@
     justify-content: space-between;
     font-family: 'IBM Plex Mono', monospace;
     font-size: 12px;
-    margin-bottom: 8px;
+    margin-bottom: 6px;
   }
-  .slider-head strong { color: var(--time); }
-  input[type="range"] {
-    width: 100%;
-    accent-color: var(--money);
-    cursor: pointer;
-  }
-
+  .slider-head strong { color: var(--money); }
   .sfx-row {
     display: flex;
-    gap: 8px;
+    gap: 6px;
+    align-items: center;
   }
   .sfx-btn {
     flex: 1;
-    padding: 10px;
-    font-size: 13px;
+    height: 40px;
+    font-size: 12px;
     background: #230E31;
     border: 2px solid #4E2B69;
     color: var(--cream);
@@ -240,11 +288,11 @@
 </head>
 <body>
 <main class="card">
-  <p class="eyebrow">Direction 5 · Bad Trip · Web Audio Synth</p>
-  <h1>Gnossienne No. 1 — Darkwave</h1>
-  <p class="subtitle">Programmatic 32-bar composition in F minor / F Dorian #4. Zero audio files, zero network calls. Reacts across all 4 metamorphosis stages and cuts dry on death.</p>
+  <p class="eyebrow">Direction 5 · Bad Trip · Dual-Track Web Audio</p>
+  <h1>Slow Gnossienne No. 1 + Fast Overlay</h1>
+  <p class="subtitle">Track 1 plays slow synth Gnossienne No. 1 (66 BPM). Track 2 subdivides the exact same notes &amp; chords into rapid darkwave synth pulses and fades in smoothly as time runs down.</p>
 
-  <canvas id="scope" width="600" height="136"></canvas>
+  <canvas id="scope" width="620" height="130"></canvas>
 
   <div class="status-bar">
     <span id="section-readout">Ready · Press Play</span>
@@ -253,34 +301,41 @@
 
   <div class="transport">
     <button id="play-btn" type="button">Play Track</button>
-    <button id="cycle-btn" type="button">Simulate 10s Run</button>
+    <button id="sim-btn" type="button">Simulate 10s Run</button>
+    <button id="boost-btn" type="button">+2.0s</button>
   </div>
 
-  <p class="section-label">Surreal Stage (reactive layers)</p>
-  <div class="stages">
-    <button class="stage-btn active" data-stage="1" type="button">1 · Calm<span>&gt;8s · Satie</span></button>
-    <button class="stage-btn" data-stage="2" type="button">2 · Sag<span>5–8s · Pulse</span></button>
-    <button class="stage-btn" data-stage="3" type="button">3 · Acid<span>2–5s · Snare</span></button>
-    <button class="stage-btn" data-stage="4" type="button">4 · Maze<span>&lt;2s · Surge</span></button>
-    <button class="stage-btn" data-stage="dead" type="button">Death<span>Sober cut</span></button>
+  <div class="time-box">
+    <div class="time-head">
+      <span class="time-big" id="time-readout">10.0s left</span>
+      <span class="overlay-meter" id="overlay-readout">Overlay volume: 0%</span>
+    </div>
+    <!-- Drag left-to-right: 10.0s (full, calm) down to 0.0s (urgent, full overlay) -->
+    <input id="time-slider" type="range" min="0" max="100" value="100">
+    <div class="meter-bar-bg"><div id="meter-fill"></div></div>
   </div>
 
-  <div class="sliders">
+  <p class="section-label">Audition Layers</p>
+  <div class="solo-row">
+    <button class="solo-btn active" data-mode="blend" type="button">Live Blend<span>By time left</span></button>
+    <button class="solo-btn" data-mode="core" type="button">Track 1 Only<span>Slow Gnossienne 1</span></button>
+    <button class="solo-btn" data-mode="overlay" type="button">Track 2 Only<span>Fast Subdivided</span></button>
+    <button class="solo-btn" data-mode="dead" type="button">Death<span>Instant dry cut</span></button>
+  </div>
+
+  <div class="bottom-row">
     <div class="slider-box">
-      <div class="slider-head"><span>Tempo</span><strong id="bpm-val">106 BPM</strong></div>
-      <input id="bpm-slider" type="range" min="84" max="128" value="106">
+      <div class="slider-head"><span>Gnossienne Tempo (Lent)</span><strong id="bpm-val">66 BPM</strong></div>
+      <input id="bpm-slider" type="range" min="52" max="84" value="66">
     </div>
     <div class="slider-box">
-      <div class="slider-head"><span>Darkwave Intensity</span><strong id="mix-val">100%</strong></div>
-      <input id="mix-slider" type="range" min="0" max="100" value="100">
+      <div class="slider-head"><span>Swallow Chimes</span><strong>In-key</strong></div>
+      <div class="sfx-row">
+        <button class="sfx-btn" data-sfx="money" type="button">Money</button>
+        <button class="sfx-btn" data-sfx="time" type="button">Time</button>
+        <button class="sfx-btn" data-sfx="family" type="button">Family</button>
+      </div>
     </div>
-  </div>
-
-  <p class="section-label">Audition Mouth-Swallow SFX</p>
-  <div class="sfx-row">
-    <button class="sfx-btn" data-sfx="money" type="button">Money Swallow</button>
-    <button class="sfx-btn" data-sfx="time" type="button">Time Swallow</button>
-    <button class="sfx-btn" data-sfx="family" type="button">Family Swallow</button>
   </div>
 </main>
 
@@ -289,12 +344,15 @@
 (function () {
   const M = window.BadTripMusic;
   const playBtn = document.getElementById('play-btn');
-  const cycleBtn = document.getElementById('cycle-btn');
-  const stageBtns = document.querySelectorAll('.stage-btn');
+  const simBtn = document.getElementById('sim-btn');
+  const boostBtn = document.getElementById('boost-btn');
+  const timeSlider = document.getElementById('time-slider');
+  const timeReadout = document.getElementById('time-readout');
+  const overlayReadout = document.getElementById('overlay-readout');
+  const meterFill = document.getElementById('meter-fill');
+  const soloBtns = document.querySelectorAll('.solo-btn');
   const bpmSlider = document.getElementById('bpm-slider');
   const bpmVal = document.getElementById('bpm-val');
-  const mixSlider = document.getElementById('mix-slider');
-  const mixVal = document.getElementById('mix-val');
   const sectionReadout = document.getElementById('section-readout');
   const barReadout = document.getElementById('bar-readout');
   const canvas = document.getElementById('scope');
@@ -304,14 +362,21 @@
   let simInterval = null;
   let simTime = 10.0;
 
-  function setActiveStageBtn(val) {
-    stageBtns.forEach(b => b.classList.toggle('active', b.dataset.stage === String(val)));
+  function setActiveSolo(mode) {
+    soloBtns.forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+  }
+
+  function updateTimeUI(sec) {
+    const c = Math.max(0, Math.min(10, sec));
+    timeSlider.value = String(Math.round(c * 10));
+    timeReadout.textContent = `${c.toFixed(1)}s left`;
+    M.setTimeLeft(c);
   }
 
   function stopSim() {
     if (simInterval) { clearInterval(simInterval); simInterval = null; }
-    cycleBtn.classList.remove('active');
-    cycleBtn.textContent = 'Simulate 10s Run';
+    simBtn.classList.remove('active');
+    simBtn.textContent = 'Simulate 10s Run';
   }
 
   playBtn.addEventListener('click', () => {
@@ -332,62 +397,82 @@
     }
   });
 
-  stageBtns.forEach(btn => {
-    btn.addEventListener('click', () => {
-      stopSim();
-      const s = btn.dataset.stage;
-      setActiveStageBtn(s);
-      M.unlock();
-      if (s === 'dead') {
-        M.setDead(true);
-      } else {
-        M.setStage(Number(s));
-        if (playing) M.setDead(false);
-      }
-    });
+  timeSlider.addEventListener('input', () => {
+    stopSim();
+    const sec = Number(timeSlider.value) / 10;
+    simTime = sec;
+    setActiveSolo('blend');
+    M.setSoloMode('blend');
+    if (playing) M.setDead(false);
+    updateTimeUI(sec);
   });
 
-  cycleBtn.addEventListener('click', () => {
+  boostBtn.addEventListener('click', () => {
+    M.unlock();
+    M.playPick('time');
+    simTime = Math.min(10.0, simTime + 2.0);
+    updateTimeUI(simTime);
+    if (playing) M.setDead(false);
+  });
+
+  simBtn.addEventListener('click', () => {
     if (simInterval) { stopSim(); return; }
     M.unlock();
     M.setMuted(false);
+    M.setSoloMode('blend');
+    setActiveSolo('blend');
     M.setDead(false);
     M.start();
     playing = true;
     playBtn.classList.add('playing');
     playBtn.textContent = 'Stop Track';
     simTime = 10.0;
-    cycleBtn.classList.add('active');
+    updateTimeUI(simTime);
+    simBtn.classList.add('active');
+
     simInterval = setInterval(() => {
-      simTime -= 0.1;
+      if (simTime > 50) return; // holding on dead
+      simTime = Math.max(0, simTime - 0.1);
       if (simTime > 0) {
-        M.setTimeLeft(simTime);
-        const st = simTime > 8 ? 1 : simTime >= 5 ? 2 : simTime >= 2 ? 3 : 4;
-        setActiveStageBtn(st);
-        cycleBtn.textContent = `Simulating: ${simTime.toFixed(1)}s`;
+        updateTimeUI(simTime);
+        simBtn.textContent = `Running: ${simTime.toFixed(1)}s`;
       } else {
+        updateTimeUI(0);
         M.setDead(true);
-        setActiveStageBtn('dead');
-        cycleBtn.textContent = 'Dead (sober cut)';
+        setActiveSolo('dead');
+        simBtn.textContent = 'Dead (sober cut)';
+        simTime = 99;
         setTimeout(() => {
           if (simInterval) {
             simTime = 10.0;
+            setActiveSolo('blend');
+            M.setSoloMode('blend');
             M.setDead(false);
+            updateTimeUI(simTime);
           }
         }, 2200);
-        simTime = 99; // pause decrement during dead hold
       }
     }, 100);
+  });
+
+  soloBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      stopSim();
+      const mode = btn.dataset.mode;
+      setActiveSolo(mode);
+      M.unlock();
+      if (mode === 'dead') {
+        M.setDead(true);
+      } else {
+        M.setSoloMode(mode);
+        if (playing) M.setDead(false);
+      }
+    });
   });
 
   bpmSlider.addEventListener('input', () => {
     bpmVal.textContent = `${bpmSlider.value} BPM`;
     M.setBpm(Number(bpmSlider.value));
-  });
-
-  mixSlider.addEventListener('input', () => {
-    mixVal.textContent = `${mixSlider.value}%`;
-    M.setDarkwaveMix(Number(mixSlider.value) / 100);
   });
 
   document.querySelectorAll('.sfx-btn').forEach(btn => {
@@ -399,8 +484,8 @@
 
   const SECTIONS = [
     'A · Gnossienne No. 1 Theme',
-    'B · F Dorian #4 Climb',
-    'C · Desert Darkwave Bridge',
+    'B · Dorian #4 Climb',
+    'C · Desert Synth Bridge',
     'D · Haunted Octave Reprise'
   ];
 
@@ -408,15 +493,18 @@
     requestAnimationFrame(drawScope);
     const st = M.getState();
     const secIdx = Math.floor((st.bar - 1) / 8) % 4;
+    const pct = st.soloMode === 'core' ? 0 : st.soloMode === 'overlay' ? 100 : Math.round(st.overlayLevel * 100);
+    const dbLabel = (pct === 0 || !isFinite(st.overlayDb)) ? '−∞ dB' : `${st.overlayDb} dB`;
+    overlayReadout.textContent = `Overlay: ${pct}% (${dbLabel})`;
+    meterFill.style.width = `${pct}%`;
     barReadout.innerHTML = `Bar <strong>${st.bar}</strong> / 32`;
     sectionReadout.textContent = st.dead ? 'Dead · Cold Office Silence'
-      : st.running ? `${SECTIONS[secIdx]} · Stage ${st.stage}`
+      : st.running ? `${SECTIONS[secIdx]} · ${st.soloMode}`
       : 'Paused · Press Play';
 
     g2d.fillStyle = '#13071B';
     g2d.fillRect(0, 0, canvas.width, canvas.height);
 
-    // Subtle horizontal horizon rule
     g2d.strokeStyle = 'rgba(217, 177, 95, 0.2)';
     g2d.lineWidth = 1;
     g2d.beginPath();
@@ -430,8 +518,11 @@
     const buf = new Uint8Array(an.fftSize);
     an.getByteTimeDomainData(buf);
 
-    const colors = ['#58E1F5', '#FFE04A', '#FF7F9F', '#B6F23C'];
-    g2d.strokeStyle = st.dead ? '#CFC8BA' : colors[(st.stage - 1) % 4];
+    // Waveform shifts smoothly from calm cyan (pure Gnossienne) -> coral -> acid green (full overlay)
+    g2d.strokeStyle = st.dead ? '#CFC8BA'
+      : pct < 25 ? '#58E1F5'
+      : pct < 65 ? '#FF7F9F'
+      : '#B6F23C';
     g2d.lineWidth = 2.5;
     g2d.beginPath();
     const slice = canvas.width / buf.length;

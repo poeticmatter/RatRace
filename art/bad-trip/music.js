@@ -1,30 +1,29 @@
 /*
- * Rat Race (Direction 5: Bad Trip) — Programmatic Darkwave/Synthwave Soundtrack
- * Based on Erik Satie's "Gnossienne No. 1" (1890, Public Domain) in F minor / F Dorian #4.
+ * Rat Race (Direction 5: Bad Trip) — Dual-Layer Programmatic Synth Soundtrack
  *
- * Pure Web Audio API (zero external dependencies, zero network requests, works on file:// and mobile).
- * Exposes window.BadTripMusic with:
- *   unlock()           — call on first user tap/keydown to start AudioContext on mobile/desktop
- *   start() / stop()   — start or stop the sequencer
- *   setMuted(bool)     — mute/unmute master output cleanly
- *   isMuted()          — returns current mute state
- *   isRunning()        — returns whether sequencer is playing
- *   setTimeLeft(sec)   — smoothly maps 10..0s to the 4 surreal stages (1: >8s, 2: 5-8s, 3: 2-5s, 4: <2s)
- *   setStage(1..4)     — directly set intensity stage (for auditioning or game states)
- *   setDead(bool)      — instant sober cutoff on death (cold office reality)
- *   setBpm(bpm)        — optional tempo control (default 106 BPM)
- *   playPick(type)     — subtle in-key surreal mouth-swallow chime ('gain' | 'time' | 'family')
- *   getAnalyser()      — returns AnalyserNode for optional visualizers
+ * Track 1 (Core): Slow, hypnotic vintage-synth rendition of Erik Satie's "Gnossienne No. 1"
+ *                 in F minor / F Dorian #4 (Lent, default 66 BPM).
+ * Track 2 (Overlay): Locked mathematically to the EXACT same melody & harmony, subdividing
+ *                    every held note and bass pulse into rapid darkwave/synthwave patterns
+ *                    (e.g. a held C becomes C-F-C-Ab / C-C-C pulses; a slow F1 bass becomes
+ *                    driving 16th-note octave pulses).
+ *
+ * Dynamic Mix:
+ *   - Full time (10s): pure slow Gnossienne No. 1 (Track 2 silent).
+ *   - As time drops toward 0s: Track 2 fades up smoothly and brightens over Track 1.
+ *   - Gaining time immediately calms Track 2 back down.
+ *   - Death: instant dry cutoff (no reverb tail / sober office silence).
+ *
+ * Pure Web Audio API — zero dependencies, zero network requests, works on file:// and phones.
  */
 (function (global) {
   'use strict';
 
-  /* --- MIDI to Frequency --- */
   function m2f(midi) {
     return 440 * Math.pow(2, (midi - 69) / 12);
   }
 
-  /* Note constants (F minor + B natural + E natural = Satie's iconic F Dorian #4 / Hungarian minor) */
+  /* F minor + B natural + E natural (Satie's F Dorian #4 / Hungarian minor palette) */
   const N = {
     C1: 24, Db1: 25, E1: 28, F1: 29, G1: 31, Ab1: 32, Bb1: 34, B1: 35,
     C2: 36, Db2: 37, D2: 38, Eb2: 39, E2: 40, F2: 41, G2: 43, Ab2: 44, Bb2: 46, B2: 47,
@@ -34,224 +33,236 @@
     C6: 84
   };
 
-  /* --- HARMONIC PROGRESSION (32 bars, 4 beats/bar, 16 sixteenths/bar) ---
-   * Rooted directly in Satie's hypnotic Gnossienne No. 1 F-minor ostinato,
-   * expanding through Bbm, C7/G, Dbmaj7, and back into the haunting Fm pedal.
-   */
+  /* --- SHARED 32-BAR HARMONIC MAP (4 beats/bar, 16 sixteenths/bar at slow 66 BPM) --- */
   const CHORDS = {
-    Fm:   { bass: N.F1,  altBass: N.C2,  notes: [N.Ab3, N.C4, N.F4],       arp: [N.F4, N.Ab4, N.C5, N.B4, N.C5, N.F5, N.C5, N.Ab4] },
-    Bbm:  { bass: N.Bb1, altBass: N.F2,  notes: [N.Db3, N.F3, N.Bb3],      arp: [N.Bb4, N.Db5, N.F5, N.E5, N.F5, N.Db5, N.Bb4, N.F4] },
-    C7:   { bass: N.C2,  altBass: N.G1,  notes: [N.E3, N.G3, N.Bb3, N.Db4],arp: [N.C4, N.E4, N.G4, N.Bb4, N.C5, N.Db5, N.B4, N.G4] },
-    DbM7: { bass: N.Db2, altBass: N.Ab1, notes: [N.F3, N.Ab3, N.C4],       arp: [N.Db4, N.F4, N.Ab4, N.C5, N.F5, N.C5, N.Ab4, N.F4] },
-    FmB:  { bass: N.F1,  altBass: N.B1,  notes: [N.Ab3, N.B3, N.F4],       arp: [N.F4, N.Ab4, N.B4, N.C5, N.F5, N.B4, N.Ab4, N.G4] }
+    Fm:   { bass: N.F1,  altBass: N.C2,  notes: [N.Ab3, N.C4, N.F4],       tones: [N.F4, N.Ab4, N.C5, N.F5] },
+    Bbm:  { bass: N.Bb1, altBass: N.F2,  notes: [N.Db3, N.F3, N.Bb3],      tones: [N.F4, N.Bb4, N.Db5, N.F5] },
+    C7:   { bass: N.C2,  altBass: N.G1,  notes: [N.E3, N.G3, N.Bb3, N.Db4],tones: [N.E4, N.G4, N.Bb4, N.C5] },
+    DbM7: { bass: N.Db2, altBass: N.Ab1, notes: [N.F3, N.Ab3, N.C4],       tones: [N.F4, N.Ab4, N.C5, N.Db5] },
+    FmB:  { bass: N.F1,  altBass: N.B1,  notes: [N.Ab3, N.B3, N.F4],       tones: [N.F4, N.Ab4, N.B4, N.C5] }
   };
 
   const PROGRESSION = [
-    // Section A: Classic Gnossienne No. 1 Opening (Bars 0–7)
+    // Section A: Iconic Gnossienne No. 1 Opening (Bars 0–7)
     'Fm', 'Fm', 'Fm', 'Fm',
     'Bbm', 'Bbm', 'Fm', 'Fm',
-    // Section B: Exotic Augmented-2nd Climb & Grace Cadences (Bars 8–15)
+    // Section B: Exotic Dorian #4 / Augmented-2nd Climb (Bars 8–15)
     'Fm', 'FmB', 'Fm', 'C7',
     'Bbm', 'C7', 'Fm', 'Fm',
-    // Section C: Surreal Darkwave Dream Bridge (Bars 16–23)
+    // Section C: Desert Dream Bridge (Bars 16–23)
     'DbM7', 'DbM7', 'Bbm', 'Bbm',
     'C7', 'C7', 'Fm', 'FmB',
-    // Section D: Haunted Octave Reprise & Resolution (Bars 24–31)
+    // Section D: Haunted Octave Reprise (Bars 24–31)
     'Fm', 'Fm', 'Bbm', 'Bbm',
     'FmB', 'C7', 'Fm', 'Fm'
   ];
 
-  /* --- MELODY SCORE (32 bars) ---
-   * Each event: { bar, step (0..15 in 16ths), n (MIDI), dur (in 16ths), vel (0..1), grace (optional MIDI) }
-   * Captures Satie's signature Gnossienne No. 1 contours:
-   *   - Opening minor-third rise & sigh (F4 -> Ab4 -> G4 -> F4 -> E4 -> C4)
-   *   - Signature grace-note appoggiaturas ({B4}->C5, {E4}->F4, {Ab4}->G4)
-   *   - Exotic Hungarian-minor augmented-second climb (Ab4 -> B4 -> C5 -> B4 -> Ab4 -> G4 -> F4)
-   *   - Hypnotic repeating cadence figures before resolving home.
+  /* --- SHARED MELODY SCORE (32 bars, 16 steps/bar) ---
+   * Each slow Gnossienne note also defines its harmonic partner notes (`sub`) or uses the bar's
+   * chord tones so Track 2's rapid subdivision ALWAYS harmonizes perfectly with the exact held note!
+   * Pattern types for Track 2 subdivision on a held note M (with consonant partner P and octave O):
+   *   'repeat' -> M, M, P, M  (like "C C F C" / "C C C")
+   *   'weave'  -> M, P, M, Q  (like "C F C Ab")
+   *   'climb'  -> M, P, Q, M+12 (rising synthwave shimmer)
    */
   const MELODY = [
-    // === SECTION A (Bars 0–7): The Unmistakable Gnossienne No. 1 Theme ===
-    // Bar 0 (Fm): Opening sighing rise F4 -> Ab4 -> G4 -> F4
-    { bar: 0, step: 0,  n: N.F4,  dur: 4,  vel: 0.85 },
-    { bar: 0, step: 4,  n: N.Ab4, dur: 2,  vel: 0.82 },
-    { bar: 0, step: 6,  n: N.G4,  dur: 2,  vel: 0.78 },
-    { bar: 0, step: 8,  n: N.F4,  dur: 4,  vel: 0.80 },
-    { bar: 0, step: 12, n: N.E4,  dur: 4,  vel: 0.74 },
+    // === SECTION A (Bars 0–7): Classic Gnossienne No. 1 Opening ===
+    { bar: 0,  step: 0,  n: N.F4,  dur: 4,  vel: 0.86, pat: 'weave'  },
+    { bar: 0,  step: 4,  n: N.Ab4, dur: 2,  vel: 0.84, pat: 'repeat' },
+    { bar: 0,  step: 6,  n: N.G4,  dur: 2,  vel: 0.78, pat: 'repeat' },
+    { bar: 0,  step: 8,  n: N.F4,  dur: 4,  vel: 0.82, pat: 'weave'  },
+    { bar: 0,  step: 12, n: N.E4,  dur: 4,  vel: 0.76, pat: 'repeat' },
 
-    // Bar 1 (Fm): Signature Satie grace-note cadence ({E4}->F4, {B4}->C5)
-    { bar: 1, step: 0,  n: N.F4,  dur: 6,  vel: 0.82, grace: N.E4 },
-    { bar: 1, step: 8,  n: N.C5,  dur: 6,  vel: 0.88, grace: N.B4 },
+    { bar: 1,  step: 0,  n: N.F4,  dur: 8,  vel: 0.84, grace: N.E4, pat: 'weave'  },
+    { bar: 1,  step: 8,  n: N.C5,  dur: 8,  vel: 0.90, grace: N.B4, pat: 'weave'  },
 
-    // Bar 2 (Fm): Exotic augmented-2nd descent C5 -> B4 -> Ab4 -> G4 -> F4
-    { bar: 2, step: 0,  n: N.B4,  dur: 3,  vel: 0.84 },
-    { bar: 2, step: 3,  n: N.Ab4, dur: 3,  vel: 0.80 },
-    { bar: 2, step: 6,  n: N.G4,  dur: 2,  vel: 0.76 },
-    { bar: 2, step: 8,  n: N.F4,  dur: 4,  vel: 0.82 },
-    { bar: 2, step: 12, n: N.E4,  dur: 4,  vel: 0.74 },
+    { bar: 2,  step: 0,  n: N.B4,  dur: 3,  vel: 0.85, pat: 'repeat' },
+    { bar: 2,  step: 3,  n: N.Ab4, dur: 3,  vel: 0.82, pat: 'weave'  },
+    { bar: 2,  step: 6,  n: N.G4,  dur: 2,  vel: 0.78, pat: 'repeat' },
+    { bar: 2,  step: 8,  n: N.F4,  dur: 4,  vel: 0.82, pat: 'weave'  },
+    { bar: 2,  step: 12, n: N.E4,  dur: 4,  vel: 0.76, pat: 'repeat' },
 
-    // Bar 3 (Fm): Hypnotic echoing Satie turn
-    { bar: 3, step: 0,  n: N.F4,  dur: 8,  vel: 0.84, grace: N.G4 },
-    { bar: 3, step: 8,  n: N.C4,  dur: 8,  vel: 0.68, grace: N.B3 },
+    { bar: 3,  step: 0,  n: N.F4,  dur: 8,  vel: 0.84, grace: N.G4, pat: 'weave'  },
+    { bar: 3,  step: 8,  n: N.C4,  dur: 8,  vel: 0.74, grace: N.B3, pat: 'climb'  },
 
-    // Bar 4 (Bbm): Harmonic shift to Bb minor — yearning rise
-    { bar: 4, step: 0,  n: N.Bb4, dur: 4,  vel: 0.88 },
-    { bar: 4, step: 4,  n: N.Db5, dur: 2,  vel: 0.85 },
-    { bar: 4, step: 6,  n: N.C5,  dur: 2,  vel: 0.80 },
-    { bar: 4, step: 8,  n: N.Bb4, dur: 4,  vel: 0.82 },
-    { bar: 4, step: 12, n: N.Ab4, dur: 4,  vel: 0.76 },
+    { bar: 4,  step: 0,  n: N.Bb4, dur: 4,  vel: 0.88, pat: 'weave'  },
+    { bar: 4,  step: 4,  n: N.Db5, dur: 2,  vel: 0.86, pat: 'repeat' },
+    { bar: 4,  step: 6,  n: N.C5,  dur: 2,  vel: 0.82, pat: 'repeat' },
+    { bar: 4,  step: 8,  n: N.Bb4, dur: 4,  vel: 0.84, pat: 'weave'  },
+    { bar: 4,  step: 12, n: N.Ab4, dur: 4,  vel: 0.78, pat: 'repeat' },
 
-    // Bar 5 (Bbm): Sighing grace-note echo on F4 & Bb4
-    { bar: 5, step: 0,  n: N.F4,  dur: 6,  vel: 0.80, grace: N.E4 },
-    { bar: 5, step: 8,  n: N.Bb4, dur: 6,  vel: 0.82, grace: N.A4 },
+    { bar: 5,  step: 0,  n: N.F4,  dur: 8,  vel: 0.82, grace: N.E4, pat: 'weave'  },
+    { bar: 5,  step: 8,  n: N.Bb4, dur: 8,  vel: 0.84, grace: N.A4, pat: 'climb'  },
 
-    // Bar 6 (Fm): Return to F minor — hypnotic modal oscillation
-    { bar: 6, step: 0,  n: N.Ab4, dur: 4,  vel: 0.82 },
-    { bar: 6, step: 4,  n: N.G4,  dur: 2,  vel: 0.76 },
-    { bar: 6, step: 6,  n: N.F4,  dur: 2,  vel: 0.78 },
-    { bar: 6, step: 8,  n: N.E4,  dur: 4,  vel: 0.74 },
-    { bar: 6, step: 12, n: N.G4,  dur: 4,  vel: 0.76 },
+    { bar: 6,  step: 0,  n: N.Ab4, dur: 4,  vel: 0.84, pat: 'weave'  },
+    { bar: 6,  step: 4,  n: N.G4,  dur: 2,  vel: 0.78, pat: 'repeat' },
+    { bar: 6,  step: 6,  n: N.F4,  dur: 2,  vel: 0.80, pat: 'repeat' },
+    { bar: 6,  step: 8,  n: N.E4,  dur: 4,  vel: 0.76, pat: 'repeat' },
+    { bar: 6,  step: 12, n: N.G4,  dur: 4,  vel: 0.78, pat: 'weave'  },
 
-    // Bar 7 (Fm): Suspended stillness with grace note
-    { bar: 7, step: 0,  n: N.F4,  dur: 12, vel: 0.84, grace: N.E4 },
+    { bar: 7,  step: 0,  n: N.F4,  dur: 16, vel: 0.84, grace: N.E4, pat: 'weave'  },
 
-    // === SECTION B (Bars 8–15): The Exotic Dorian #4 Climb ===
-    // Bar 8 (Fm): Climbing through Ab4 -> B4 -> C5
-    { bar: 8, step: 0,  n: N.C5,  dur: 4,  vel: 0.88, grace: N.B4 },
-    { bar: 8, step: 4,  n: N.B4,  dur: 2,  vel: 0.84 },
-    { bar: 8, step: 6,  n: N.Ab4, dur: 2,  vel: 0.80 },
-    { bar: 8, step: 8,  n: N.B4,  dur: 4,  vel: 0.86 },
-    { bar: 8, step: 12, n: N.C5,  dur: 4,  vel: 0.90 },
+    // === SECTION B (Bars 8–15): Exotic Augmented-Second Climb ===
+    { bar: 8,  step: 0,  n: N.C5,  dur: 4,  vel: 0.88, grace: N.B4, pat: 'weave'  },
+    { bar: 8,  step: 4,  n: N.B4,  dur: 2,  vel: 0.84, pat: 'repeat' },
+    { bar: 8,  step: 6,  n: N.Ab4, dur: 2,  vel: 0.82, pat: 'repeat' },
+    { bar: 8,  step: 8,  n: N.B4,  dur: 4,  vel: 0.86, pat: 'weave'  },
+    { bar: 8,  step: 12, n: N.C5,  dur: 4,  vel: 0.90, pat: 'climb'  },
 
-    // Bar 9 (FmB): High exotic peak with E natural & F5
-    { bar: 9, step: 0,  n: N.F5,  dur: 6,  vel: 0.92, grace: N.E5 },
-    { bar: 9, step: 6,  n: N.E5,  dur: 2,  vel: 0.84 },
-    { bar: 9, step: 8,  n: N.Db5, dur: 4,  vel: 0.82 },
-    { bar: 9, step: 12, n: N.C5,  dur: 4,  vel: 0.84 },
+    { bar: 9,  step: 0,  n: N.F5,  dur: 6,  vel: 0.92, grace: N.E5, pat: 'weave'  },
+    { bar: 9,  step: 6,  n: N.E5,  dur: 2,  vel: 0.84, pat: 'repeat' },
+    { bar: 9,  step: 8,  n: N.Db5, dur: 4,  vel: 0.84, pat: 'weave'  },
+    { bar: 9,  step: 12, n: N.C5,  dur: 4,  vel: 0.86, pat: 'repeat' },
 
-    // Bar 10 (Fm): Winding descent through the augmented 2nd
-    { bar: 10, step: 0,  n: N.B4,  dur: 4,  vel: 0.84 },
-    { bar: 10, step: 4,  n: N.Ab4, dur: 4,  vel: 0.80 },
-    { bar: 10, step: 8,  n: N.G4,  dur: 4,  vel: 0.78 },
-    { bar: 10, step: 12, n: N.F4,  dur: 4,  vel: 0.80 },
+    { bar: 10, step: 0,  n: N.B4,  dur: 4,  vel: 0.84, pat: 'weave'  },
+    { bar: 10, step: 4,  n: N.Ab4, dur: 4,  vel: 0.82, pat: 'weave'  },
+    { bar: 10, step: 8,  n: N.G4,  dur: 4,  vel: 0.78, pat: 'repeat' },
+    { bar: 10, step: 12, n: N.F4,  dur: 4,  vel: 0.82, pat: 'weave'  },
 
-    // Bar 11 (C7): Darkwave tension over dominant C7b9
-    { bar: 11, step: 0,  n: N.E4,  dur: 6,  vel: 0.84, grace: N.F4 },
-    { bar: 11, step: 8,  n: N.G4,  dur: 4,  vel: 0.80 },
-    { bar: 11, step: 12, n: N.Bb4, dur: 4,  vel: 0.82 },
+    { bar: 11, step: 0,  n: N.E4,  dur: 8,  vel: 0.84, grace: N.F4, pat: 'weave'  },
+    { bar: 11, step: 8,  n: N.G4,  dur: 4,  vel: 0.82, pat: 'repeat' },
+    { bar: 11, step: 12, n: N.Bb4, dur: 4,  vel: 0.84, pat: 'climb'  },
 
-    // Bar 12 (Bbm): Melancholic fall
-    { bar: 12, step: 0,  n: N.Db5, dur: 6,  vel: 0.86, grace: N.C5 },
-    { bar: 12, step: 6,  n: N.C5,  dur: 2,  vel: 0.80 },
-    { bar: 12, step: 8,  n: N.Bb4, dur: 4,  vel: 0.82 },
-    { bar: 12, step: 12, n: N.Ab4, dur: 4,  vel: 0.78 },
+    { bar: 12, step: 0,  n: N.Db5, dur: 6,  vel: 0.88, grace: N.C5, pat: 'weave'  },
+    { bar: 12, step: 6,  n: N.C5,  dur: 2,  vel: 0.82, pat: 'repeat' },
+    { bar: 12, step: 8,  n: N.Bb4, dur: 4,  vel: 0.84, pat: 'weave'  },
+    { bar: 12, step: 12, n: N.Ab4, dur: 4,  vel: 0.78, pat: 'repeat' },
 
-    // Bar 13 (C7): Signature Satie oscillating grace cadence
-    { bar: 13, step: 0,  n: N.G4,  dur: 6,  vel: 0.84, grace: N.Ab4 },
-    { bar: 13, step: 8,  n: N.E4,  dur: 6,  vel: 0.80, grace: N.F4 },
+    { bar: 13, step: 0,  n: N.G4,  dur: 8,  vel: 0.84, grace: N.Ab4, pat: 'weave' },
+    { bar: 13, step: 8,  n: N.E4,  dur: 8,  vel: 0.80, grace: N.F4,  pat: 'weave' },
 
-    // Bar 14 (Fm): Repeating meditative pulse
-    { bar: 14, step: 0,  n: N.F4,  dur: 6,  vel: 0.82, grace: N.E4 },
-    { bar: 14, step: 8,  n: N.F4,  dur: 6,  vel: 0.74, grace: N.E4 },
+    { bar: 14, step: 0,  n: N.F4,  dur: 8,  vel: 0.84, grace: N.E4,  pat: 'repeat'},
+    { bar: 14, step: 8,  n: N.F4,  dur: 8,  vel: 0.76, grace: N.E4,  pat: 'weave' },
 
-    // Bar 15 (Fm): Breathing space before the darkwave dream bridge
-    { bar: 15, step: 0,  n: N.C4,  dur: 10, vel: 0.70, grace: N.B3 },
+    { bar: 15, step: 0,  n: N.C4,  dur: 16, vel: 0.74, grace: N.B3,  pat: 'climb' },
 
-    // === SECTION C (Bars 16–23): Surreal Synthwave Dream Bridge ===
-    // Bar 16 (DbM7): Vast desert horizon chord, high shimmering melody
-    { bar: 16, step: 0,  n: N.C5,  dur: 6,  vel: 0.86 },
-    { bar: 16, step: 6,  n: N.Db5, dur: 2,  vel: 0.82 },
-    { bar: 16, step: 8,  n: N.F5,  dur: 8,  vel: 0.90 },
+    // === SECTION C (Bars 16–23): Vast Desert Synth Bridge ===
+    { bar: 16, step: 0,  n: N.C5,  dur: 6,  vel: 0.86, pat: 'weave'  },
+    { bar: 16, step: 6,  n: N.Db5, dur: 2,  vel: 0.82, pat: 'repeat' },
+    { bar: 16, step: 8,  n: N.F5,  dur: 8,  vel: 0.90, pat: 'weave'  },
 
-    // Bar 17 (DbM7): Floating downward echo
-    { bar: 17, step: 0,  n: N.E5,  dur: 4,  vel: 0.84 },
-    { bar: 17, step: 4,  n: N.C5,  dur: 4,  vel: 0.80 },
-    { bar: 17, step: 8,  n: N.Ab4, dur: 8,  vel: 0.78 },
+    { bar: 17, step: 0,  n: N.E5,  dur: 4,  vel: 0.84, pat: 'repeat' },
+    { bar: 17, step: 4,  n: N.C5,  dur: 4,  vel: 0.82, pat: 'weave'  },
+    { bar: 17, step: 8,  n: N.Ab4, dur: 8,  vel: 0.80, pat: 'weave'  },
 
-    // Bar 18 (Bbm): Deep darkwave sway
-    { bar: 18, step: 0,  n: N.Bb4, dur: 6,  vel: 0.86, grace: N.C5 },
-    { bar: 18, step: 6,  n: N.Ab4, dur: 2,  vel: 0.80 },
-    { bar: 18, step: 8,  n: N.F4,  dur: 8,  vel: 0.82 },
+    { bar: 18, step: 0,  n: N.Bb4, dur: 6,  vel: 0.86, grace: N.C5, pat: 'weave'  },
+    { bar: 18, step: 6,  n: N.Ab4, dur: 2,  vel: 0.80, pat: 'repeat' },
+    { bar: 18, step: 8,  n: N.F4,  dur: 8,  vel: 0.82, pat: 'climb'  },
 
-    // Bar 19 (Bbm): Reaching up through the melting sky
-    { bar: 19, step: 0,  n: N.Db5, dur: 6,  vel: 0.84 },
-    { bar: 19, step: 8,  n: N.C5,  dur: 4,  vel: 0.82 },
-    { bar: 19, step: 12, n: N.Bb4, dur: 4,  vel: 0.78 },
+    { bar: 19, step: 0,  n: N.Db5, dur: 8,  vel: 0.86, pat: 'weave'  },
+    { bar: 19, step: 8,  n: N.C5,  dur: 4,  vel: 0.82, pat: 'repeat' },
+    { bar: 19, step: 12, n: N.Bb4, dur: 4,  vel: 0.80, pat: 'weave'  },
 
-    // Bar 20 (C7): Hypnotic tritone/augmented-second tension
-    { bar: 20, step: 0,  n: N.B4,  dur: 6,  vel: 0.88, grace: N.C5 },
-    { bar: 20, step: 6,  n: N.Ab4, dur: 2,  vel: 0.80 },
-    { bar: 20, step: 8,  n: N.G4,  dur: 4,  vel: 0.82 },
-    { bar: 20, step: 12, n: N.E4,  dur: 4,  vel: 0.78 },
+    { bar: 20, step: 0,  n: N.B4,  dur: 6,  vel: 0.88, grace: N.C5, pat: 'weave'  },
+    { bar: 20, step: 6,  n: N.Ab4, dur: 2,  vel: 0.80, pat: 'repeat' },
+    { bar: 20, step: 8,  n: N.G4,  dur: 4,  vel: 0.82, pat: 'weave'  },
+    { bar: 20, step: 12, n: N.E4,  dur: 4,  vel: 0.78, pat: 'repeat' },
 
-    // Bar 21 (C7): Rising darkwave anticipation
-    { bar: 21, step: 0,  n: N.G4,  dur: 4,  vel: 0.82 },
-    { bar: 21, step: 4,  n: N.Bb4, dur: 4,  vel: 0.84 },
-    { bar: 21, step: 8,  n: N.Db5, dur: 4,  vel: 0.88 },
-    { bar: 21, step: 12, n: N.E5,  dur: 4,  vel: 0.90 },
+    { bar: 21, step: 0,  n: N.G4,  dur: 4,  vel: 0.82, pat: 'repeat' },
+    { bar: 21, step: 4,  n: N.Bb4, dur: 4,  vel: 0.84, pat: 'weave'  },
+    { bar: 21, step: 8,  n: N.Db5, dur: 4,  vel: 0.88, pat: 'weave'  },
+    { bar: 21, step: 12, n: N.E5,  dur: 4,  vel: 0.90, pat: 'climb'  },
 
-    // Bar 22 (Fm): Peak shimmering cry on high F5
-    { bar: 22, step: 0,  n: N.F5,  dur: 8,  vel: 0.92, grace: N.E5 },
-    { bar: 22, step: 8,  n: N.C5,  dur: 4,  vel: 0.84 },
-    { bar: 22, step: 12, n: N.B4,  dur: 4,  vel: 0.84 },
+    { bar: 22, step: 0,  n: N.F5,  dur: 8,  vel: 0.92, grace: N.E5, pat: 'weave'  },
+    { bar: 22, step: 8,  n: N.C5,  dur: 4,  vel: 0.84, pat: 'repeat' },
+    { bar: 22, step: 12, n: N.B4,  dur: 4,  vel: 0.84, pat: 'weave'  },
 
-    // Bar 23 (FmB): Uncanny Dorian #4 suspension
-    { bar: 23, step: 0,  n: N.Ab4, dur: 4,  vel: 0.82 },
-    { bar: 23, step: 4,  n: N.B4,  dur: 4,  vel: 0.86 },
-    { bar: 23, step: 8,  n: N.C5,  dur: 8,  vel: 0.88 },
+    { bar: 23, step: 0,  n: N.Ab4, dur: 4,  vel: 0.82, pat: 'weave'  },
+    { bar: 23, step: 4,  n: N.B4,  dur: 4,  vel: 0.86, pat: 'repeat' },
+    { bar: 23, step: 8,  n: N.C5,  dur: 8,  vel: 0.88, pat: 'climb'  },
 
     // === SECTION D (Bars 24–31): Haunted Octave Reprise ===
-    // Bar 24 (Fm): Opening theme an octave higher — ghostly & luminous
-    { bar: 24, step: 0,  n: N.F5,  dur: 4,  vel: 0.88 },
-    { bar: 24, step: 4,  n: N.Ab5, dur: 2,  vel: 0.84 },
-    { bar: 24, step: 6,  n: N.G5,  dur: 2,  vel: 0.80 },
-    { bar: 24, step: 8,  n: N.F5,  dur: 4,  vel: 0.84 },
-    { bar: 24, step: 12, n: N.E5,  dur: 4,  vel: 0.78 },
+    { bar: 24, step: 0,  n: N.F5,  dur: 4,  vel: 0.88, pat: 'weave'  },
+    { bar: 24, step: 4,  n: N.Ab5, dur: 2,  vel: 0.84, pat: 'repeat' },
+    { bar: 24, step: 6,  n: N.G5,  dur: 2,  vel: 0.80, pat: 'repeat' },
+    { bar: 24, step: 8,  n: N.F5,  dur: 4,  vel: 0.84, pat: 'weave'  },
+    { bar: 24, step: 12, n: N.E5,  dur: 4,  vel: 0.78, pat: 'repeat' },
 
-    // Bar 25 (Fm): High grace-note answer
-    { bar: 25, step: 0,  n: N.F5,  dur: 6,  vel: 0.84, grace: N.E5 },
-    { bar: 25, step: 8,  n: N.C5,  dur: 6,  vel: 0.82, grace: N.B4 },
+    { bar: 25, step: 0,  n: N.F5,  dur: 8,  vel: 0.84, grace: N.E5, pat: 'weave'  },
+    { bar: 25, step: 8,  n: N.C5,  dur: 8,  vel: 0.84, grace: N.B4, pat: 'weave'  },
 
-    // Bar 26 (Bbm): Descending lament
-    { bar: 26, step: 0,  n: N.Db5, dur: 4,  vel: 0.86 },
-    { bar: 26, step: 4,  n: N.C5,  dur: 2,  vel: 0.82 },
-    { bar: 26, step: 6,  n: N.Bb4, dur: 2,  vel: 0.80 },
-    { bar: 26, step: 8,  n: N.Ab4, dur: 4,  vel: 0.78 },
-    { bar: 26, step: 12, n: N.F4,  dur: 4,  vel: 0.78 },
+    { bar: 26, step: 0,  n: N.Db5, dur: 4,  vel: 0.86, pat: 'weave'  },
+    { bar: 26, step: 4,  n: N.C5,  dur: 2,  vel: 0.82, pat: 'repeat' },
+    { bar: 26, step: 6,  n: N.Bb4, dur: 2,  vel: 0.80, pat: 'repeat' },
+    { bar: 26, step: 8,  n: N.Ab4, dur: 4,  vel: 0.78, pat: 'weave'  },
+    { bar: 26, step: 12, n: N.F4,  dur: 4,  vel: 0.80, pat: 'weave'  },
 
-    // Bar 27 (Bbm): Fragile echo
-    { bar: 27, step: 0,  n: N.Bb4, dur: 8,  vel: 0.82, grace: N.C5 },
-    { bar: 27, step: 8,  n: N.F4,  dur: 8,  vel: 0.74 },
+    { bar: 27, step: 0,  n: N.Bb4, dur: 8,  vel: 0.82, grace: N.C5, pat: 'weave'  },
+    { bar: 27, step: 8,  n: N.F4,  dur: 8,  vel: 0.76, pat: 'repeat' },
 
-    // Bar 28 (FmB): Final augmented-second curve
-    { bar: 28, step: 0,  n: N.B4,  dur: 4,  vel: 0.86 },
-    { bar: 28, step: 4,  n: N.Ab4, dur: 4,  vel: 0.82 },
-    { bar: 28, step: 8,  n: N.G4,  dur: 4,  vel: 0.78 },
-    { bar: 28, step: 12, n: N.F4,  dur: 4,  vel: 0.80 },
+    { bar: 28, step: 0,  n: N.B4,  dur: 4,  vel: 0.86, pat: 'weave'  },
+    { bar: 28, step: 4,  n: N.Ab4, dur: 4,  vel: 0.82, pat: 'weave'  },
+    { bar: 28, step: 8,  n: N.G4,  dur: 4,  vel: 0.78, pat: 'repeat' },
+    { bar: 28, step: 12, n: N.F4,  dur: 4,  vel: 0.82, pat: 'weave'  },
 
-    // Bar 29 (C7): Leading-tone suspense
-    { bar: 29, step: 0,  n: N.E4,  dur: 6,  vel: 0.82, grace: N.F4 },
-    { bar: 29, step: 8,  n: N.G4,  dur: 6,  vel: 0.78, grace: N.Ab4 },
+    { bar: 29, step: 0,  n: N.E4,  dur: 8,  vel: 0.82, grace: N.F4,  pat: 'weave' },
+    { bar: 29, step: 8,  n: N.G4,  dur: 8,  vel: 0.78, grace: N.Ab4, pat: 'weave' },
 
-    // Bar 30 (Fm): Returning to the quiet F4 center
-    { bar: 30, step: 0,  n: N.F4,  dur: 6,  vel: 0.82, grace: N.E4 },
-    { bar: 30, step: 8,  n: N.C4,  dur: 6,  vel: 0.72, grace: N.B3 },
+    { bar: 30, step: 0,  n: N.F4,  dur: 8,  vel: 0.84, grace: N.E4,  pat: 'repeat'},
+    { bar: 30, step: 8,  n: N.C4,  dur: 8,  vel: 0.74, grace: N.B3,  pat: 'weave' },
 
-    // Bar 31 (Fm): Open breath right into Bar 0
-    { bar: 31, step: 0,  n: N.F4,  dur: 12, vel: 0.78, grace: N.E4 }
+    { bar: 31, step: 0,  n: N.F4,  dur: 16, vel: 0.80, grace: N.E4,  pat: 'weave' }
   ];
 
-  // Index melody by bar*16 + step for O(1) scheduler lookup
-  const MELODY_MAP = new Map();
+  // Build lookup tables for BOTH Track 1 (onset events) and Track 2 (which melody note is active at EVERY 16th step!)
+  const TOTAL_STEPS = PROGRESSION.length * 16; // 512 sixteenth steps
+  const ONSET_MAP = new Map();
+  const ACTIVE_MELODY = new Array(TOTAL_STEPS).fill(null);
+
   for (const ev of MELODY) {
-    const k = ev.bar * 16 + ev.step;
-    if (!MELODY_MAP.has(k)) MELODY_MAP.set(k, []);
-    MELODY_MAP.get(k).push(ev);
+    const start = ev.bar * 16 + ev.step;
+    ONSET_MAP.set(start, ev);
+    for (let k = 0; k < ev.dur; k++) {
+      const idx = (start + k) % TOTAL_STEPS;
+      ACTIVE_MELODY[idx] = { ev: ev, offset: k };
+    }
   }
 
-  /* --- SYNTHESIS ENGINE --- */
+  /* Pick consonant partner notes from the current bar's Satie chord for Track 2's rapid overlay!
+   * Guarantees that if Track 1 holds e.g. C5 over Fm, Track 2 plays C5 - F5 - C5 - Ab4 or C5 - C5 - F5 - C5,
+   * ALWAYS locking harmonically with zero clashes!
+   */
+  function pickOverlayNote(activeInfo, chord, subBeatIdx) {
+    if (!activeInfo) {
+      return chord.tones[subBeatIdx % chord.tones.length];
+    }
+    const m = activeInfo.ev.n;
+    const pat = activeInfo.ev.pat || 'weave';
+    const tones = chord.tones;
+
+    // Find closest chord tone ABOVE m (or octave above) and closest chord tone BELOW m (or 5th/4th)
+    let above = m + 12;
+    let below = m - 5;
+    for (let i = 0; i < tones.length; i++) {
+      const t = tones[i];
+      if (t > m && t < above) above = t;
+      if (t < m && t > below) below = t;
+    }
+    // Keep intervals rich and melodic (avoid awkward half-step rub against held note)
+    if (above - m <= 1) above = m + 7;
+    if (m - below <= 1) below = m - 5;
+
+    if (pat === 'repeat') {
+      // "C  C  F  C" (driving repeated root with bright 3rd/5th bounce on beat 3)
+      const seq = [m, m, above, m];
+      return seq[subBeatIdx % 4];
+    }
+    if (pat === 'climb') {
+      // "C  F  Ab C'" (rising darkwave synth shimmer)
+      const seq = [m, above, Math.min(N.C6, m + 12), above];
+      return seq[subBeatIdx % 4];
+    }
+    // 'weave': "C  F  C  G/Ab" (classic hypnotic darkwave arpeggio weaving around held Satie note)
+    const seq = [m, above, m, below];
+    return seq[subBeatIdx % 4];
+  }
+
+  /* --- WEB AUDIO ENGINE (TWO SYNCHRONIZED TRACK BUSES) --- */
   let ctx = null;
   let masterGain = null;
-  let musicBus = null;
+  let coreBus = null;      // Track 1: Slow Synth Gnossienne No. 1 (always calm & clear)
+  let rushBus = null;      // Track 2: Fast Subdivided Darkwave Overlay (fades up as time drops!)
+  let rushFilter = null;   // Smoothly opens brighter as time drops!
   let sfxBus = null;
   let reverbSend = null;
   let delaySend = null;
@@ -263,11 +274,13 @@
   let running = false;
   let muted = false;
   let dead = false;
-  let bpm = 106;
-  let stage = 1; // 1 (>8s calm), 2 (5-8s sagging), 3 (2-5s acid), 4 (<2s maze)
-  let darkwaveMix = 1.0; // 0..1 intensity scale for audition console
+  let bpm = 66;            // Authentic slow Satie "Lent" tempo!
+  let timeLeft = 10.0;
+  let overlayGainTarget = 0.0; // 0.0 (full time) -> 1.0 (near 0s)
+  let soloMode = 'blend';  // 'blend' | 'core' | 'overlay'
+  let manualOverlay = null; // optional override for audition slider
 
-  let stepIdx = 0; // 0 .. 32*16 - 1
+  let stepIdx = 0;         // 0 .. TOTAL_STEPS - 1 (each step = 1/16th of a slow bar)
   let nextStepTime = 0;
   let timerId = null;
 
@@ -289,11 +302,9 @@
       const data = buf.getChannelData(ch);
       let lp = 0;
       for (let i = 0; i < len; i++) {
-        const t = i / len;
-        const env = Math.pow(1 - t, decay);
+        const env = Math.pow(1 - i / len, decay);
         const white = (Math.random() * 2 - 1) * env;
-        // One-pole low-pass inside IR for warm dark-hall tail
-        lp = lp * 0.72 + white * 0.28;
+        lp = lp * 0.74 + white * 0.26;
         data[i] = lp;
       }
     }
@@ -301,11 +312,63 @@
   }
 
   function createNoiseBuffer(audioCtx) {
-    const len = audioCtx.sampleRate * 1.5;
+    const len = audioCtx.sampleRate * 1.2;
     const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
     const d = buf.getChannelData(0);
     for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
     return buf;
+  }
+
+  /* Perceptual (dB + octave) blend tuned so:
+   * - Above 6.2s: pure slow synth Gnossienne No. 1 (Track 2 silent).
+   * - Around 5.0s: Track 2 becomes clearly audible (~ -17 dB, filter ~1.25 kHz).
+   * - From 5.0s down to 0.5s: climbs steadily ~4 dB/sec (+ octave-linear filter sweep)
+   *   all the way to full darkwave surge (+1 dB, 6.2 kHz) at 0.5s.
+   */
+  function computePerceptualMix(sec) {
+    if (manualOverlay !== null) return manualOverlay;
+    return Math.max(0, Math.min(1, (6.2 - sec) / 5.7));
+  }
+
+  function perceptualToGain(u) {
+    if (u <= 0.001) return 0.0001;
+    // Linear in decibels from -22 dB (u=0) to +1 dB (u=1), with a soft edge fade from silence over first 10%
+    const db = -22 + 23 * u;
+    const expGain = Math.pow(10, db / 20);
+    const edgeRamp = Math.min(1, u / 0.10);
+    return Math.max(0.0001, expGain * edgeRamp);
+  }
+
+  function perceptualToCutoff(u) {
+    // Evenly spaced in octaves: 800 Hz (u=0) -> 6200 Hz (u=1), so 5s (~1250 Hz) cuts cleanly through Track 1
+    return 800 * Math.pow(6200 / 800, u);
+  }
+
+  function applyMixGains() {
+    if (!ctx || !coreBus || !rushBus || !rushFilter) return;
+    const now = ctx.currentTime;
+    overlayGainTarget = computePerceptualMix(timeLeft);
+
+    if (dead) {
+      coreBus.gain.setTargetAtTime(0.0001, now, 0.02);
+      rushBus.gain.setTargetAtTime(0.0001, now, 0.02);
+      return;
+    }
+
+    const u = (soloMode === 'overlay') ? 1.0 : (soloMode === 'core') ? 0.0 : overlayGainTarget;
+    const rushAmp = perceptualToGain(u);
+    const coreVol = (soloMode === 'overlay') ? 0.0001 : (0.94 - Math.pow(u, 1.8) * 0.18);
+
+    coreBus.gain.setTargetAtTime(coreVol, now, 0.07);
+    rushBus.gain.setTargetAtTime(Math.max(0.0001, rushAmp), now, 0.07);
+
+    const cutoff = perceptualToCutoff(u);
+    rushFilter.frequency.setTargetAtTime(cutoff, now, 0.08);
+
+    if (tapeWowGain && tapeLfo) {
+      tapeWowGain.gain.setTargetAtTime(4 + Math.pow(u, 1.5) * 12, now, 0.2);
+      tapeLfo.frequency.setTargetAtTime(0.38 + u * 0.65, now, 0.2);
+    }
   }
 
   function initAudio() {
@@ -314,196 +377,179 @@
     if (!AudioCtx) return null;
     ctx = new AudioCtx();
 
-    // Master chain: musicBus + sfxBus -> warm saturator -> compressor -> analyser -> masterGain -> out
     masterGain = ctx.createGain();
-    masterGain.gain.value = muted ? 0 : 0.82;
+    masterGain.gain.value = muted ? 0.0001 : 0.86;
 
     const comp = ctx.createDynamicsCompressor();
-    comp.threshold.value = -16;
+    comp.threshold.value = -15;
     comp.knee.value = 18;
-    comp.ratio.value = 4;
+    comp.ratio.value = 3.8;
     comp.attack.value = 0.008;
     comp.release.value = 0.18;
 
     const saturator = ctx.createWaveShaper();
-    saturator.curve = makeSoftClipCurve(0.45);
+    saturator.curve = makeSoftClipCurve(0.38);
     saturator.oversample = '2x';
 
     analyser = ctx.createAnalyser();
     analyser.fftSize = 1024;
     analyser.smoothingTimeConstant = 0.82;
 
-    musicBus = ctx.createGain();
-    musicBus.gain.value = 0.92;
+    // Two parallel synchronized musical buses + SFX bus
+    coreBus = ctx.createGain();
+    coreBus.gain.value = 0.94;
+
+    rushFilter = ctx.createBiquadFilter();
+    rushFilter.type = 'lowpass';
+    rushFilter.frequency.value = 600;
+    rushFilter.Q.value = 1.3;
+
+    rushBus = ctx.createGain();
+    rushBus.gain.value = 0.0001;
 
     sfxBus = ctx.createGain();
-    sfxBus.gain.value = 0.85;
+    sfxBus.gain.value = 0.82;
 
-    // Lush darkwave hall reverb
+    // Shared lush stereo darkwave hall reverb (for Track 1 dream space)
     const convolver = ctx.createConvolver();
-    convolver.buffer = createHallImpulse(ctx, 2.35, 2.6);
-    const revFilter = ctx.createBiquadFilter();
-    revFilter.type = 'lowpass';
-    revFilter.frequency.value = 2800;
+    convolver.buffer = createHallImpulse(ctx, 2.7, 2.4);
+    const revFilt = ctx.createBiquadFilter();
+    revFilt.type = 'lowpass';
+    revFilt.frequency.value = 2600;
     const revReturn = ctx.createGain();
-    revReturn.gain.value = 0.42;
-
+    revReturn.gain.value = 0.44;
     reverbSend = ctx.createGain();
     reverbSend.gain.value = 1.0;
     reverbSend.connect(convolver);
-    convolver.connect(revFilter);
-    revFilter.connect(revReturn);
-    revReturn.connect(musicBus);
+    convolver.connect(revFilt);
+    revFilt.connect(revReturn);
+    revReturn.connect(coreBus);
 
-    // Stereo tape ping-pong delay (dotted 8th feel)
+    // Ping-pong dotted-16th stereo tape delay (routed into rushBus so it fades smoothly WITH Track 2!)
     delaySend = ctx.createGain();
-    delaySend.gain.value = 0.42;
+    delaySend.gain.value = 0.36;
     const delayL = ctx.createDelay(1.0);
     const delayR = ctx.createDelay(1.0);
-    delayL.delayTime.value = (60 / bpm) * 0.75;
-    delayR.delayTime.value = (60 / bpm) * 0.5;
-    const fbL = ctx.createGain(); fbL.gain.value = 0.34;
-    const fbR = ctx.createGain(); fbR.gain.value = 0.30;
+    delayL.delayTime.value = (60 / bpm) * 0.375;
+    delayR.delayTime.value = (60 / bpm) * 0.25;
+    const fbL = ctx.createGain(); fbL.gain.value = 0.30;
+    const fbR = ctx.createGain(); fbR.gain.value = 0.28;
     const delFilt = ctx.createBiquadFilter();
     delFilt.type = 'lowpass';
-    delFilt.frequency.value = 2100;
+    delFilt.frequency.value = 2400;
     const panL = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
     const panR = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
-    if (panL && panR) { panL.pan.value = -0.62; panR.pan.value = 0.62; }
+    if (panL && panR) { panL.pan.value = -0.65; panR.pan.value = 0.65; }
 
     delaySend.connect(delFilt);
     delFilt.connect(delayL);
     delayL.connect(fbL); fbL.connect(delayR);
     delayR.connect(fbR); fbR.connect(delayL);
     if (panL && panR) {
-      delayL.connect(panL); panL.connect(musicBus);
-      delayR.connect(panR); panR.connect(musicBus);
+      delayL.connect(panL); panL.connect(rushFilter);
+      delayR.connect(panR); panR.connect(rushFilter);
     } else {
-      delayL.connect(musicBus);
-      delayR.connect(musicBus);
+      delayL.connect(rushFilter);
+      delayR.connect(rushFilter);
     }
 
-    // Subtle analog cassette wow/flutter LFO (modulates detune of melodic voices!)
+    // Subtle analog cassette wow LFO
     tapeLfo = ctx.createOscillator();
     tapeLfo.type = 'sine';
-    tapeLfo.frequency.value = 0.55;
+    tapeLfo.frequency.value = 0.42;
     tapeWowGain = ctx.createGain();
-    tapeWowGain.gain.value = 5; // cents; scales up in stages 3 & 4
+    tapeWowGain.gain.value = 4.5;
     tapeLfo.connect(tapeWowGain);
     tapeLfo.start();
 
     noiseBuffer = createNoiseBuffer(ctx);
 
-    musicBus.connect(saturator);
+    coreBus.connect(saturator);
+    rushFilter.connect(rushBus);
+    rushBus.connect(saturator);
     sfxBus.connect(saturator);
+
     saturator.connect(comp);
     comp.connect(analyser);
     analyser.connect(masterGain);
     masterGain.connect(ctx.destination);
 
+    applyMixGains();
     return ctx;
   }
 
-  function updateStageModulation() {
-    if (!ctx || !tapeWowGain) return;
-    const now = ctx.currentTime;
-    // Cassette pitch-warble deepens gently as the surreal trip intensifies
-    const wowCents = [4, 7, 13, 21][stage - 1] * (0.4 + 0.6 * darkwaveMix);
-    const wowHz = [0.42, 0.55, 0.82, 1.15][stage - 1];
-    tapeWowGain.gain.setTargetAtTime(wowCents, now, 0.25);
-    tapeLfo.frequency.setTargetAtTime(wowHz, now, 0.25);
-  }
+  /* ============================================================================
+   * TRACK 1 VOICES — SLOW SYNTH GNOSSIENNE NO. 1 (Core, routes to coreBus)
+   * ============================================================================ */
 
-  /* --- INSTRUMENTS --- */
-
-  // 1. Satie Felt-Piano / Glass-Bell Hybrid Lead
-  function triggerLead(midi, time, durSec, vel, isGrace) {
+  function playCoreLead(midi, time, durSec, vel, isGrace) {
     const freq = m2f(midi);
     const out = ctx.createGain();
     const filt = ctx.createBiquadFilter();
     filt.type = 'lowpass';
-    const brightness = [1650, 2150, 3100, 4200][stage - 1];
-    filt.frequency.setValueAtTime(brightness * (isGrace ? 0.85 : 1.15), time);
-    filt.frequency.exponentialRampToValueAtTime(Math.max(420, brightness * 0.34), time + durSec * 0.9);
-    filt.Q.value = 1.4;
+    filt.frequency.setValueAtTime(isGrace ? 1500 : 2100, time);
+    filt.frequency.exponentialRampToValueAtTime(520, time + Math.min(2.4, durSec * 0.95));
+    filt.Q.value = 1.1;
 
-    // Warm detuned triangle + analog saw body
-    const osc1 = ctx.createOscillator();
-    osc1.type = 'triangle';
-    osc1.frequency.setValueAtTime(freq, time);
-    osc1.detune.setValueAtTime(-4, time);
-    tapeWowGain.connect(osc1.detune);
+    // Warm velvety analog triangle + soft detuned sawtooth (vintage felt-synth voice)
+    const o1 = ctx.createOscillator();
+    o1.type = 'triangle';
+    o1.frequency.setValueAtTime(freq, time);
+    o1.detune.setValueAtTime(-3.5, time);
+    tapeWowGain.connect(o1.detune);
 
-    const osc2 = ctx.createOscillator();
-    osc2.type = 'sawtooth';
-    osc2.frequency.setValueAtTime(freq, time);
-    osc2.detune.setValueAtTime(5, time);
-    tapeWowGain.connect(osc2.detune);
-    const sawGain = ctx.createGain();
-    sawGain.gain.value = 0.22 + (stage - 1) * 0.08 * darkwaveMix;
+    const o2 = ctx.createOscillator();
+    o2.type = 'sawtooth';
+    o2.frequency.setValueAtTime(freq, time);
+    o2.detune.setValueAtTime(4.0, time);
+    tapeWowGain.connect(o2.detune);
+    const o2g = ctx.createGain();
+    o2g.gain.value = 0.24;
 
-    // Subtle glassy celesta bell attack (gives it that haunting surreal Satie sparkle)
-    const bell = ctx.createOscillator();
-    bell.type = 'sine';
-    bell.frequency.setValueAtTime(freq * 3.0, time);
-    const bellGain = ctx.createGain();
-    bellGain.gain.setValueAtTime(0.0001, time);
-    bellGain.gain.linearRampToValueAtTime(0.11 * vel, time + 0.008);
-    bellGain.gain.exponentialRampToValueAtTime(0.0001, time + 0.14);
+    // Delicate glassy celesta harmonic attack (like a soft hammer on a dream piano)
+    const chime = ctx.createOscillator();
+    chime.type = 'sine';
+    chime.frequency.setValueAtTime(freq * 3.0, time);
+    const cg = ctx.createGain();
+    cg.gain.setValueAtTime(0.0001, time);
+    cg.gain.linearRampToValueAtTime(0.08 * vel, time + 0.01);
+    cg.gain.exponentialRampToValueAtTime(0.0001, time + 0.16);
 
-    // Stage 4 eerie shimmer: subtle octave ghost
-    let ghost = null;
-    if (stage === 4 && !isGrace && darkwaveMix > 0.3) {
-      ghost = ctx.createOscillator();
-      ghost.type = 'sine';
-      ghost.frequency.setValueAtTime(freq * 2, time);
-      ghost.detune.setValueAtTime(-9, time);
-      const gg = ctx.createGain();
-      gg.gain.value = 0.10 * darkwaveMix;
-      ghost.connect(gg);
-      gg.connect(filt);
-      ghost.start(time);
-      ghost.stop(time + durSec + 0.45);
-    }
-
-    const peak = (isGrace ? 0.14 : 0.26) * vel;
+    const peak = (isGrace ? 0.14 : 0.28) * vel;
     out.gain.setValueAtTime(0.0001, time);
-    out.gain.linearRampToValueAtTime(peak, time + 0.014);
-    out.gain.exponentialRampToValueAtTime(peak * 0.42, time + Math.min(0.28, durSec * 0.45));
-    out.gain.exponentialRampToValueAtTime(0.0001, time + durSec + 0.42);
+    out.gain.linearRampToValueAtTime(peak, time + 0.018);
+    out.gain.exponentialRampToValueAtTime(peak * 0.45, time + Math.min(0.42, durSec * 0.4));
+    out.gain.exponentialRampToValueAtTime(0.0001, time + durSec + 0.65);
 
-    osc1.connect(filt);
-    osc2.connect(sawGain); sawGain.connect(filt);
-    bell.connect(bellGain); bellGain.connect(out);
+    o1.connect(filt);
+    o2.connect(o2g); o2g.connect(filt);
+    chime.connect(cg); cg.connect(out);
     filt.connect(out);
 
-    out.connect(musicBus);
+    out.connect(coreBus);
     out.connect(reverbSend);
-    if (!isGrace) out.connect(delaySend);
 
-    osc1.start(time); osc2.start(time); bell.start(time);
-    const stopAt = time + durSec + 0.48;
-    osc1.stop(stopAt); osc2.stop(stopAt); bell.stop(time + 0.18);
+    const stopAt = time + durSec + 0.72;
+    o1.start(time); o2.start(time); chime.start(time);
+    o1.stop(stopAt); o2.stop(stopAt); chime.stop(time + 0.2);
   }
 
-  // 2. Warm Juno-106 Detuned Darkwave Pad / Satie Off-Beat Chord
-  function triggerChord(midiNotes, time, durSec, vel) {
+  function playCoreChord(midiNotes, time, durSec, vel) {
     const out = ctx.createGain();
     const filt = ctx.createBiquadFilter();
     filt.type = 'lowpass';
-    const cut = [720, 1050, 1650, 2350][stage - 1];
-    filt.frequency.setValueAtTime(cut * 1.25, time);
-    filt.frequency.exponentialRampToValueAtTime(cut * 0.55, time + durSec);
-    filt.Q.value = 1.6;
+    filt.frequency.setValueAtTime(980, time);
+    filt.frequency.exponentialRampToValueAtTime(420, time + durSec);
+    filt.Q.value = 1.2;
 
-    const peak = 0.085 * vel;
+    const peak = 0.095 * vel;
     out.gain.setValueAtTime(0.0001, time);
-    out.gain.linearRampToValueAtTime(peak, time + 0.032);
-    out.gain.exponentialRampToValueAtTime(0.0001, time + durSec + 0.35);
+    out.gain.linearRampToValueAtTime(peak, time + 0.045);
+    out.gain.exponentialRampToValueAtTime(0.0001, time + durSec + 0.55);
 
     for (const m of midiNotes) {
       const f = m2f(m);
-      for (const dt of [-7, 7]) {
+      for (const dt of [-6, 6]) {
         const o = ctx.createOscillator();
         o.type = 'sawtooth';
         o.frequency.setValueAtTime(f, time);
@@ -511,25 +557,100 @@
         tapeWowGain.connect(o.detune);
         o.connect(filt);
         o.start(time);
-        o.stop(time + durSec + 0.4);
+        o.stop(time + durSec + 0.62);
       }
     }
     filt.connect(out);
-    out.connect(musicBus);
+    out.connect(coreBus);
     out.connect(reverbSend);
   }
 
-  // 3. Punchy Analog Darkwave Bass (SH-101 / Prophet Sub + Filtered Saw)
-  function triggerBass(midi, time, durSec, vel, accented) {
+  function playCoreBass(midi, time, durSec, vel) {
     const freq = m2f(midi);
     const out = ctx.createGain();
     const filt = ctx.createBiquadFilter();
     filt.type = 'lowpass';
-    const baseCut = [240, 380, 620, 920][stage - 1];
-    const peakCut = baseCut * (accented ? 2.5 : 1.7) * (0.55 + 0.45 * darkwaveMix);
-    filt.frequency.setValueAtTime(peakCut, time);
-    filt.frequency.exponentialRampToValueAtTime(Math.max(120, baseCut * 0.65), time + Math.min(0.24, durSec));
-    filt.Q.value = 2.8;
+    filt.frequency.setValueAtTime(340, time);
+    filt.frequency.exponentialRampToValueAtTime(140, time + Math.min(0.65, durSec));
+
+    const tri = ctx.createOscillator();
+    tri.type = 'triangle';
+    tri.frequency.setValueAtTime(freq, time);
+    const saw = ctx.createOscillator();
+    saw.type = 'sawtooth';
+    saw.frequency.setValueAtTime(freq, time);
+    const sg = ctx.createGain();
+    sg.gain.value = 0.35;
+
+    const peak = 0.30 * vel;
+    out.gain.setValueAtTime(0.0001, time);
+    out.gain.linearRampToValueAtTime(peak, time + 0.02);
+    out.gain.exponentialRampToValueAtTime(peak * 0.5, time + durSec * 0.5);
+    out.gain.exponentialRampToValueAtTime(0.0001, time + durSec + 0.35);
+
+    tri.connect(filt);
+    saw.connect(sg); sg.connect(filt);
+    filt.connect(out);
+    out.connect(coreBus);
+
+    const stopAt = time + durSec + 0.4;
+    tri.start(time); saw.start(time);
+    tri.stop(stopAt); saw.stop(stopAt);
+  }
+
+  /* ============================================================================
+   * TRACK 2 VOICES — FAST SUBDIVIDED DARKWAVE OVERLAY (routes to rushFilter -> rushBus)
+   * Mirrors the EXACT same Gnossienne No. 1 notes & chords with many more beats!
+   * ============================================================================ */
+
+  // 2A. Rapid Subdivided Synth Lead/Arp ("C -> C C F C" / "C F C Ab")
+  function playOverlayPluck(midi, time, durSec, vel, accent) {
+    const freq = m2f(midi);
+    const out = ctx.createGain();
+    const envFilt = ctx.createBiquadFilter();
+    envFilt.type = 'lowpass';
+    envFilt.frequency.setValueAtTime(accent ? 3800 : 2200, time);
+    envFilt.frequency.exponentialRampToValueAtTime(540, time + durSec * 0.9);
+    envFilt.Q.value = 2.4;
+
+    const saw = ctx.createOscillator();
+    saw.type = 'sawtooth';
+    saw.frequency.setValueAtTime(freq, time);
+    saw.detune.setValueAtTime(-5, time);
+    tapeWowGain.connect(saw.detune);
+
+    const sq = ctx.createOscillator();
+    sq.type = 'square';
+    sq.frequency.setValueAtTime(freq, time);
+    sq.detune.setValueAtTime(6, time);
+    const sqg = ctx.createGain();
+    sqg.gain.value = 0.42;
+
+    const peak = (accent ? 0.21 : 0.14) * vel;
+    out.gain.setValueAtTime(0.0001, time);
+    out.gain.linearRampToValueAtTime(peak, time + 0.005);
+    out.gain.exponentialRampToValueAtTime(0.0001, time + durSec + 0.07);
+
+    saw.connect(envFilt);
+    sq.connect(sqg); sqg.connect(envFilt);
+    envFilt.connect(out);
+    out.connect(rushFilter);
+    out.connect(delaySend);
+
+    const stopAt = time + durSec + 0.09;
+    saw.start(time); sq.start(time);
+    saw.stop(stopAt); sq.stop(stopAt);
+  }
+
+  // 2B. Driving 16th-Note Darkwave Octave Bass Pulse (subdividing Satie's slow F1/Bb1/C2 bass)
+  function playOverlayBass(midi, time, durSec, vel, isHighOct) {
+    const freq = m2f(midi);
+    const out = ctx.createGain();
+    const filt = ctx.createBiquadFilter();
+    filt.type = 'lowpass';
+    filt.frequency.setValueAtTime(isHighOct ? 1250 : 880, time);
+    filt.frequency.exponentialRampToValueAtTime(220, time + durSec);
+    filt.Q.value = 3.2;
 
     const saw = ctx.createOscillator();
     saw.type = 'sawtooth';
@@ -537,189 +658,136 @@
     const sub = ctx.createOscillator();
     sub.type = 'sine';
     sub.frequency.setValueAtTime(freq, time);
-    const subG = ctx.createGain();
-    subG.gain.value = 0.65;
+    const subg = ctx.createGain();
+    subg.gain.value = 0.45;
 
-    const peak = 0.28 * vel;
+    const peak = (isHighOct ? 0.18 : 0.24) * vel;
     out.gain.setValueAtTime(0.0001, time);
-    out.gain.linearRampToValueAtTime(peak, time + 0.008);
-    out.gain.exponentialRampToValueAtTime(peak * 0.55, time + durSec * 0.6);
-    out.gain.exponentialRampToValueAtTime(0.0001, time + durSec + 0.08);
+    out.gain.linearRampToValueAtTime(peak, time + 0.004);
+    out.gain.exponentialRampToValueAtTime(0.0001, time + durSec + 0.04);
 
     saw.connect(filt);
-    sub.connect(subG); subG.connect(out);
+    sub.connect(subg); subg.connect(out);
     filt.connect(out);
-    out.connect(musicBus);
+    out.connect(rushFilter);
 
+    const stopAt = time + durSec + 0.06;
     saw.start(time); sub.start(time);
-    saw.stop(time + durSec + 0.12); sub.stop(time + durSec + 0.12);
+    saw.stop(stopAt); sub.stop(stopAt);
   }
 
-  // 4. Shimmering Darkwave Synthwave 16th Arpeggiator
-  function triggerArp(midi, time, durSec, vel) {
-    const freq = m2f(midi);
-    const out = ctx.createGain();
-    const filt = ctx.createBiquadFilter();
-    filt.type = 'bandpass';
-    filt.frequency.setValueAtTime(Math.min(4800, freq * 2.4), time);
-    filt.Q.value = 1.8;
-
-    const osc = ctx.createOscillator();
-    osc.type = 'square';
-    osc.frequency.setValueAtTime(freq, time);
-    tapeWowGain.connect(osc.detune);
-
-    const peak = 0.075 * vel * darkwaveMix;
-    out.gain.setValueAtTime(0.0001, time);
-    out.gain.linearRampToValueAtTime(peak, time + 0.006);
-    out.gain.exponentialRampToValueAtTime(0.0001, time + durSec + 0.12);
-
-    osc.connect(filt);
-    filt.connect(out);
-    out.connect(musicBus);
-    out.connect(delaySend);
-    out.connect(reverbSend);
-
-    osc.start(time);
-    osc.stop(time + durSec + 0.15);
-  }
-
-  // 5. Vintage Darkwave Percussion (Kick, Gated Snare, Metallic Hat)
-  function triggerKick(time, vel) {
-    const osc = ctx.createOscillator();
+  // 2C. Tight Darkwave Pulse Kick & Crisp Tick (gives the subdivided overlay a motorik heartbeat)
+  function playOverlayKick(time, vel) {
+    const o = ctx.createOscillator();
     const g = ctx.createGain();
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(128, time);
-    osc.frequency.exponentialRampToValueAtTime(42, time + 0.11);
-    const peak = 0.34 * vel * darkwaveMix;
+    o.type = 'sine';
+    o.frequency.setValueAtTime(118, time);
+    o.frequency.exponentialRampToValueAtTime(42, time + 0.09);
     g.gain.setValueAtTime(0.0001, time);
-    g.gain.linearRampToValueAtTime(peak, time + 0.004);
-    g.gain.exponentialRampToValueAtTime(0.0001, time + 0.24);
-    osc.connect(g);
-    g.connect(musicBus);
-    osc.start(time);
-    osc.stop(time + 0.26);
+    g.gain.linearRampToValueAtTime(0.26 * vel, time + 0.003);
+    g.gain.exponentialRampToValueAtTime(0.0001, time + 0.19);
+    o.connect(g);
+    g.connect(rushBus); // bypasses lowpass filter slightly so low kick stays clean
+    o.start(time);
+    o.stop(time + 0.21);
   }
 
-  function triggerSnare(time, vel) {
-    // Filtered white-noise darkwave gated snare + woody body
+  function playOverlaySnare(time, vel) {
     const src = ctx.createBufferSource();
     src.buffer = noiseBuffer;
-    const hp = ctx.createBiquadFilter();
-    hp.type = 'bandpass';
-    hp.frequency.value = 1850;
-    hp.Q.value = 0.85;
-    const ng = ctx.createGain();
-    const peak = 0.20 * vel * darkwaveMix;
-    ng.gain.setValueAtTime(0.0001, time);
-    ng.gain.linearRampToValueAtTime(peak, time + 0.005);
-    ng.gain.exponentialRampToValueAtTime(0.0001, time + 0.17);
-    src.connect(hp); hp.connect(ng);
-    ng.connect(musicBus);
-    ng.connect(reverbSend);
+    const bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.value = 1950;
+    bp.Q.value = 0.9;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, time);
+    g.gain.linearRampToValueAtTime(0.16 * vel, time + 0.004);
+    g.gain.exponentialRampToValueAtTime(0.0001, time + 0.14);
+    src.connect(bp); bp.connect(g);
+    g.connect(rushFilter);
+    g.connect(delaySend);
     src.start(time);
-    src.stop(time + 0.19);
-
-    const body = ctx.createOscillator();
-    body.type = 'triangle';
-    body.frequency.setValueAtTime(185, time);
-    body.frequency.exponentialRampToValueAtTime(115, time + 0.07);
-    const bg = ctx.createGain();
-    bg.gain.setValueAtTime(peak * 0.65, time);
-    bg.gain.exponentialRampToValueAtTime(0.0001, time + 0.09);
-    body.connect(bg); bg.connect(musicBus);
-    body.start(time); body.stop(time + 0.11);
+    src.stop(time + 0.16);
   }
 
-  function triggerHat(time, vel, open) {
+  function playOverlayHat(time, vel, open) {
     const src = ctx.createBufferSource();
     src.buffer = noiseBuffer;
     const hp = ctx.createBiquadFilter();
     hp.type = 'highpass';
-    hp.frequency.value = 6800;
+    hp.frequency.value = 7000;
     const g = ctx.createGain();
-    const peak = 0.075 * vel * darkwaveMix;
-    const decay = open ? 0.13 : 0.038;
+    const dec = open ? 0.10 : 0.032;
     g.gain.setValueAtTime(0.0001, time);
-    g.gain.linearRampToValueAtTime(peak, time + 0.002);
-    g.gain.exponentialRampToValueAtTime(0.0001, time + decay);
+    g.gain.linearRampToValueAtTime(0.07 * vel, time + 0.002);
+    g.gain.exponentialRampToValueAtTime(0.0001, time + dec);
     src.connect(hp); hp.connect(g);
-    g.connect(musicBus);
+    g.connect(rushFilter);
     src.start(time);
-    src.stop(time + decay + 0.02);
+    src.stop(time + dec + 0.02);
   }
 
-  /* --- SEQUENCER STEP LOGIC (16th-note grid) --- */
+  /* --- LOCK-STEP DUAL-TRACK SCHEDULER (16th-note master grid at slow 66 BPM) --- */
   function scheduleStep(idx, time) {
     const bar = Math.floor(idx / 16) % PROGRESSION.length;
     const step = idx % 16;
-    const stepSec = 60 / bpm / 4; // duration of one 16th note
-    const chordName = PROGRESSION[bar];
-    const chord = CHORDS[chordName];
+    const stepSec = 60 / bpm / 4; // ~0.227s at 66 BPM (and half-step 32nd = ~0.113s!)
+    const chord = CHORDS[PROGRESSION[bar]];
 
-    // 1. Satie Gnossienne No. 1 Melody (always present across all 4 stages!)
-    const events = MELODY_MAP.get(bar * 16 + step);
-    if (events) {
-      for (const ev of events) {
-        if (ev.grace) {
-          const graceDur = Math.min(0.075, stepSec * 0.48);
-          triggerLead(ev.grace, Math.max(ctx.currentTime, time - graceDur), graceDur, ev.vel * 0.78, true);
-        }
-        triggerLead(ev.n, time, ev.dur * stepSec, ev.vel, false);
+    // =========================================================================
+    // TRACK 1: SLOW SYNTH GNOSSIENNE NO. 1 (exact slow original rhythm!)
+    // =========================================================================
+    const ev = ONSET_MAP.get(idx);
+    if (ev) {
+      if (ev.grace) {
+        const gDur = Math.min(0.095, stepSec * 0.42);
+        playCoreLead(ev.grace, Math.max(ctx.currentTime, time - gDur), gDur, ev.vel * 0.78, true);
       }
+      playCoreLead(ev.n, time, ev.dur * stepSec, ev.vel, false);
     }
-
-    // 2. Satie Left-Hand Offbeat Chords (beats 2 & 4 -> steps 4 & 12)
-    if (step === 4 || step === 12) {
-      triggerChord(chord.notes, time, stepSec * 3.6, step === 4 ? 0.92 : 0.78);
-    }
-
-    // 3. Darkwave Bass:
-    //    Stage 1 (>8s): Satie classic bass on beats 1 & 3 (steps 0 & 8)
-    //    Stage 2–4: Motorik darkwave 8th-note octave pulse underneath!
+    // Classic slow Satie left hand: Bass on 1 & 3, warm off-beat chord on 2 & 4
     if (step === 0) {
-      triggerBass(chord.bass, time, stepSec * (stage === 1 ? 3.8 : 1.9), 1.0, true);
+      playCoreBass(chord.bass, time, stepSec * 4.2, 0.96);
     } else if (step === 8) {
-      triggerBass(chord.altBass, time, stepSec * (stage === 1 ? 3.8 : 1.9), 0.88, true);
-    } else if (stage >= 2 && step % 2 === 0 && darkwaveMix > 0.1) {
-      // Classic 80s darkwave/synthwave driving octave bounce
-      const octNote = (step % 4 === 2) ? chord.bass + 12 : (step < 8 ? chord.bass : chord.altBass);
-      const pulseVel = stage === 2 ? 0.42 : stage === 3 ? 0.65 : 0.82;
-      triggerBass(octNote, time, stepSec * 1.6, pulseVel, false);
+      playCoreBass(chord.altBass, time, stepSec * 4.2, 0.86);
+    }
+    if (step === 4 || step === 12) {
+      playCoreChord(chord.notes, time, stepSec * 4.0, step === 4 ? 0.92 : 0.80);
     }
 
-    // 4. Shimmering Synthwave Arpeggio (fades in from Stage 2, full 16th surge in Stages 3 & 4)
-    if (stage >= 2 && darkwaveMix > 0.15) {
-      const playThisStep = (stage === 2 && step % 4 === 2) || (stage === 3 && step % 2 === 0) || (stage === 4);
-      if (playThisStep) {
-        const arpIdx = (step + bar * 2) % chord.arp.length;
-        const arpVel = stage === 2 ? 0.42 : stage === 3 ? 0.64 : 0.85;
-        triggerArp(chord.arp[arpIdx], time, stepSec * 1.5, arpVel);
-      }
+    // =========================================================================
+    // TRACK 2: SUBDIVIDED FAST OVERLAY (many more beats over the exact same notes!)
+    // Always scheduled in lock-step; volume & filter smoothly driven by timeLeft!
+    // =========================================================================
+    // Only synthesize Track 2 voices when above true silence threshold
+    const rushActive = (soloMode === 'overlay') || (soloMode === 'blend' && overlayGainTarget > 0.002);
+    if (!rushActive) return;
+
+    const activeMel = ACTIVE_MELODY[idx];
+
+    // 1. Subdivided Melody Overlay: plays 2 pulses per 16th-note (32nd-note feel at 66 BPM = crisp 16ths at 132 BPM!)
+    //    So every slow quarter note in Gnossienne 1 becomes EIGHT shimmering darkwave synth pulses (C-F-C-Ab-C-F-C-Ab)!
+    const n1 = pickOverlayNote(activeMel, chord, step * 2);
+    const n2 = pickOverlayNote(activeMel, chord, step * 2 + 1);
+    playOverlayPluck(n1, time, stepSec * 0.46, 0.95, step % 2 === 0);
+    playOverlayPluck(n2, time + stepSec * 0.5, stepSec * 0.42, 0.72, false);
+
+    // 2. Driving Darkwave Octave Bass: 16th-note alternating root & octave over the exact current bass!
+    const baseRoot = step < 8 ? chord.bass : chord.altBass;
+    const isOctBounce = (step % 2 === 1);
+    playOverlayBass(isOctBounce ? baseRoot + 12 : baseRoot, time, stepSec * 0.85, step % 4 === 0 ? 1.0 : 0.74, isOctBounce);
+
+    // 3. Double-time darkwave pulse (at 66 BPM, kicks on every half-beat = 132 BPM pulse!)
+    if (step % 4 === 0) {
+      playOverlayKick(time, step % 8 === 0 ? 1.0 : 0.82);
     }
-
-    // 5. Darkwave Drum Machine (evolves organically with the surreal metamorphosis)
-    if (stage >= 2 && darkwaveMix > 0.15) {
-      // Heartbeat kick on 1 & 3 (plus syncopated darkwave push in Stage 3–4)
-      if (step === 0 || step === 8) {
-        triggerKick(time, stage === 2 ? 0.55 : stage === 3 ? 0.85 : 1.0);
-      } else if (stage === 4 && (step === 6 || step === 14)) {
-        triggerKick(time, 0.72);
-      }
-
-      // Gated 80s darkwave snare on beats 2 & 4 (Stages 3 & 4)
-      if (stage >= 3 && (step === 4 || step === 12)) {
-        triggerSnare(time, stage === 3 ? 0.72 : 0.95);
-      }
-
-      // Crisp metallic hi-hats (8ths in Stage 2-3, driving 16ths in Stage 4)
-      if (stage === 2 && (step === 2 || step === 6 || step === 10 || step === 14)) {
-        triggerHat(time, 0.45, false);
-      } else if (stage === 3 && step % 2 === 0) {
-        triggerHat(time, step % 4 === 2 ? 0.85 : 0.45, step === 14);
-      } else if (stage === 4) {
-        triggerHat(time, step % 2 === 0 ? 0.82 : 0.48, step === 14);
-      }
+    if (step === 2 || step === 6 || step === 10 || step === 14) {
+      playOverlaySnare(time, step === 6 || step === 14 ? 0.92 : 0.65);
+    }
+    // Crisp hi-hat subdivisions on every 16th + off-32nd shimmer when urgency is high
+    playOverlayHat(time, step % 2 === 1 ? 0.85 : 0.42, step === 14);
+    if (overlayGainTarget > 0.55 || soloMode === 'overlay') {
+      playOverlayHat(time + stepSec * 0.5, 0.48, false);
     }
   }
 
@@ -730,27 +798,26 @@
     while (nextStepTime < ctx.currentTime + lookAhead) {
       scheduleStep(stepIdx, nextStepTime);
       nextStepTime += stepSec;
-      stepIdx = (stepIdx + 1) % (PROGRESSION.length * 16);
+      stepIdx = (stepIdx + 1) % TOTAL_STEPS;
     }
   }
 
-  /* --- SOBER DEATH CUTOFF SOUND (cold dry single F-minor decay, no reverb/melting) --- */
+  /* Instant dry cold cutoff tone on death */
   function playDeathStopTone() {
     if (!ctx || muted) return;
     const now = ctx.currentTime;
-    // Cold dry low F2 muted thud — the dream cuts off abruptly
     const osc = ctx.createOscillator();
     const g = ctx.createGain();
     osc.type = 'triangle';
     osc.frequency.setValueAtTime(m2f(N.F2), now);
-    osc.frequency.exponentialRampToValueAtTime(m2f(N.F1), now + 0.55);
+    osc.frequency.exponentialRampToValueAtTime(m2f(N.F1), now + 0.48);
     g.gain.setValueAtTime(0.0001, now);
-    g.gain.linearRampToValueAtTime(0.18, now + 0.015);
-    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.65);
+    g.gain.linearRampToValueAtTime(0.18, now + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.55);
     osc.connect(g);
     g.connect(sfxBus);
     osc.start(now);
-    osc.stop(now + 0.7);
+    osc.stop(now + 0.6);
   }
 
   /* --- PUBLIC API --- */
@@ -758,39 +825,28 @@
     unlock: function () {
       const c = initAudio();
       if (!c) return;
-      if (c.state === 'suspended') {
-        c.resume().catch(function () {});
-      }
+      if (c.state === 'suspended') c.resume().catch(function () {});
     },
 
     start: function () {
       const c = initAudio();
       if (!c) return;
-      if (c.state === 'suspended') {
-        c.resume().catch(function () {});
-      }
+      if (c.state === 'suspended') c.resume().catch(function () {});
       dead = false;
-      if (musicBus) {
-        musicBus.gain.cancelScheduledValues(c.currentTime);
-        musicBus.gain.setTargetAtTime(0.92, c.currentTime, 0.05);
-      }
+      applyMixGains();
       if (running) return;
       running = true;
       stepIdx = 0;
       nextStepTime = c.currentTime + 0.06;
-      updateStageModulation();
       timerId = setInterval(scheduler, 25);
     },
 
     stop: function () {
       running = false;
-      if (timerId) {
-        clearInterval(timerId);
-        timerId = null;
-      }
-      if (ctx && musicBus) {
-        musicBus.gain.cancelScheduledValues(ctx.currentTime);
-        musicBus.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.04);
+      if (timerId) { clearInterval(timerId); timerId = null; }
+      if (ctx && coreBus && rushBus) {
+        coreBus.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.04);
+        rushBus.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.04);
       }
     },
 
@@ -798,56 +854,59 @@
       muted = !!isM;
       if (ctx && masterGain) {
         masterGain.gain.cancelScheduledValues(ctx.currentTime);
-        masterGain.gain.setTargetAtTime(muted ? 0.0001 : 0.82, ctx.currentTime, 0.03);
+        masterGain.gain.setTargetAtTime(muted ? 0.0001 : 0.86, ctx.currentTime, 0.03);
       }
     },
 
     isMuted: function () { return muted; },
     isRunning: function () { return running && !dead; },
 
-    setStage: function (s) {
-      const clamped = Math.max(1, Math.min(4, Math.round(s)));
-      if (clamped !== stage) {
-        stage = clamped;
-        updateStageModulation();
-      }
+    /* Primary reactive control: 10s = pure slow Gnossienne 1; lower time = louder Track 2 overlay! */
+    setTimeLeft: function (sec) {
+      timeLeft = Math.max(0, Math.min(10, Number(sec)));
+      manualOverlay = null;
+      applyMixGains();
     },
 
-    setTimeLeft: function (sec) {
-      let s = 1;
-      if (sec > 8) s = 1;
-      else if (sec >= 5) s = 2;
-      else if (sec >= 2) s = 3;
-      else s = 4;
-      api.setStage(s);
+    /* Kept for backwards compatibility with stage-based callers */
+    setStage: function (s) {
+      const map = { 1: 9.5, 2: 6.5, 3: 3.5, 4: 1.0 };
+      api.setTimeLeft(map[s] !== undefined ? map[s] : 9.5);
+    },
+
+    /* Direct overlay volume control (0..1) for auditioning */
+    setOverlayMix: function (val) {
+      manualOverlay = Math.max(0, Math.min(1, Number(val)));
+      applyMixGains();
+    },
+
+    /* Audition solo switch: 'blend' | 'core' | 'overlay' */
+    setSoloMode: function (mode) {
+      soloMode = (mode === 'core' || mode === 'overlay') ? mode : 'blend';
+      applyMixGains();
+    },
+
+    setDarkwaveMix: function (val) {
+      api.setOverlayMix(val);
     },
 
     setDead: function (isDead) {
       const next = !!isDead;
       if (next === dead) return;
       dead = next;
-      if (!ctx || !musicBus) return;
-      const now = ctx.currentTime;
+      if (!ctx) return;
       if (dead) {
-        // Instant sober reality: dry abrupt cutoff of the psychedelic soundtrack
-        musicBus.gain.cancelScheduledValues(now);
-        musicBus.gain.setTargetAtTime(0.0001, now, 0.025);
+        applyMixGains();
         playDeathStopTone();
       } else {
-        musicBus.gain.cancelScheduledValues(now);
-        musicBus.gain.setTargetAtTime(0.92, now, 0.06);
-        nextStepTime = now + 0.08;
+        applyMixGains();
+        nextStepTime = ctx.currentTime + 0.08;
         if (!running) api.start();
       }
     },
 
     setBpm: function (newBpm) {
-      bpm = Math.max(72, Math.min(140, Number(newBpm) || 106));
-    },
-
-    setDarkwaveMix: function (val) {
-      darkwaveMix = Math.max(0, Math.min(1, Number(val)));
-      updateStageModulation();
+      bpm = Math.max(48, Math.min(96, Number(newBpm) || 66));
     },
 
     playPick: function (kind) {
@@ -856,7 +915,6 @@
       if (!c) return;
       if (c.state === 'suspended') c.resume().catch(function () {});
       const now = c.currentTime;
-      // In-key F Dorian #4 surreal glass swallow chime
       const chords = {
         money:  [N.F5, N.Ab5],
         time:   [N.B4, N.C5, N.F5],
@@ -886,13 +944,19 @@
     },
 
     getState: function () {
+      const u = soloMode === 'core' ? 0 : soloMode === 'overlay' ? 1 : overlayGainTarget;
+      const g = perceptualToGain(u);
+      const db = u <= 0.001 ? -Infinity : Math.round(20 * Math.log10(g));
       return {
         running: running && !dead,
         muted: muted,
         dead: dead,
-        stage: stage,
+        timeLeft: timeLeft,
+        overlayLevel: overlayGainTarget,
+        overlayGain: g,
+        overlayDb: db,
+        soloMode: soloMode,
         bpm: bpm,
-        darkwaveMix: darkwaveMix,
         bar: Math.floor(stepIdx / 16) + 1
       };
     }
