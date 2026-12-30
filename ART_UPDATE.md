@@ -20,6 +20,7 @@ Your work is in the real game now, and `preview.html` in the main folder shows a
 - Saving an SVG as a WebP does **not** count. If it has flat colours and even outlines, it isn't finished.
 - Icons too. Paint each as a small oil painting of a real object on a see-through background. Keep it simple and bold: it is shown about 23 px wide on a phone, and must still be recognised.
 - The only thing that stays as real text is letters and numbers.
+- **Colour now also says gain or loss**, because the signs were too slow to read: gains keep their colour (time cyan, money yellow, family pink), and every loss is hot orange `#FF7A3D`. The game does this with the numbers and with light around the throat, so the icons can stay as they are.
 - Everything is WebP, see-through where needed, with clean edges and no white or dark halo.
 
 ### Order of work

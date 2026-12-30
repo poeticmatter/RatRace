@@ -75,6 +75,8 @@ globalThis.RatRaceView = (() => {
     $('cash').textContent = money(dollars);
     $('income').textContent = income ? signedMoney(income) : '';
     $('boost').textContent = boost ? signedSeconds(boost, 2) : '';
+    $('income').classList.toggle('loss', income < 0);
+    $('boost').classList.toggle('loss', boost < 0);
     $('income').parentElement.hidden = !income;
     $('boost').parentElement.hidden = !boost;
   }
@@ -87,19 +89,30 @@ globalThis.RatRaceView = (() => {
     if (!face) return '<div class="row who"></div>';
     const mark = option.leaver ? `<img class="crack" src="${icon('frameCrack')}" alt="">`
       : option.member === 'spouse' ? `<img class="ring" src="${icon('weddingRing')}" alt="">` : '';
-    return `<div class="row who">
+    return `<div class="row who${option.boost < 0 ? ' loss' : ''}">
       <span class="portrait${option.leaver ? ' leaving' : ''}"><img src="${pictureOf(face)}" alt="${option.leaver ? 'divorce' : option.member}">${mark}</span>
       <img src="${icon(option.boost < 0 ? 'familyLoopCost' : 'familyLoopGain')}" alt="">${signedSeconds(option.boost, 2)}</div>`;
   }
 
   function numberRow(kind, value, text, iconName) {
     if (!value) return `<div class="row ${kind}"></div>`;
-    return `<div class="row ${kind}"><img src="${icon(iconName + (value < 0 ? 'Cost' : 'Gain'))}" alt="">${text}</div>`;
+    return `<div class="row ${kind}${value < 0 ? ' loss' : ''}"><img src="${icon(iconName + (value < 0 ? 'Cost' : 'Gain'))}" alt="">${text}</div>`;
+  }
+
+  /**
+   * Light around the throat that shows whether a choice gives or costs time, and roughly how much.
+   * It is seen from the corner of the eye, which leaves the time to read the other numbers.
+   */
+  function timeGlow(seconds) {
+    const SECONDS_FOR_FULL_GLOW = 3;
+    const strength = 0.45 + 0.55 * Math.min(1, Math.abs(seconds) / SECONDS_FOR_FULL_GLOW);
+    return `<div class="glow ${seconds < 0 ? 'loss' : 'gain'}" style="opacity:${strength.toFixed(2)}"></div>`;
   }
 
   /** Every mouth has the same four rows, so each kind of number is always in the same place. */
   function choice(option, face) {
-    return whoRow(option, face)
+    return timeGlow(option.seconds)
+      + whoRow(option, face)
       + numberRow('time', option.seconds, signedSeconds(option.seconds, 1), 'time')
       + numberRow('money', option.money, signedMoney(option.money), 'coin')
       + numberRow('income', option.income, signedMoney(option.income), 'income');

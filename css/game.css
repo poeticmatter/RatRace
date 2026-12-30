@@ -2,7 +2,7 @@
 @font-face{font-family:'Work Sans';src:url('../art/bad-trip/fonts/WorkSans-900.woff2') format('woff2');font-weight:900;font-display:block}
 @font-face{font-family:'IBM Plex Mono';src:url('../art/bad-trip/fonts/IBMPlexMono-400.woff2') format('woff2');font-weight:400;font-display:block}
 
-:root{color-scheme:light;--plum:#2b1238;--money:#ffe04a;--time:#58e1f5;--family:#ff7f9f;--paper:#f7f1e6;--gold:#d9b15f}
+:root{color-scheme:light;--plum:#2b1238;--money:#ffe04a;--time:#58e1f5;--family:#ff7f9f;--loss:#ff7a3d;--paper:#f7f1e6;--gold:#d9b15f}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 html,body{margin:0;height:100%;background:#14081b;color:var(--paper);font:700 16px/1.45 'Work Sans',system-ui,sans-serif}
@@ -45,7 +45,10 @@ button{cursor:pointer;touch-action:manipulation}
 #mouths button{position:relative;flex:1;padding:0;border:0;background:none}
 #mouths canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .inside{position:absolute;left:50%;top:50%;width:274px;height:244px;translate:-50% -50%;border-radius:44%/38%;pointer-events:none}
-.inside{padding:30px 0 0}
+.inside{padding:30px 0 0;isolation:isolate}
+.glow{position:absolute;z-index:-1;inset:9px -9px 0;border-radius:50%}
+.glow.gain{background:radial-gradient(closest-side,transparent 52%,rgb(88 225 245/.85) 88%,transparent)}
+.glow.loss{background:radial-gradient(closest-side,transparent 60%,rgb(255 80 20/.6) 88%,transparent)}
 .row{display:flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;font-weight:900;line-height:1;letter-spacing:-1.5px;font-variant-numeric:tabular-nums}
 .row.who{height:58px;font-weight:700;font-size:25px;letter-spacing:-.5px;color:var(--family)}
 .row.who>img{width:26px;height:26px}
@@ -54,6 +57,7 @@ button{cursor:pointer;touch-action:manipulation}
 .row.money{height:48px;font-size:42px;color:var(--money)}
 .row.money img{width:42px;height:42px}
 .row.income{height:34px;font-weight:700;font-size:29px;letter-spacing:-.5px;color:var(--money)}
+.row.loss,#totals .loss{color:var(--loss)}
 .row.income img{width:29px;height:29px}
 .row .portrait{width:56px;height:56px}
 

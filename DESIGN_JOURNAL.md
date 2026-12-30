@@ -49,3 +49,4 @@ Slapjam #4, theme "10 Seconds". Decisions made before 2026-12-29 are in `BRIEF.m
 - **New backgrounds: the same empty cubicle four times, from reality to the maze, close enough to blend into each other. No main character, so that everything else can lie on top.** AURORE.
 - **The mouths move to the middle of the picture, with the clock right above them.** AURORE. The money below them, the family as photos standing on the desk, and the maze starting out as an office ceiling with square tiles: CLAUDE.
 - **The blend follows the clock all the time, instead of the worlds melting off each other.** CLAUDE, following from Aurore's idea.
+- **Only the time could be read, because + and − had the same colour and took too long to tell apart.** AURORE. Losses are now orange, and light around the throat shows whether a choice gives or costs time: CLAUDE. This replaces Claude's earlier rule that colour only says which resource it is.
