@@ -43,23 +43,30 @@ globalThis.RatRaceView = (() => {
   }
 
   // ---- The clock ----
-  const OPEN_EYE = `
-    <path d="M-22 0C-12-14 12-14 22 0C12 14-12 14-22 0Z" fill="#fffdf8" stroke="#2b1238" stroke-width="2.8" stroke-linejoin="round"/>
-    <circle r="10.2" fill="#58e1f5" stroke="#164e5e" stroke-width="1.8"/><circle r="4.6" fill="#2b1238"/><circle cx="-3.4" cy="-3.4" r="2.3" fill="#fff"/>
-    <path d="M-16-6L-20-12M-7-11L-9-17M7-11L9-17M16-6L20-12" stroke="#2b1238" stroke-width="1.8" stroke-linecap="round"/>`;
-  const CLOSED_EYE = `
-    <path d="M-21 0C-10 9 10 9 21 0" fill="none" stroke="#2b1238" stroke-width="3.2" stroke-linecap="round"/>
-    <path d="M-13 5L-17 12M-5 7L-6 14M5 7L6 14M13 5L17 12" stroke="#2b1238" stroke-width="1.8" stroke-linecap="round"/>`;
-  let openEyes = null;
+  const EYE_FRAME_MS = 45;
+  const eyeFrames = pictures.ui.eye.map(file => ART + file); // from open to shut
+  const eyes = Array.from({ length: CLOCK_EYES }, (_, index) => {
+    const image = Object.assign(new Image(), { alt: '', src: eyeFrames[0] });
+    const angle = (index / CLOCK_EYES) * 2 * Math.PI - Math.PI / 2;
+    image.style.left = `${50 + 43.5 * Math.cos(angle)}%`;
+    image.style.top = `${50 + 43.5 * Math.sin(angle)}%`;
+    $('eyes').append(image);
+    return { image, frame: 0, target: 0, timer: 0 };
+  });
 
-  function drawEyes(count) {
-    if (count === openEyes) return;
-    openEyes = count;
-    $('eyes').innerHTML = Array.from({ length: CLOCK_EYES }, (_, index) => {
-      const angle = (index / CLOCK_EYES) * 2 * Math.PI - Math.PI / 2;
-      const x = (163 + 120 * Math.cos(angle)).toFixed(1), y = (163 + 120 * Math.sin(angle)).toFixed(1);
-      return `<g transform="translate(${x} ${y})">${index < count ? OPEN_EYE : CLOSED_EYE}</g>`;
-    }).join('');
+  /** Moves an eye one painted frame towards open or shut, until it is there. */
+  function blink(eye) {
+    if (eye.frame === eye.target) { eye.timer = 0; return; }
+    eye.frame += Math.sign(eye.target - eye.frame);
+    eye.image.src = eyeFrames[eye.frame];
+    eye.timer = setTimeout(() => blink(eye), EYE_FRAME_MS);
+  }
+
+  function drawEyes(openCount) {
+    eyes.forEach((eye, index) => {
+      eye.target = index < openCount ? 0 : eyeFrames.length - 1;
+      if (!eye.timer) blink(eye);
+    });
   }
 
   function showClock(timeLeftMs) {
@@ -183,7 +190,7 @@ globalThis.RatRaceView = (() => {
   /** Loads the portraits early, so that a face never pops in late on a button. */
   function preloadPortraits() {
     const { spouses, kids, dogs, cats } = pictures;
-    const files = [...spouses.map(({ file }) => file), ...kids.flatMap(({ child, good, bad }) => [child, good, bad]), ...dogs, ...cats];
+    const files = [...pictures.ui.eye, ...spouses.map(({ file }) => file), ...kids.flatMap(({ child, good, bad }) => [child, good, bad]), ...dogs, ...cats];
     for (const file of files) new Image().src = ART + file;
   }
 

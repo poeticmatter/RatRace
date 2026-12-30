@@ -59,3 +59,4 @@ Slapjam #4, theme "10 Seconds". Decisions made before 2026-12-29 are in `BRIEF.m
 - **Expenses are shown once, in the money bar, and no longer in the mouths.** CLAUDE.
 - **Grown children who turned out well only make gains bigger, and badly only costs. Basic expenses also rise with age, because otherwise always taking time was the best strategy again.** CLAUDE, the first approved by AURORE, the second found in simulation.
 - **When a pick would end the run but still pay, the mouth glows gold.** CLAUDE.
+- **The painted clock, frames, panels, buttons and sky objects are in the game.** GEMINI painted them. CLAUDE fitted them in, with the ten blinking eyes on the gold rim of the clock.

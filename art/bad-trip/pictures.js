@@ -12,7 +12,11 @@ window.BadTripPictures = {
     { id: 'spouse-05', word: 'wife',    file: 'img/spouses/spouse-05.webp', note: 'Silver locs, fish in glasses' },
     { id: 'spouse-06', word: 'husband', file: 'img/spouses/spouse-06.webp', note: 'Beard, wheelchair, shoulder bird' },
     { id: 'spouse-07', word: 'husband', file: 'img/spouses/spouse-07.webp', note: 'Glasses, golden key crown' },
-    { id: 'spouse-08', word: 'spouse',  file: 'img/spouses/spouse-08.webp', note: 'Red curls, freckles, moon earrings' }
+    { id: 'spouse-08', word: 'spouse',  file: 'img/spouses/spouse-08.webp', note: 'Red curls, freckles, moon earrings' },
+    { id: 'spouse-09', word: 'spouse',  file: 'img/spouses/spouse-09.webp', note: 'Braids, miniature shoulder sailboat' },
+    { id: 'spouse-10', word: 'wife',    file: 'img/spouses/spouse-10.webp', note: 'White bun, sky-and-cloud gold locket' },
+    { id: 'spouse-11', word: 'husband', file: 'img/spouses/spouse-11.webp', note: 'Burgundy turban, glowing fireflies' },
+    { id: 'spouse-12', word: 'spouse',  file: 'img/spouses/spouse-12.webp', note: 'Vitiligo, brass clock hand behind ear' }
   ],
   kids: [
     { id: 'kid-01', child: 'img/kids/kid-01-child.webp', good: 'img/kids/kid-01-good.webp', bad: 'img/kids/kid-01-bad.webp' },
@@ -43,7 +47,12 @@ window.BadTripPictures = {
     3: ['img/her/her-3-01.webp'],
     4: ['img/her/her-4-01.webp']
   },
-  sky: [], // sky-01 to sky-04 come back here once they are painted
+  sky: [
+    'img/sky/sky-01.webp',
+    'img/sky/sky-02.webp',
+    'img/sky/sky-03.webp',
+    'img/sky/sky-04.webp'
+  ],
   death: [
     'img/death/death-01.webp'
   ],
@@ -58,6 +67,21 @@ window.BadTripPictures = {
       'img/mouth/bite-7.webp',
       'img/mouth/bite-8.webp'
     ]
+  },
+  ui: {
+    clockFace:     'img/ui/clock-face.webp',
+    eye: [
+      'img/ui/eye-1.webp',
+      'img/ui/eye-2.webp',
+      'img/ui/eye-3.webp',
+      'img/ui/eye-4.webp'
+    ],
+    portraitFrame: 'img/ui/portrait-frame.webp',
+    totals:        'img/ui/totals.webp',
+    soundButton:   'img/ui/sound-button.webp',
+    panel:         'img/ui/panel.webp',
+    memo:          'img/ui/memo.webp',
+    button:        'img/ui/button.webp'
   },
   icons: {
     coinGain:       'img/icons/coin-gain.webp',
