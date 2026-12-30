@@ -165,7 +165,6 @@ async function handleFinish(body: Record<string, unknown>) {
       wives: run.family.spouse, // a spouse of any gender; the column is older than that rule
       kids: run.family.kid,
       dogs: run.family.dog,
-      cats: run.family.cat,
       player_id: playerId,
       initials,
       is_suspicious: looksInhuman(picks),
@@ -202,7 +201,6 @@ interface BoardRow {
   wives: number;
   kids: number;
   dogs: number;
-  cats: number;
 }
 
 async function handleBoard(body: Record<string, unknown>) {

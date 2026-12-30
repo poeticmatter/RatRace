@@ -27,8 +27,8 @@ let run = null;     // the rules' state of the current run
 let session = null; // what the game adds to it: { seed, ticket, startedAt, picks, isRunning, cast, faces }
 let runCount = 0, isMuted = false;
 
-function describeEntry({ seed, lifeMs, spouses, kids, dogs, cats }) {
-  const family = [spouses && 'married', kids && `${kids} ${kids === 1 ? 'kid' : 'kids'}`, dogs && 'dog', cats && 'cat'].filter(Boolean);
+function describeEntry({ seed, lifeMs, spouses, kids, dogs }) {
+  const family = [spouses && 'married', kids && `${kids} ${kids === 1 ? 'kid' : 'kids'}`, dogs && 'dog'].filter(Boolean);
   return [`${Obituary.nameFor(seed)}, ${Rules.ageAtDeath(lifeMs)}`, ...family].join(' · ');
 }
 

@@ -5,7 +5,7 @@ The game never sends a score. It sends when each button was pressed, and the ser
 1. Before a run, the server hands out a **ticket**: a run id and the random seed that decides every offer.
 2. On the first pick, the game tells the server the clock has started.
 3. At death, the game sends its list of picks. The server replays them, checks that the run took about as long as it should have, saves the score and answers with the place.
-4. Players sign with three letters. The board shows each player's best run.
+4. Players sign with three letters. The board shows each player's best run. It doesn't mention cats, because the table has no column for them.
 
 A ticket works once. Runs with tuned numbers, or started without a connection, are not ranked. The game is fully playable without the server.
 
