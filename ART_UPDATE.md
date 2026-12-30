@@ -25,7 +25,7 @@ Your work is in the real game now, and `preview.html` in the main folder shows a
 
 ### Order of work
 
-Steps 0 and 3 to 5 are open. The mouth and the icons are done and approved.
+**Done and approved: step 0 (the cubicles), 1 (the mouth), 2 (the icons) and 3 (the portraits).** They are beautiful. **Open: step 4, then step 5.**
 
 **0. FIRST: four new backgrounds, before any portrait.** Aurore's decision: no more running woman. The background is now **one empty office cubicle that slowly goes insane**. The game blends each picture into the next as time runs out, and puts the mouths, clock and family on top.
 
@@ -104,7 +104,7 @@ Keep the ideas: the moth bow tie, the door in the forehead, the fish in the glas
 | `memo` | `memo.webp` | 1288 × 560 | Paper memo with a red pin at the top, empty |
 | `button` | `button.webp` | 760 × 224 | Yellow painted button, empty |
 
-**5. The sky objects.** Repaint `sky-01` to `sky-04`.
+**5. The sky objects.** Repaint `sky-01` to `sky-04`: a melting pocket watch, a paper plane, a key with a wing, a coffee cup with a cloud. The flat ones have been taken out of `sky` in `pictures.js`; add each one back when it is painted. More are welcome, such as a stapler with legs or a floating phone.
 
 **6. Animations: done, please leave them.** Claude has rebuilt them. `scene.js` now only puts the parts together, `world.js` bends and melts the paintings, and `family.js` moves the portraits. Don't edit these three files. Tell Aurore if something looks wrong in them.
 

@@ -23,10 +23,13 @@ window.BadTripPictures = {
     { id: 'kid-06', child: 'img/kids/kid-06-child.webp', good: 'img/kids/kid-06-good.webp', bad: 'img/kids/kid-06-bad.webp' }
   ],
   dogs: [
-    'img/dogs/dog-01.webp'
+    'img/dogs/dog-01.webp',
+    'img/dogs/dog-02.webp'
   ],
   cats: [
-    'img/cats/cat-01.webp'
+    'img/cats/cat-01.webp',
+    'img/cats/cat-02.webp',
+    'img/cats/cat-03.webp'
   ],
   worlds: {
     1: ['img/worlds/cubicle-1.webp'],
@@ -40,12 +43,7 @@ window.BadTripPictures = {
     3: ['img/her/her-3-01.webp'],
     4: ['img/her/her-4-01.webp']
   },
-  sky: [
-    'img/sky/sky-01.webp',
-    'img/sky/sky-02.webp',
-    'img/sky/sky-03.webp',
-    'img/sky/sky-04.webp'
-  ],
+  sky: [], // sky-01 to sky-04 come back here once they are painted
   death: [
     'img/death/death-01.webp'
   ],

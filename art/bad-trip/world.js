@@ -197,7 +197,7 @@
         if (drifter.x < -edge) drifter.x = WIDTH + edge;
         if (!isLoaded(drifter.image)) continue;
         screen.save();
-        screen.globalAlpha = 0.75;
+        screen.globalAlpha = 0.9 * clamp(madness, 0, 1); // nothing floats in an ordinary office
         // They float on the same waves as the sky behind them.
         screen.translate(drifter.x + rowShift(drifter.y), drifter.y + 12 * Math.sin(flow * 0.8 + index * 2));
         screen.rotate(drifter.turn);
