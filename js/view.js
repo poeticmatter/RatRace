@@ -73,6 +73,7 @@ globalThis.RatRaceView = (() => {
   // ---- The totals ----
   function showTotals({ dollars, income, boost }) {
     $('cash').textContent = money(dollars);
+    $('cash').classList.toggle('loss', dollars < 0);
     $('income').textContent = income ? signedMoney(income) : '';
     $('boost').textContent = boost ? signedSeconds(boost, 2) : '';
     $('income').classList.toggle('loss', income < 0);
