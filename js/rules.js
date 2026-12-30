@@ -22,11 +22,12 @@ globalThis.RatRaceRules = (() => {
     { id: 'cap', label: 'Most time you can hold', value: 10, min: 10, max: 30, step: 1, format: value => value + 's' },
     { id: 'fade', label: 'Time rewards shrink per pick', value: 2, min: 0, max: 6, step: .5, format: percent },
     { id: 'rush', label: 'How much time ordinary choices cost', value: 100, min: 0, max: 300, step: 25, format: percent },
-    { id: 'timeprice', label: 'What a choice of only time costs in money', value: 100, min: 0, max: 300, step: 25, format: percent },
+    { id: 'living', label: 'Basic expenses per pick at the start', value: 14, min: 0, max: 60, step: 1, format: value => '$' + value },
+    { id: 'lifestyle', label: 'Expenses per pick, as a share of the most money ever had', value: 2, min: 0, max: 10, step: .5, format: percent },
     { id: 'grow', label: 'Money grows per second lived', value: 7, min: 0, max: 15, step: 1, format: percent },
     { id: 'trap', label: 'How often one button is a trap', value: 0, min: 0, max: 60, step: 5, format: percent },
     { id: 'ring', label: 'How often a ring is offered when single', value: 15, min: 0, max: 100, step: 5, format: percent },
-    { id: 'stale', label: 'A spouse\'s time boost shrinks per pick', value: 5, min: 0, max: 20, step: 1, format: percent },
+    { id: 'stale', label: 'A spouse\'s effect on time shrinks per pick', value: 5, min: 0, max: 20, step: 1, format: percent },
     { id: 'divorce', label: 'How often divorce comes up in a marriage', value: 6, min: 0, max: 50, step: 1, format: percent },
     { id: 'baby', label: 'How often a baby is offered to newlyweds', value: 30, min: 0, max: 100, step: 5, format: percent },
     { id: 'babydrop', label: 'Each baby with a spouse makes the next rarer by', value: 50, min: 0, max: 100, step: 5, format: percent },
@@ -35,10 +36,10 @@ globalThis.RatRaceRules = (() => {
     { id: 'goodkid', label: 'How often a child turns out well', value: 60, min: 0, max: 100, step: 5, format: percent },
     { id: 'dependent', label: 'How often a grown child still costs money', value: 35, min: 0, max: 100, step: 5, format: percent },
     { id: 'pet', label: 'How often a dog or cat is offered', value: 5, min: 0, max: 50, step: 1, format: percent },
-    { id: 'warm', label: 'How much time family gives or takes', value: 100, min: 0, max: 300, step: 25, format: percent },
-    { id: 'upkeep', label: 'What family costs', value: 100, min: 0, max: 300, step: 25, format: percent },
+    { id: 'warm', label: 'How much family raises the stakes of time', value: 100, min: 0, max: 300, step: 25, format: percent },
+    { id: 'upkeep', label: 'What family costs', value: 60, min: 0, max: 300, step: 10, format: percent },
     { id: 'asset', label: 'How often an asset is offered', value: 40, min: 0, max: 100, step: 5, format: percent },
-    { id: 'yield', label: 'How well assets pay', value: 125, min: 25, max: 300, step: 25, format: percent },
+    { id: 'yield', label: 'How well assets pay', value: 150, min: 25, max: 300, step: 25, format: percent },
     { id: 'greed', label: 'How often big money costs a lot of time', value: 55, min: 0, max: 100, step: 5, format: percent },
   ];
   const DEFAULT_SETTINGS = Object.freeze({
@@ -76,42 +77,49 @@ globalThis.RatRaceRules = (() => {
         : Math.round(value / 100) * 100;
   const roundTenth = value => Math.round(value * 10) / 10;
 
-  // ---- Who adds how much time to every choice, in seconds ----
-  const SPOUSE_BOOST = .8; // on the wedding day; fades with each pick of the marriage
-  const CHILD_BOOST = .1;
-  const GOOD_ADULT_BOOST = .35;
-  const BAD_ADULT_BOOST = -.25;
-  const PET_BOOST = .1;
+  // ---- Family raises the stakes ----
+  // Everyone makes gains and costs of time bigger, by these shares. It wears off as a marriage gets
+  // old and as children grow.
+  const SPOUSE_STAKE = .5;      // on the wedding day
+  const CHILD_STAKE = .3;       // at birth, gone when they are grown
+  const GROWN_CHILD_STAKE = .1; // for good: on gains if they turned out well, on costs if badly
+  const PET_STAKE = .1;
 
-  /** How much time rewards have shrunk after the picks so far. */
+  /** How much time rewards have shrunk after the picks so far. Costs don't shrink, so nobody is immortal. */
   const rewardFade = run => wholePower(1 - run.settings.fade / 100, run.picks);
 
-  const spouseBoost = (run, picksMarried) =>
-    SPOUSE_BOOST * run.settings.warm / 100 * wholePower(1 - run.settings.stale / 100, picksMarried);
+  const spouseStake = (run, picksMarried) => SPOUSE_STAKE * wholePower(1 - run.settings.stale / 100, picksMarried);
 
-  /** Boosts fade with the run like any other time reward. Losses don't, so nobody is immortal. */
-  function relativeBoost(run, fullBoost) {
-    return fullBoost * run.settings.warm / 100 * (fullBoost > 0 ? rewardFade(run) : 1);
+  /** How many times bigger the family makes each gain and each cost of time right now. */
+  function familyStakes(run) {
+    const shared = (run.marriage ? spouseStake(run, run.marriage.picks) : 0)
+      + (run.family.dog + run.family.cat) * PET_STAKE
+      + run.children.reduce((total, { outcome, picks }) =>
+        outcome === null ? total + CHILD_STAKE * Math.max(0, 1 - picks / run.settings.childhood) : total, 0);
+    const grown = wanted => GROWN_CHILD_STAKE * run.children.filter(({ outcome }) => outcome === wanted).length;
+    const warmth = run.settings.warm / 100;
+    return { gain: 1 + warmth * (shared + grown('good')), cost: 1 + warmth * (shared + grown('bad')) };
   }
 
-  function childBoost(run, child) {
-    if (child.outcome === null) return relativeBoost(run, CHILD_BOOST);
-    return relativeBoost(run, child.outcome === 'good' ? GOOD_ADULT_BOOST : BAD_ADULT_BOOST);
-  }
+  // ---- Expenses ----
 
-  /** The seconds that the whole family adds to (or takes from) every choice right now. */
-  function familyBoost(run) {
-    const spouse = run.marriage ? spouseBoost(run, run.marriage.picks) : 0;
-    const pets = (run.family.dog + run.family.cat) * relativeBoost(run, PET_BOOST);
-    return run.children.reduce((total, child) => total + childBoost(run, child), spouse + pets);
+  /**
+   * What every pick adds or takes, whichever side is chosen: investments, minus the expenses.
+   * Those are what the family costs, a basic cost of living that rises like all prices, and a
+   * standard of living that follows the most money ever had and never goes down.
+   */
+  function standingMoney(run) {
+    const { living, lifestyle, grow } = run.settings;
+    const basics = living * growthAfter(grow / 100, run.lifeMs);
+    return run.income - Math.round(basics + run.mostDollars * lifestyle / 100);
   }
 
   // ---- Offers ----
-  // An option is { money, seconds, income, boost, member, leaver }:
-  // dollars now, seconds now, change in dollars per pick, change in seconds per pick, who joins, who leaves.
-  // Pairs are first made without income and family, which includeStanding then adds to both sides.
+  // An option is { money, seconds, income, stake, member, leaver }:
+  // dollars now, seconds now, change in dollars per pick, change in what the family adds to the stakes
+  // of time, who joins, who leaves. What both sides have in common, standingMoney, is not in it.
 
-  const option = parts => ({ money: 0, seconds: 0, income: 0, boost: 0, member: null, leaver: null, ...parts });
+  const option = parts => ({ money: 0, seconds: 0, income: 0, stake: 0, member: null, leaver: null, ...parts });
 
   function rollerFor(run) {
     const { settings } = run;
@@ -121,7 +129,7 @@ globalThis.RatRaceRules = (() => {
       chance: percentage => nextRandom(run) < percentage / 100,
       // By time lived, so mashing can't skip ahead to the big offers.
       money: (low, high) => roundDollars(between(low, high) * growthAfter(settings.grow / 100, run.lifeMs)),
-      gain: (low, high) => Math.max(.2, roundTenth(between(low, high) * rewardFade(run))),
+      gain: (low, high) => between(low, high) * rewardFade(run), // rounded by raiseStakes
       cost: (low, high) => -roundTenth(between(low, high) * settings.rush / 100),
     };
   }
@@ -130,22 +138,17 @@ globalThis.RatRaceRules = (() => {
   const upkeepOf = (settings, dollars) =>
     -Math.max(settings.upkeep ? 1 : 0, Math.round(dollars * settings.upkeep / 100));
 
-  /** Time isn't free, or always taking the most time would be as good as thinking. */
-  function timeOption(run, roll) {
-    return option({ money: -Math.round(roll.money(15, 35) * run.settings.timeprice / 100), seconds: roll.gain(3, 5) });
-  }
-
   /** The ordinary alternative to a special offer. Always time when she is about to die. */
   function everydayOption(run, roll, moneyChance) {
     const LIFELINE_MS = 2_000;
-    const isMoney = roll.chance(moneyChance) && run.timeLeftMs >= LIFELINE_MS;
+    const isMoney = roll.chance(moneyChance) && run.timeLeftMs >= LIFELINE_MS * familyStakes(run).cost;
     return isMoney
       ? option({ money: roll.money(25, 95), seconds: roll.cost(.2, .8) })
-      : timeOption(run, roll);
+      : option({ seconds: roll.gain(3, 5) });
   }
 
   function ringPair(run, roll, price) {
-    const ring = option({ member: 'spouse', money: -price, seconds: roll.cost(1, 2), boost: spouseBoost(run, 0) });
+    const ring = option({ member: 'spouse', money: -price, seconds: roll.cost(1, 2), stake: SPOUSE_STAKE * run.settings.warm / 100 });
     return [ring, everydayOption(run, roll, 65)];
   }
 
@@ -154,7 +157,7 @@ globalThis.RatRaceRules = (() => {
       member: 'kid',
       seconds: roll.cost(.3, .8),
       income: upkeepOf(run.settings, roll.money(60, 110) / 10),
-      boost: relativeBoost(run, CHILD_BOOST),
+      stake: CHILD_STAKE * run.settings.warm / 100,
     });
     return [baby, everydayOption(run, roll, 65)];
   }
@@ -166,7 +169,7 @@ globalThis.RatRaceRules = (() => {
       member: missing[Math.floor(nextRandom(run) * missing.length)],
       seconds: roll.cost(.2, .5),
       income: upkeepOf(run.settings, roll.money(20, 40) / 10),
-      boost: relativeBoost(run, PET_BOOST),
+      stake: PET_STAKE * run.settings.warm / 100,
     });
     return [pet, everydayOption(run, roll, 65)];
   }
@@ -180,7 +183,7 @@ globalThis.RatRaceRules = (() => {
       leaver: 'spouse',
       seconds: roll.cost(.3, 1),
       income: upkeepOf(run.settings, roll.money(60, 110) / 10),
-      boost: -spouseBoost(run, run.marriage.picks),
+      stake: -spouseStake(run, run.marriage.picks) * run.settings.warm / 100,
     });
     return [divorce, roll.chance(50)
       ? option({ seconds: -roundTenth(roll.between(2.5, 4)) })
@@ -192,7 +195,7 @@ globalThis.RatRaceRules = (() => {
     const price = roll.money(60, 160);
     const seconds = roundTenth(roll.between(.5, 2.5));
     // Bought with money when you can afford it, otherwise (or half the time) with seconds.
-    const isBoughtWithMoney = run.dollars + run.income >= price && roll.chance(50);
+    const isBoughtWithMoney = run.dollars >= price && roll.chance(50);
     const asset = isBoughtWithMoney
       ? option({ money: -price, seconds: roll.cost(.2, .6), income: income(price / roll.between(7, 14)) })
       : option({ seconds: -seconds, income: income(seconds * roll.money(60, 110) / 12) });
@@ -205,9 +208,9 @@ globalThis.RatRaceRules = (() => {
     return [bigMoney, everydayOption(run, roll, 35)];
   }
 
-  function plainPair(run, roll) {
+  function plainPair(roll) {
     return roll.chance(70)
-      ? [option({ money: roll.money(20, 90), seconds: roll.cost(.2, .8) }), timeOption(run, roll)]
+      ? [option({ money: roll.money(20, 90), seconds: roll.cost(.2, .8) }), option({ seconds: roll.gain(3, 5) })]
       : [option({ money: roll.money(50, 90), seconds: roll.cost(.6, 1.4) }), option({ money: roll.money(10, 30), seconds: roll.gain(.5, 1.5) })];
   }
 
@@ -231,10 +234,10 @@ globalThis.RatRaceRules = (() => {
     const SAFE_DIVORCE_MS = 3_000; // both sides cost time, so never when she is nearly dead
     const { settings, marriage, family } = run;
     if (marriage) {
-      if (run.timeLeftMs >= SAFE_DIVORCE_MS && roll.chance(settings.divorce)) return divorcePair(run, roll);
+      if (run.timeLeftMs >= SAFE_DIVORCE_MS * familyStakes(run).cost && roll.chance(settings.divorce)) return divorcePair(run, roll);
     } else if (roll.chance(settings.ring)) {
       const price = settings.upkeep ? roundDollars(roll.money(80, 200) * settings.upkeep / 100) : 0;
-      if (run.dollars + run.income >= price) return ringPair(run, roll, price);
+      if (run.dollars >= price) return ringPair(run, roll, price);
     }
     if (roll.chance(babyChance(run))) return babyPair(run, roll);
     if (PETS.some(pet => !family[pet]) && roll.chance(settings.pet)) return petPair(run, roll);
@@ -247,14 +250,17 @@ globalThis.RatRaceRules = (() => {
     if (pair) return pair;
     if (roll.chance(settings.asset)) return assetPair(run, roll);
     if (roll.chance(settings.greed)) return greedyPair(run, roll);
-    return plainPair(run, roll);
+    return plainPair(roll);
   }
 
-  /** Adds income and family time to an option, so the button shows exactly what a pick will do. */
-  function includeStanding(run, base) {
-    const seconds = roundTenth(base.seconds + familyBoost(run));
-    // Every choice moves the clock, so one that comes out even gives a little.
-    return { ...base, money: base.money + run.income, seconds: seconds === 0 ? .1 : seconds };
+  /** Makes the time in an option as big as the family makes it, so the button shows exactly what a pick does. */
+  function raiseStakes(run, base) {
+    const { gain, cost } = familyStakes(run);
+    const isGain = base.seconds > 0;
+    // At least a tenth, so that every choice moves the clock, but no more: a higher floor would let
+    // a fast player with a big family live forever.
+    const size = Math.max(.1, roundTenth(Math.abs(base.seconds) * (isGain ? gain : cost)));
+    return { ...base, seconds: isGain ? size : -size };
   }
 
   function dealPair(run) {
@@ -262,7 +268,8 @@ globalThis.RatRaceRules = (() => {
     const regular = regularPair(run, roll);
     const pair = roll.chance(run.settings.trap) ? trapPair(run, roll) : regular;
     const [left, right] = roll.chance(50) ? pair : pair.reverse();
-    run.pair = [includeStanding(run, left), includeStanding(run, right)];
+    run.pair = [raiseStakes(run, left), raiseStakes(run, right)];
+    run.standing = standingMoney(run);
   }
 
   // ---- A run ----
@@ -274,13 +281,15 @@ globalThis.RatRaceRules = (() => {
       timeLeftMs: START_MS,
       lifeMs: 0,
       dollars: 0,
-      income: 0,                            // dollars per pick
+      mostDollars: 0,                       // the most she ever had, which sets her standard of living
+      income: 0,                            // dollars per pick from investments, minus family and alimony
       marriage: null,                       // { picks, babies } with the current spouse
       children: [],                         // { picks, income, outcome }: income is what they cost, outcome is null until grown, then 'good' or 'bad'
       family: { spouse: 0, kid: 0, dog: 0, cat: 0 },  // how many of each she has now
       picks: 0,
       isDead: false,
       pair: null,
+      standing: 0,                          // what the next pick adds or takes, whichever side it is
     };
     dealPair(run);
     return run;
@@ -327,7 +336,9 @@ globalThis.RatRaceRules = (() => {
     const chosenMs = Math.round(chosen.seconds * 1000);
     const isFatal = run.timeLeftMs + chosenMs <= 0;
     run.picks++;
+    run.dollars += run.standing;
     if (!isFatal || run.settings.fatal) run.dollars += chosen.money;
+    run.mostDollars = Math.max(run.mostDollars, run.dollars);
     if (isFatal) {
       run.timeLeftMs = 0;
       run.isDead = true;
@@ -388,6 +399,6 @@ globalThis.RatRaceRules = (() => {
 
   return {
     KNOBS, DEFAULT_SETTINGS,
-    createRun, advanceTo, pick, replay, familyBoost, babyChance, estate, ageAtDeath, rulesFingerprint,
+    createRun, advanceTo, pick, replay, familyStakes, babyChance, estate, ageAtDeath, rulesFingerprint,
   };
 })();

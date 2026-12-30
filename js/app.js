@@ -46,7 +46,7 @@ function drawPair(bittenSide = null) {
 
 function drawStanding() {
   const { present } = session.cast;
-  View.showTotals({ dollars: run.dollars, income: run.income, boost: Rules.familyBoost(run) });
+  View.showTotals({ dollars: run.dollars, standing: run.standing });
   View.showFamily({
     ...present,
     kids: run.children.map(({ outcome, income }, index) => ({
@@ -57,10 +57,14 @@ function drawStanding() {
   });
 }
 
+/** Whether a choice would end the run right now, and still leave more than there is. */
+const isLastPick = ({ seconds, money }) => run.timeLeftMs + seconds * 1000 <= 0 && money + run.standing > 0;
+
 let heardTenths = null; // the time left that the music last heard about, in tenths of a second
 
 function drawClock() {
   View.showClock(run.timeLeftMs);
+  View.showLastPicks(run.pair.map(isLastPick));
   const tenths = Math.ceil(run.timeLeftMs / 100);
   if (tenths === heardTenths) return;
   heardTenths = tenths;

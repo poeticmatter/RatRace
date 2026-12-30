@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import '../js/rules.js';
 
-const { DEFAULT_SETTINGS, createRun, advanceTo, pick, replay, estate, familyBoost, babyChance, rulesFingerprint } = globalThis.RatRaceRules;
+const { DEFAULT_SETTINGS, createRun, advanceTo, pick, replay, estate, familyStakes, babyChance, rulesFingerprint } = globalThis.RatRaceRules;
 
 const SEEDS = Array.from({ length: 300 }, (_, index) => index * 7919 + 1);
 
@@ -63,7 +63,7 @@ test('a pick that kills still pays its money', () => {
   run.pair = [{ ...run.pair[0], money: 500, seconds: -1 }, run.pair[1]];
   pick(run, 0);
   assert.equal(run.isDead, true);
-  assert.equal(estate(run), 500);
+  assert.equal(estate(run), 500 + run.standing);
 });
 
 test('time never goes above the cap', () => {
@@ -113,30 +113,50 @@ test('every choice shows a time cost or a time boost', () => {
   }
 });
 
-test('a button shows exactly the money and time that a pick gives', () => {
+test('a pick gives exactly the time on its button, and its money after expenses', () => {
   for (const seed of SEEDS) {
     const run = createRun(seed);
     while (!run.isDead) {
-      const { dollars, timeLeftMs, pair } = run;
+      const { dollars, timeLeftMs, pair, standing } = run;
       const side = longerSide(run);
       pick(run, side);
-      assert.equal(run.dollars, dollars + pair[side].money);
+      assert.equal(run.dollars, dollars + pair[side].money + standing);
       if (!run.isDead) assert.equal(run.timeLeftMs, Math.min(10_000, timeLeftMs + Math.round(pair[side].seconds * 1000)));
       advanceTo(run, run.lifeMs + 300);
     }
   }
 });
 
-test('income is included in the price on the button', () => {
+test('expenses are the same on both sides, and are not in the buttons', () => {
   for (const seed of SEEDS) {
-    // Rich enough that income can't change what she can afford, so both are dealt the same offers.
-    const poorer = Object.assign(createRun(seed), { dollars: 1e6 });
-    const richer = Object.assign(createRun(seed), { dollars: 1e6, income: 350 });
+    const poorer = Object.assign(createRun(seed), { dollars: 1e6, mostDollars: 1e6 });
+    const richer = Object.assign(createRun(seed), { dollars: 1e6, mostDollars: 1e6, income: 350 });
     const side = longerSide(poorer);
     pick(poorer, side);
     pick(richer, side);
-    assert.deepEqual(richer.pair.map(({ money }) => money), poorer.pair.map(({ money }) => money + 350));
+    assert.deepEqual(richer.pair, poorer.pair);
+    assert.equal(richer.standing, poorer.standing + 350);
   }
+});
+
+test('expenses grow with the most money ever had, and do not shrink when it is lost', () => {
+  const standingAfterPick = money => {
+    const run = Object.assign(createRun(3), money);
+    pick(run, longerSide(run));
+    return run.standing;
+  };
+  const modest = standingAfterPick({ dollars: 100, mostDollars: 100 });
+  const rich = standingAfterPick({ dollars: 50_000, mostDollars: 50_000 });
+  const formerlyRich = standingAfterPick({ dollars: 100, mostDollars: 50_000 });
+  assert.ok(rich < modest);
+  assert.ok(Math.abs(formerlyRich - rich) <= 5);
+});
+
+test('family makes both gains and costs of time bigger', () => {
+  const alone = familyStakes(createRun(1));
+  const withDog = familyStakes(Object.assign(createRun(1), { family: { spouse: 0, kid: 0, dog: 1, cat: 0 } }));
+  assert.deepEqual(alone, { gain: 1, cost: 1 });
+  assert.ok(withDog.gain > 1 && withDog.cost > 1);
 });
 
 /** The typical estate of a player who chooses like this, picking every 0.7 seconds. */
@@ -156,8 +176,8 @@ test('always taking the most time is clearly worse than weighing time against mo
   const weighing = run => {
     const secondsLeft = run.timeLeftMs / 1000;
     const secondValue = (secondsLeft < 4 ? 120 : 60) * 1.07 ** (run.lifeMs / 1000);
-    const worth = ({ money, seconds, income, boost }) => secondsLeft + seconds <= .4 ? -1e9
-      : money + Math.min(seconds, 10 - secondsLeft) * secondValue + income * 12 + boost * 8 * secondValue;
+    const worth = ({ money, seconds, income }) => secondsLeft + seconds <= .4 ? -1e9
+      : money + Math.min(seconds, 10 - secondsLeft) * secondValue + income * 12;
     return worth(run.pair[0]) >= worth(run.pair[1]) ? 0 : 1;
   };
   assert.ok(typicalEstate(weighing) > 2 * typicalEstate(longerSide));
@@ -173,7 +193,7 @@ test('waiting earns nothing', () => {
 test('a ring costs time and money at once and nothing later', () => {
   for (const run of runsOffered(option => option.member === 'spouse')) {
     const ring = run.pair.find(option => option.member === 'spouse');
-    assert.ok(ring.money - run.income < 0);
+    assert.ok(ring.money < 0);
     assert.equal(ring.income, 0);
   }
 });
@@ -203,13 +223,13 @@ test('divorce is only offered to the married, and takes the spouse and leaves al
   }
 });
 
-test('a new marriage starts at the full boost and fades', () => {
+test('a new marriage raises the stakes of time most, and wears off', () => {
   const run = runsOffered(option => option.member === 'spouse')[0];
   pick(run, sideWith(run, option => option.member === 'spouse'));
-  const onTheWeddingDay = familyBoost({ ...run, children: [], family: { ...run.family, dog: 0, cat: 0 } });
-  const later = familyBoost({ ...run, marriage: { picks: 20, babies: 0 }, children: [], family: { ...run.family, dog: 0, cat: 0 } });
-  assert.equal(onTheWeddingDay, .8);
-  assert.ok(later < onTheWeddingDay / 2);
+  const onTheWeddingDay = familyStakes({ ...run, children: [], family: { ...run.family, dog: 0, cat: 0 } });
+  const later = familyStakes({ ...run, marriage: { picks: 20, babies: 0 }, children: [], family: { ...run.family, dog: 0, cat: 0 } });
+  assert.deepEqual(onTheWeddingDay, { gain: 1.5, cost: 1.5 });
+  assert.ok(later.gain < 1.25 && later.cost < 1.25);
 });
 
 /** A run in which one child has just grown up under these settings, and the income that pick should leave. */
@@ -228,14 +248,17 @@ function growOneChild(chances) {
   return { run, child, cost, incomeIfStillCosting };
 }
 
-test('a grown child gives or takes time, whether or not they still cost money', () => {
+test('children raise the stakes less as they grow, and then only help or only harm, whatever they cost', () => {
   for (const dependent of [0, 100]) {
     assert.equal(growOneChild({ goodkid: 100, dependent }).child.outcome, 'good');
     assert.equal(growOneChild({ goodkid: 0, dependent }).child.outcome, 'bad');
   }
-  const boostOf = outcome => familyBoost({ ...createRun(1), children: [{ picks: 8, income: 0, outcome }] });
-  assert.ok(boostOf('good') > boostOf(null));
-  assert.ok(boostOf('bad') < 0);
+  const stakesWith = child => familyStakes({ ...createRun(1), children: [{ income: 0, ...child }] });
+  const newborn = stakesWith({ picks: 0, outcome: null }), older = stakesWith({ picks: 6, outcome: null });
+  assert.ok(newborn.gain > older.gain && newborn.cost > older.cost && older.gain > 1);
+  const good = stakesWith({ picks: 8, outcome: 'good' }), bad = stakesWith({ picks: 8, outcome: 'bad' });
+  assert.ok(good.gain > 1 && good.cost === 1);
+  assert.ok(bad.cost > 1 && bad.gain === 1);
 });
 
 test('an independent grown child stops costing money, and a dependent one goes on', () => {

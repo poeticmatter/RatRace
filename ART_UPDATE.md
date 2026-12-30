@@ -179,7 +179,7 @@ Each kind of number always sits at the same height, in both mouths, in every pai
 - Row 1 shows the **actual person or pet** who would join, in a small gilded frame, so that players see who they are choosing. A wedding adds a ring to the frame. Divorce shows the current spouse in a frame that is cracked in two.
 - Rows 2 and 3 must be readable in half a second.
 
-**Totals at the top:** money, money per pick, and time per pick from the whole family. Any of them can be negative.
+**Money bar:** the money she has, and her expenses per pick. Either can be negative.
 
 **Family frames:** there is no limit on kids. Leave room for a spouse, a dog, a cat and ten kids without covering the clock, her or the buttons. Smaller and overlapping is fine.
 

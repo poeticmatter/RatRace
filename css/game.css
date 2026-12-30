@@ -27,12 +27,10 @@ button{cursor:pointer;touch-action:manipulation}
 @keyframes heartbeat{0%{scale:1}18%{scale:1.13}100%{scale:1}}
 #totals{position:absolute;z-index:24;left:64px;right:64px;top:890px;height:72px;padding:0 18px;border:3.5px solid var(--gold);border-radius:20px;background:rgb(43 18 56/.94);box-shadow:0 8px 18px rgb(20 6 28/.5);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:18px;font-variant-numeric:tabular-nums;white-space:nowrap}
 #cash{grid-column:2;font-weight:900;font-size:56px;line-height:1;letter-spacing:-2px;color:var(--money)}
-#totals p{grid-row:1;display:flex;align-items:center;gap:6px;margin:0;font-size:30px;line-height:1}
-#totals p:first-of-type{grid-column:1;justify-self:end}
-#totals p:last-of-type{grid-column:3}
+#totals p{grid-row:1;display:flex;align-items:center;gap:6px;margin:0;font-size:34px;line-height:1}
+#totals p{grid-column:3}
 #totals p img{width:32px;height:32px}
-#income{color:var(--money)}
-#boost{color:var(--family)}
+#standing{color:var(--money)}
 #mute{position:absolute;z-index:25;right:14px;top:14px;width:88px;height:88px;padding:0;border:3.5px solid var(--gold);border-radius:50%;background:var(--plum)}
 #mute img{display:block;width:46px;height:46px;margin:auto}
 
@@ -58,6 +56,10 @@ button{cursor:pointer;touch-action:manipulation}
 .row.money img{width:42px;height:42px}
 .row.income{height:34px;font-weight:700;font-size:29px;letter-spacing:-.5px;color:var(--money)}
 .row.loss,#totals .loss{color:var(--loss)}
+/* A pick that ends the run but still pays */
+.lastpick .glow{opacity:1!important;background:radial-gradient(closest-side,transparent 56%,rgb(255 205 40/.95) 88%,transparent);animation:cash-out .5s ease-in-out infinite alternate}
+.lastpick .row.money{scale:1.08}
+@keyframes cash-out{from{scale:.96}to{scale:1.05}}
 .row.income img{width:29px;height:29px}
 .row .portrait{width:56px;height:56px}
 

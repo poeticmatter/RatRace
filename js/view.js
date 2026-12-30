@@ -71,15 +71,12 @@ globalThis.RatRaceView = (() => {
   }
 
   // ---- The totals ----
-  function showTotals({ dollars, income, boost }) {
-    $('cash').textContent = money(dollars);
-    $('cash').classList.toggle('loss', dollars < 0);
-    $('income').textContent = income ? signedMoney(income) : '';
-    $('boost').textContent = boost ? signedSeconds(boost, 2) : '';
-    $('income').classList.toggle('loss', income < 0);
-    $('boost').classList.toggle('loss', boost < 0);
-    $('income').parentElement.hidden = !income;
-    $('boost').parentElement.hidden = !boost;
+  /** The money she has, and what every pick adds or takes whichever side it is: her expenses. */
+  function showTotals({ dollars, standing }) {
+    for (const [id, value, text] of [['cash', dollars, money(dollars)], ['standing', standing, signedMoney(standing)]]) {
+      $(id).textContent = text;
+      $(id).classList.toggle('loss', value < 0);
+    }
   }
 
   // ---- The mouths ----
@@ -90,9 +87,9 @@ globalThis.RatRaceView = (() => {
     if (!face) return '<div class="row who"></div>';
     const mark = option.leaver ? `<img class="crack" src="${icon('frameCrack')}" alt="">`
       : option.member === 'spouse' ? `<img class="ring" src="${icon('weddingRing')}" alt="">` : '';
-    return `<div class="row who${option.boost < 0 ? ' loss' : ''}">
+    return `<div class="row who${option.stake < 0 ? ' loss' : ''}">
       <span class="portrait${option.leaver ? ' leaving' : ''}"><img src="${pictureOf(face)}" alt="${option.leaver ? 'divorce' : option.member}">${mark}</span>
-      <img src="${icon(option.boost < 0 ? 'familyLoopCost' : 'familyLoopGain')}" alt="">${signedSeconds(option.boost, 2)}</div>`;
+      <img src="${icon(option.stake < 0 ? 'familyLoopCost' : 'familyLoopGain')}" alt="">${signed(option.stake, Math.round(Math.abs(option.stake) * 100))}%</div>`;
   }
 
   function numberRow(kind, value, text, iconName) {
@@ -136,6 +133,11 @@ globalThis.RatRaceView = (() => {
       if (side === bittenSide) mouth.bite(next);
       else mouth.show(next);
     });
+  }
+
+  /** Marks the sides that would end the run but still pay: the chance to die rich. */
+  function showLastPicks(isLastPick) {
+    ['a', 'b'].forEach((id, side) => $(id).classList.toggle('lastpick', isLastPick[side]));
   }
 
   // ---- The family ----
@@ -198,5 +200,5 @@ globalThis.RatRaceView = (() => {
   loadPageIcons();
   preloadPortraits();
 
-  return { money, newScene, showClock, showTotals, openOnPair, showFamily, bite, showDeath, showMuted };
+  return { money, newScene, showClock, showTotals, openOnPair, showLastPicks, showFamily, bite, showDeath, showMuted };
 })();

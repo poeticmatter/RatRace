@@ -54,3 +54,8 @@ Slapjam #4, theme "10 Seconds". Decisions made before 2026-12-29 are in `BRIEF.m
 - **The game got much harder, so ease the times a bit.** AURORE. Ordinary choices cost a third less time, and time choices give 3 to 5 seconds instead of 2 to 4, for slightly more money: CLAUDE, chosen by simulation so that always taking time still doesn't pay.
 - **The four cubicles and all the portraits are painted and in the game.** GEMINI. The flat sky objects are out until they are painted: CLAUDE.
 - **A finished run ended in debt without the player noticing.** AURORE. The total now turns orange below zero: CLAUDE.
+- **Every pick costs expenses, the same on both sides. They grow with the most money ever had and never shrink, because she is used to a higher standard of living. Weddings and investments cost extra.** AURORE.
+- **Family and pets make both gains and costs of time bigger, and this wears off as marriages last and children grow.** AURORE. This replaces time added to every choice, and the price on time from this afternoon.
+- **Expenses are shown once, in the money bar, and no longer in the mouths.** CLAUDE.
+- **Grown children who turned out well only make gains bigger, and badly only costs. Basic expenses also rise with age, because otherwise always taking time was the best strategy again.** CLAUDE, the first approved by AURORE, the second found in simulation.
+- **When a pick would end the run but still pay, the mouth glows gold.** CLAUDE.

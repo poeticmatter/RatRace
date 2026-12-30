@@ -24,12 +24,12 @@ The metaphor is the rat race: work gives you money, people give you life.
 - Two buttons, with **no words during play**. Numbers and symbols only.
 - Assets pay income on every pick. They are bought with money or with time.
 - Every choice shows a time cost or a time boost, always in the same place. Money and money per pick have their own fixed places too.
-- Income and family time are included in the numbers on the buttons, never added separately. With +350 income, a −500 choice shows −150.
+- **Expenses** are paid on every pick, the same on both sides, so they are shown once, in the money bar. The mouths only show what differs between the choices. Expenses follow the most money ever had, and never go down when money is lost.
 - She is always a woman. She can marry someone of any gender.
 - She can have a dog and a cat.
-- A spouse costs time and money at once and nothing later. Their time boost fades, and starts fresh with each marriage.
+- **Family raises the stakes of time:** it makes gains and costs of time bigger. This wears off as a marriage gets old and children grow. A wedding costs time and money at once.
 - Each baby with the same spouse makes the next one rarer. Divorce brings the chance back. Babies can also come when single.
-- A child costs money until it grows up. Then it gives or takes time for the rest of the run, at random. Separately, it may go on costing money. It never gives money.
+- A child adds to the expenses until it grows up, and some go on. A grown child never gives money.
 - The run ends in a tiny obituary, with a "survived by" line. Her reference line: "survived by her wife, three kids, and a dog who inherited her estate of $5000".
 
 ### How the prototype works now
@@ -40,15 +40,15 @@ The numbers are Claude's placeholders.
 |---|---|
 | Clock | Starts at 10s and can't go above 10s |
 | Money offers | Grow 7% per **second lived**, compounding |
-| Time offers | Shrink 2% per pick. A choice of only time gives 3 to 5 seconds and costs about $15 to $35, growing like the other prices |
-| Income | $ per pick, included in both buttons; can go negative |
-| 💍 Spouse | One at a time, when affordable. +0.8s per pick on the wedding day, shrinking 5% with each pick of the marriage |
-| 💔 Divorce | 6% of pairs while married, with 3 seconds or more left. A little time, alimony per pick for the rest of the run, and the spouse with their boost. Always against another loss: 2.5 to 4 seconds, or a one-off bill |
+| Time offers | 3 to 5 seconds, shrinking 2% per pick. They have no price: the expenses of the pick are the price |
+| Expenses | Every pick, on both sides: a basic $14 that grows 7% per second lived like all prices, plus 2% of the most money ever had, plus family and alimony. Investments count against them |
+| 💍 Spouse | One at a time, when affordable. Makes time gains and costs 50% bigger on the wedding day, wearing off 5% with each pick of the marriage |
+| 💔 Divorce | 6% of pairs while married, with 3 seconds or more left. A little time, and alimony in the expenses for the rest of the run. Ends what the spouse did to the stakes. Always against another loss: 2.5 to 4 seconds, or a one-off bill |
 | 👶 Babies | 30% of pairs for newlyweds, halved by each baby with that spouse. 8% when single. No limit |
-| Children | Cost $ per pick and give +0.1s for 8 picks, then grow up: 60% 😇 +0.35s per pick, 40% 😈 −0.25s per pick. Separately, 35% go on costing the same money (💸) |
-| 🐕 🐈 Pets | One dog and one cat at most. Each costs a little $ per pick and gives +0.1s per pick |
-| ↻ | "On every pick". Boosts shrink 2% per pick, losses don't, so nobody is immortal |
-| Fatal picks | A pick that takes you to zero still pays its money (switchable) |
+| Children | Add to the expenses for 8 picks. Make time gains and costs 30% bigger at birth, less and less as they grow. Then 60% turn out well (gains 10% bigger for good) and 40% badly (costs 10% bigger for good). Separately, 35% stay in the expenses |
+| 🐕 🐈 Pets | One dog and one cat at most. Each adds a little to the expenses and makes time gains and costs 10% bigger |
+| Fading | Time gains shrink 2% per pick, costs of time don't, so nobody is immortal. A gain can shrink to 0.1s; a higher floor made fast players with a big family live forever |
+| Last pick | A pick that takes you to zero still pays its money. When it would, the mouth glows gold: the chance to die rich |
 | Traps | One button is clearly bad. **Off (0%)**, on a slider |
 | Obituary | Random name, age = 20 + seconds lived, then who survived her and what they inherit |
 
@@ -58,11 +58,11 @@ Offers are drawn in this order: divorce or ring, baby, pet, asset 40%, "big mone
 
 Money used to grow per **pick**. Mashing one button then beat thinking by a wide margin, because it raced ahead to the huge late offers. Growth now follows seconds lived. Aurore's own results after the fix: about $8k mashing, $44k thinking.
 
-Income is paid per pick, which could bring this back. The guard is that money nearly always costs time. In simulation (30 December) a masher at 0.25s a pick makes about $3.9k, and a thinker about $24k at 0.5s and $11k at 0.8s.
+Expenses are paid per pick, which punishes mashing. In simulation (30 December, evening) a masher at 0.25s a pick makes about $1.0k, a newcomer who makes mistakes $1.3k at 0.8s, and a thinker $25k at 0.5s and $13k at 0.8s. Thinkers who take family make $31k and $11k, with far higher peaks and debt in 7 to 20% of runs.
 
-**Always taking the most time** was nearly as good as thinking, and the best way to play slowly, until time got a price (30 December). In simulation it now ends in debt at 0.5 to 0.8s a pick, and at 1.2s a pick it makes $2.0k against $3.3k for thinking. Check this again after every rule change; there is a test for it.
+**Always taking the most time** must stay a bad strategy; there is a test for it. It ends in debt in most runs, because the basic expenses grow with age.
 
-**Still open:** a slow thinker (1.2s a pick) makes about $3.3k, and a newcomer who makes mistakes $0.7k to $2.1k, so a masher still beats a newcomer. First-time players and judges will be slow. Re-check mashing after every rule change.
+**Still open:** at 1.2s a pick, always taking time makes $2.1k against $3.3k for thinking, so slow players notice the difference least. Re-check mashing after every rule change.
 
 ## Next, in order
 
