@@ -1,0 +1,70 @@
+/*
+ * Rat Race (Direction 5: Bad Trip) — Asset Manifest
+ * Plain script (not an ES module) so it works when opened by double-clicking (file://).
+ * All paths are relative to art/bad-trip/.
+ */
+window.BadTripPictures = {
+  spouses: [
+    { id: 'spouse-01', word: 'wife',    file: 'img/spouses/spouse-01.webp', note: 'Cloud hair & crescent moon' },
+    { id: 'spouse-02', word: 'husband', file: 'img/spouses/spouse-02.webp', note: 'Luna moth bow tie' },
+    { id: 'spouse-03', word: 'spouse',  file: 'img/spouses/spouse-03.webp', note: 'Hearing aid, freckles, cloud collar' },
+    { id: 'spouse-04', word: 'wife',    file: 'img/spouses/spouse-04.webp', note: 'Starry headscarf, forehead door' },
+    { id: 'spouse-05', word: 'wife',    file: 'img/spouses/spouse-05.webp', note: 'Silver locs, fish in glasses' },
+    { id: 'spouse-06', word: 'husband', file: 'img/spouses/spouse-06.webp', note: 'Beard, wheelchair, shoulder bird' },
+    { id: 'spouse-07', word: 'husband', file: 'img/spouses/spouse-07.webp', note: 'Glasses, golden key crown' },
+    { id: 'spouse-08', word: 'spouse',  file: 'img/spouses/spouse-08.webp', note: 'Red curls, freckles, moon earrings' }
+  ],
+  kids: [
+    { id: 'kid-01', child: 'img/kids/kid-01-child.webp', good: 'img/kids/kid-01-good.webp', bad: 'img/kids/kid-01-bad.webp' },
+    { id: 'kid-02', child: 'img/kids/kid-02-child.webp', good: 'img/kids/kid-02-good.webp', bad: 'img/kids/kid-02-bad.webp' },
+    { id: 'kid-03', child: 'img/kids/kid-03-child.webp', good: 'img/kids/kid-03-good.webp', bad: 'img/kids/kid-03-bad.webp' },
+    { id: 'kid-04', child: 'img/kids/kid-04-child.webp', good: 'img/kids/kid-04-good.webp', bad: 'img/kids/kid-04-bad.webp' },
+    { id: 'kid-05', child: 'img/kids/kid-05-child.webp', good: 'img/kids/kid-05-good.webp', bad: 'img/kids/kid-05-bad.webp' },
+    { id: 'kid-06', child: 'img/kids/kid-06-child.webp', good: 'img/kids/kid-06-good.webp', bad: 'img/kids/kid-06-bad.webp' }
+  ],
+  dogs: [
+    'img/dogs/dog-01.webp'
+  ],
+  cats: [
+    'img/cats/cat-01.webp'
+  ],
+  worlds: {
+    1: ['img/worlds/world-1-01.webp'],
+    2: ['img/worlds/world-2-01.webp'],
+    3: ['img/worlds/world-3-01.webp'],
+    4: ['img/worlds/world-4-01.webp']
+  },
+  her: {
+    1: ['img/her/her-1-01.webp'],
+    2: ['img/her/her-2-01.webp'],
+    3: ['img/her/her-3-01.webp'],
+    4: ['img/her/her-4-01.webp']
+  },
+  sky: [
+    'img/sky/sky-01.webp',
+    'img/sky/sky-02.webp',
+    'img/sky/sky-03.webp',
+    'img/sky/sky-04.webp'
+  ],
+  death: [
+    'img/death/death-01.webp'
+  ],
+  icons: {
+    coinGain:       'img/icons/coin-gain.svg',
+    coinCost:       'img/icons/coin-cost.svg',
+    incomeGain:     'img/icons/income-gain.svg',
+    incomeCost:     'img/icons/income-cost.svg',
+    timeGain:       'img/icons/time-gain.svg',
+    timeCost:       'img/icons/time-cost.svg',
+    familyLoopGain: 'img/icons/family-loop-gain.svg',
+    familyLoopCost: 'img/icons/family-loop-cost.svg',
+    tailLoopMoney:  'img/icons/tail-loop-money.svg',
+    tailLoopTime:   'img/icons/tail-loop-time.svg',
+    weddingRing:    'img/icons/wedding-ring.svg',
+    frameCrack:     'img/icons/frame-crack.svg',
+    stillCostsHand: 'img/icons/still-costs-hand.svg',
+    soundOn:        'img/icons/sound-on.svg',
+    soundOff:       'img/icons/sound-off.svg',
+    mouthLips:      'img/icons/mouth-lips.svg'
+  }
+};

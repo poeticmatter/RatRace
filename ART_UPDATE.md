@@ -8,6 +8,25 @@ The style, colours and scene are in `ART_OPTIONS.md`, section 5. Where that file
 
 **Don't edit** anything outside `art/bad-trip/`. To see the rules working, open the main `index.html`. Its look is a placeholder, but its button layout is the one to follow.
 
+## Do this next (30 December)
+
+The first delivery is now in the real game: open the main `index.html`. It uses your `pictures.js`, `scene.js` and `music.js` directly, so anything you improve appears there. **Keep every file name and function as it is.**
+
+The scene, the mouths, the clock and the cubicle are right. In this order:
+
+1. **Repaint 22 of the 27 portraits.** They are flat cartoon avatars drawn with code, all with the same head. They must be **paintings, made with your image generator**, in the same oil style as `spouse-01`, `kid-01-child`, `kid-02-child`, `kid-03-child` and `dog-01`, which are right. Replace, under the same names:
+   - `spouse-02` to `spouse-08`
+   - `kid-01`, `kid-02` and `kid-03`: `-good` and `-bad`, recognisably the same person as the painted child
+   - `kid-04`, `kid-05` and `kid-06`: all three ages. The child must look like a small child, not a small adult
+   - `cat-01`
+   
+   Keep the ideas: the moth bow tie, the door in the forehead, the fish in the glasses, the clock being eaten. Don't draw any picture of a person or animal with shapes or code. If you can't paint them all, deliver fewer and take the rest out of `pictures.js`. **Six good paintings are better than twenty avatars.**
+2. **Repaint `sky-01` to `sky-04`** the same way. They are flat drawings too.
+3. **Crop `kid-03-child`** so that only the child is in the picture. Half of another person's face is showing.
+4. **Smooth the melting** in `scene.js`. Each strip moves by its own random amount, so under 5 seconds the picture looks cut into blocks, like a broken video. Neighbouring strips should move almost alike, in slow waves, with more and thinner strips. The same goes for the seam across the picture at 40% of its height.
+5. **Smooth her change of stage.** Halfway through she looks like two see-through ghosts. Keep one of the two solid while the other dissolves over it.
+6. Then carry on with "Then" in section 8. New portraits first.
+
 ## 1. Make many variations
 
 People play this game again and again, a minute at a time. It should never look quite the same twice.

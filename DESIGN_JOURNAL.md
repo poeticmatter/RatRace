@@ -32,3 +32,10 @@ Slapjam #4, theme "10 Seconds". Decisions made before 2026-12-29 are in `BRIEF.m
 - **The cat works exactly like the dog, and she can have one of each. A marriage is called wife, husband or spouse at random.** CLAUDE.
 - **Aurore has no more capacity to playtest, so these are the last planned rule changes.** CLAUDE's reading, for Aurore to correct.
 - **Children can be any gender too, including boys.** AURORE.
+
+## 2026-12-30
+
+- **The game now has the Bad Trip look and music, using Gemini's files directly.** GEMINI made the art, scene and music. CLAUDE built them into the game.
+- **The obituary's wife, husband or spouse now matches the person in the portrait.** CLAUDE.
+- **A child is always offered as a baby, and nobody is offered twice until everyone has been seen.** CLAUDE.
+- **Most portraits were flat avatars, so Gemini is asked to paint them.** CLAUDE, checking Gemini's delivery.

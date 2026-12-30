@@ -1,92 +1,64 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8">
-<title>Rat Race numbers test</title>
-<meta name="claude:search" content="A bare prototype of a push-your-luck browser game. The player has ten seconds on a running clock and keeps picking one of two buttons that trade money, time and assets that pay income on every pick, and build a family that changes how much time each pick gives. Each run ends in a one-line obituary. Bold yellow, ink and pink portrait layout with a big countdown, plus sliders for tuning the numbers.">
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Rat Race</title>
+<meta name="description" content="You have ten seconds to live. Two choices at a time, trade money, time and family, and see what you leave behind.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;900&display=swap" rel="stylesheet">
-<style>
-:root{color-scheme:light;--ink:#191320;--sun:#ffd23f;--pink:#ff5d8f;--paper:#fff8e7}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--sun);color:var(--ink);font:500 16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
-button,input{font:inherit;color:inherit}
-button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style></head><body>
-<style>
-#game{position:relative;isolation:isolate;max-width:480px;margin:auto;height:min(100svh,800px);min-height:520px;padding:16px;display:flex;flex-direction:column;overflow:hidden;user-select:none;-webkit-user-select:none}
-#fill{position:absolute;z-index:-1;left:0;right:0;bottom:0;height:100%;background:var(--paper);transform-origin:bottom}
-#game.low #fill{background:var(--pink)}
-.top{display:flex;justify-content:space-between;align-items:center}
-#mute,#openboard{min-height:44px;padding:0 14px;border:2px solid var(--ink);border-radius:22px;background:none}
-.mid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
-#clock{font-weight:900;font-size:clamp(96px,32vw,150px);line-height:1;font-variant-numeric:tabular-nums}
-#cash{font-weight:900;font-size:44px;line-height:1.2;font-variant-numeric:tabular-nums}
-#inc{font-weight:700;font-size:20px;min-height:1.5em;font-variant-numeric:tabular-nums}
-#fam{font-size:26px;line-height:1.3;min-height:1.3em}
-#obit{display:none;max-width:24ch;font-size:22px;line-height:1.35}
-#obit strong{display:block;font-weight:900;font-size:32px;line-height:1.1;margin-bottom:12px}
-.over #obit{display:block}.over :is(#clock,#cash,#inc,#fam){display:none}
-#cash.pop{animation:pop .18s}
-@keyframes pop{40%{transform:scale(1.22)}}
-#note{min-height:3em;margin:8px 0 0;max-width:34ch}
-.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;height:36%}
-.pair button{border:0;border-radius:24px;background:var(--ink);color:#fff;padding:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
-.pair button:active{transform:scale(.96)}
-.pair b{height:1.15em;font-weight:900;font-size:clamp(26px,8.6vw,40px);line-height:1.15;white-space:nowrap;font-variant-numeric:tabular-nums}
-.pair .who small{margin-left:4px;font-size:.55em;vertical-align:middle}
-.pair b:last-child{font-size:clamp(20px,6.4vw,30px)}
-.pair .m{color:var(--sun)}.pair .t{color:#8be9ff}.pair .i{color:#8dffa8}.pair .bad{color:#ff9dbb}
-#again{display:none;height:36%;border:0;border-radius:24px;background:var(--ink);color:#fff;font-weight:900;font-size:32px}
-#again:disabled{opacity:.45}
-.playing #openboard{visibility:hidden}
-.over #note{min-height:0}
-#place{margin:8px 0 0;font-weight:700}#place:empty{display:none}
-#sign{display:flex;gap:8px;margin-top:8px}#sign[hidden]{display:none}
-#sign input{width:5em;min-height:44px;border:2px solid var(--ink);border-radius:12px;background:#fff;text-align:center;font-weight:900;text-transform:uppercase}
-#sign button,#closeboard{min-height:44px;padding:0 18px;border:0;border-radius:22px;background:var(--ink);color:#fff}
-#board{width:min(448px,calc(100vw - 32px));max-height:min(85svh,700px);padding:20px;border:3px solid var(--ink);border-radius:24px;background:var(--paper);color:var(--ink)}
-#board::backdrop{background:rgb(25 19 32/.7)}
-#board header{display:flex;justify-content:space-between;align-items:center}
-#board h2{margin:0;font-size:28px;font-weight:900}
-#entries{list-style:none;margin:12px 0 0;padding:0}
-#entries li{display:grid;grid-template-columns:2.2em 1fr auto;gap:8px;padding:8px;border-top:1px solid var(--ink)}
-#entries .you{background:var(--sun)}
-#entries .rank,#entries .left{font-weight:900;font-variant-numeric:tabular-nums}
-.over .pair{display:none}.over #again{display:block}
-</style>
-<main id="game">
-<div id="fill"></div>
-<div class="top"><span id="runs">Run 1</span><span><button id="openboard">Leaderboard</button> <button id="mute" aria-pressed="false">Sound on</button></span></div>
-<div class="mid"><div id="clock">10.0</div><div id="cash">$0</div><div id="inc"></div><div id="fam"></div><div id="obit" role="status"></div><p id="note">The clock starts on your first pick. Get as much money as you can before it hits zero.</p><p id="place" role="status"></p><form id="sign" hidden><input id="initials" maxlength="3" required autocomplete="off" autocapitalize="characters" aria-label="Your three initials"><button>Sign</button></form></div>
-<div class="pair"><button id="a"></button><button id="b"></button></div>
-<button id="again">Again</button>
-</main>
+<link rel="stylesheet" href="css/game.css">
+</head>
+<body>
+<main id="screen"><div id="stage">
+  <div id="scene"></div>
+  <div id="totals">
+    <div id="cash">$0</div>
+    <p hidden><img src="art/bad-trip/img/icons/tail-loop-money.svg" alt="Every pick"><span id="income"></span></p>
+    <p hidden><img src="art/bad-trip/img/icons/tail-loop-time.svg" alt="Every pick"><span id="boost"></span></p>
+  </div>
+  <div id="dial">
+    <svg viewBox="0 0 326 326" aria-hidden="true">
+      <circle cx="163" cy="163" r="156" fill="#b88732" stroke="#2b1238" stroke-width="4.5"/>
+      <circle cx="163" cy="163" r="145" fill="#f1e6d0" fill-opacity=".92" stroke="#5e3e14" stroke-width="2.5"/>
+      <circle cx="163" cy="163" r="95" fill="#fbf6ea" fill-opacity=".8" stroke="#b69658" stroke-width="2.5"/>
+      <g id="eyes"></g>
+    </svg>
+    <div id="clock">10.0</div>
+  </div>
+  <button id="mute" aria-pressed="false" aria-label="Mute"><img src="art/bad-trip/img/icons/sound-on.svg" alt=""></button>
+  <div id="intro" hidden><p id="note"></p><button class="openboard">Leaderboard</button></div>
+  <div id="mouths">
+    <button id="a"><img class="lips" src="art/bad-trip/img/icons/mouth-lips.svg" alt=""><span class="inside"></span><span class="jaw"></span></button>
+    <button id="b"><img class="lips" src="art/bad-trip/img/icons/mouth-lips.svg" alt=""><span class="inside"></span><span class="jaw"></span></button>
+  </div>
+  <section id="dead" hidden>
+    <div id="desk"><img id="cubicle" alt="An empty office cubicle with a small rat on the desk"><div id="photos"></div></div>
+    <article id="memo" role="status"><h1 id="name"></h1><p id="obituary"></p></article>
+    <p id="summary"></p>
+    <p id="place" role="status"></p>
+    <form id="sign" hidden><input id="initials" maxlength="3" required autocomplete="off" autocapitalize="characters" aria-label="Your three initials"><button>Sign</button></form>
+    <div class="actions"><button id="again">Again</button><button class="openboard">Leaderboard</button></div>
+  </section>
+</div></main>
 <dialog id="board" aria-labelledby="boardtitle">
-<header><h2 id="boardtitle">Leaderboard</h2><button id="closeboard">Close</button></header>
-<p id="boardnote" role="status"></p><ol id="entries"></ol>
+  <header><h2 id="boardtitle">Leaderboard</h2><button id="closeboard">Close</button></header>
+  <p id="boardnote" role="status"></p><ol id="entries"></ol>
 </dialog>
-<style>
-#tune{background:var(--ink);color:#fff;padding:24px 16px 40px}
-#tune>div{max-width:448px;margin:auto}
-#tune h2{font-size:24px;margin:0 0 4px}
-#tune p{margin:0 0 16px}
-#tune label{display:block;margin-top:16px}
-#tune output{float:right;font-weight:700;color:var(--sun)}
-#tune input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--sun)}
-#tune .check{display:flex;gap:12px;align-items:center;min-height:44px}
-#tune .check input{width:24px;height:24px;accent-color:var(--sun)}
-#reset{margin-top:20px;min-height:44px;padding:0 20px;border:2px solid #fff;border-radius:22px;background:none}
-#tune :focus-visible{outline-color:var(--sun)}
-</style>
-<section id="tune"><div>
-<h2>Tuning</h2><p>Changes apply from the next run.</p>
-<div id="knobs"></div>
-<label class="check"><input type="checkbox" id="fatal"> A pick that kills you still pays</label>
-<button id="reset">Reset numbers</button>
-</div></section>
+<section id="tune" hidden>
+  <h2>Tuning</h2><p>Changes apply from the next run. Runs with changed numbers are not ranked.</p>
+  <div id="knobs"></div>
+  <label><input type="checkbox" id="fatal"> A pick that kills you still pays</label>
+  <button id="reset">Reset numbers</button>
+</section>
+<script src="art/bad-trip/pictures.js"></script>
+<script src="art/bad-trip/scene.js"></script>
+<script src="art/bad-trip/music.js"></script>
 <script src="js/rules.js"></script>
 <script src="js/obituary.js"></script>
 <script src="js/leaderboard.js"></script>
+<script src="js/cast.js"></script>
+<script src="js/view.js"></script>
+<script src="js/board.js"></script>
+<script src="js/tuning.js"></script>
 <script src="js/app.js"></script>
-</body></html>
+</body>
+</html>

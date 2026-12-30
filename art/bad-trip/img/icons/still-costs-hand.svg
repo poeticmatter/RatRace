@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 56">
+  <!-- Surreal painted open palm sticking out of a grown child's picture frame asking for money -->
+  <path d="M4 34 C14 34 20 26 28 24 L42 14 C46 11 50 15 47 19 L38 26 L54 22 C59 21 60 27 55 29 L41 33 L56 34 C60 35 59 41 54 41 L39 40 L48 45 C51 47 48 52 44 50 L28 45 C18 44 12 46 4 44 Z" fill="#F2DEC4" stroke="#2B1238" stroke-width="3.2" stroke-linejoin="round"/>
+  <!-- Small golden coin glint floating above open palm -->
+  <circle cx="38" cy="10" r="6.5" fill="#FFE04A" stroke="#2B1238" stroke-width="2.2"/>
+  <path d="M38 6.5 V13.5" stroke="#2B1238" stroke-width="1.8" stroke-linecap="round"/>
+</svg>

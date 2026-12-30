@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="ig" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFF6B3"/>
+      <stop offset="52%" stop-color="#FFE04A"/>
+      <stop offset="100%" stop-color="#BD8A12"/>
+    </linearGradient>
+  </defs>
+  <!-- Tail circle marking "on every pick" -->
+  <path d="M58 33 A26 26 0 1 1 48 11" fill="none" stroke="#FFE04A" stroke-width="3.4" stroke-linecap="round"/>
+  <polygon points="58,4 57,19 44,14" fill="#FFE04A"/>
+  <!-- Brass tap dripping coin inside loop -->
+  <rect x="13" y="25" width="5" height="14" rx="2" fill="#BD8A12"/>
+  <path d="M17 28 H35 C42 28 46 31 46 37 V40 H38 V37 C38 35 36 34 33 34 H17 Z" fill="url(#ig)" stroke="#5E3E06" stroke-width="1.6"/>
+  <path d="M21 20 C25 17 34 17 38 20 C36 23 32 23 29 23 C26 23 23 23 21 20 Z" fill="url(#ig)"/>
+  <rect x="27" y="22" width="4" height="6" fill="#D4A419"/>
+  <path d="M42 41 C45 45 47 47 47 50 A5 5 0 1 1 37 50 C37 47 39 45 42 41 Z" fill="url(#ig)"/>
+</svg>

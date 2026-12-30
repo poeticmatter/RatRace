@@ -1,6 +1,6 @@
 # Rat Race (working title): brief for Claude Code
 
-A two-button push-your-luck game for Slapjam #4. The theme is **10 Seconds**. `index.html` is a working prototype: the rules are fun, the look is a placeholder.
+A two-button push-your-luck game for Slapjam #4. The theme is **10 Seconds**. `index.html` is the game, in the Bad Trip look.
 
 **Deadline: Thursday 31 December 2026, 17:00 Israel time (15:00 UTC).** Builds can't be changed after that, not even for a game-breaking bug.
 
@@ -9,7 +9,7 @@ A two-button push-your-luck game for Slapjam #4. The theme is **10 Seconds**. `i
 - Aurore is the designer. Rules, numbers, names and all obituary text are her decisions. Suggest and ask; don't change them on your own.
 - Make one rule change at a time, so she can feel what each one does.
 - She plays before anything gets rebalanced. Simulations are fine for diagnosing a problem she has found, not for driving the design.
-- Keep every tunable number in one place with a slider, as it is now (`js/rules.js`). Hide the panel in the jam build.
+- Keep every tunable number in one place with a slider, as it is now (`js/rules.js`). The panel only shows when the address ends in `#tune`.
 - Keep `DESIGN_JOURNAL.md`, noting who made each decision (Aurore or Claude).
 
 ## The game
@@ -65,7 +65,7 @@ Income is paid per pick, which could bring this back. The guard is that money ne
 ## Next, in order
 
 1. **Freeze the rules** by midday on Wednesday 30 December.
-2. **Look and sound.** Aurore chose **Bad Trip**. Gemini makes the art from `ART_UPDATE.md`. The current yellow, the emoji and the beeps are all placeholders.
+2. **Look and sound.** Aurore chose **Bad Trip**. Gemini makes the art and music in `art/bad-trip/` from `ART_UPDATE.md`, and the game uses those files directly. `js/view.js` draws the screen, and `js/cast.js` picks the faces. Many portraits are still flat placeholders.
 3. **Obituary text.** She writes it. The planned addition is one line about how the person lived, chosen by play style (greedy, cautious, asset hoarder, broke and so on). Set up the slots and the play-style tracking, and leave the lines to her. The names and the "Survived by no one", "went unclaimed" and "debts" lines are placeholders too.
 4. **Watch a new player.** Is ↻ understood without help? Do they press Again unprompted?
 5. **Package and upload,** with hours to spare.
@@ -76,7 +76,7 @@ Raised but not decided: debt, a "retire" exit you can buy with a rising price, l
 
 - Mobile portrait, aimed at 720×1280, with touch controls. Keep keyboard support for desktop.
 - Runs in the browser on itch.io: an HTML5 `.zip` with `index.html` at the top level.
-- Bundle the font. The prototype loads Rubik from Google Fonts.
+- Fonts, pictures and music are bundled. Nothing loads from the web except the leaderboard.
 - Buttons respond on press, not on release. Keep that.
 - "Again" is always one tap away, and the obituary stays at two or three lines. It has a half-second lock so a last frantic tap doesn't skip it.
 - The protagonist is always a woman. Spouses and children can be any gender.
@@ -85,8 +85,8 @@ Raised but not decided: debt, a "retire" exit you can buy with a rising price, l
 
 ## Before uploading
 
-- [ ] Tuning panel hidden
-- [ ] No network requests except the leaderboard
+- [x] Tuning panel hidden
+- [x] No network requests except the leaderboard
 - [ ] Leaderboard server deployed with the final rules (see `LEADERBOARD.md`), and a real run appears on it
 - [ ] Mashing still loses to thinking
 - [ ] Sound starts on a phone after the first tap, and mute works
