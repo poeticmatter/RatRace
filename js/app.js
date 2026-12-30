@@ -10,7 +10,7 @@ const Music = globalThis.BadTripMusic;
 const Watch = globalThis.RatRaceWatch;
 const $ = id => document.getElementById(id);
 
-const LONGEST_WAIT_FOR_TICKET_MS = 1500;
+const LONGEST_WAIT_FOR_TICKET_MS = 5000; // a sleeping server needs about two seconds
 const AGAIN_LOCK_MS = 500; // so a last frantic tap doesn't skip the obituary
 const FIRST_RUN_NOTE = 'The clock starts on your first pick. Get as much money as you can before it hits zero.';
 const LATER_RUN_NOTE = 'The clock starts on your first pick.';
@@ -40,7 +40,7 @@ function describeEntry({ seed, lifeMs, spouses, kids, dogs }) {
 /** Shows the current pair. After a pick, the mouth on `bittenSide` bites before it shows its half. */
 function drawPair(bittenSide = null) {
   session.faces = run.pair.map(option => session.cast.faceFor(option));
-  if (bittenSide === null) View.showPair(run.pair, session.faces);
+  if (bittenSide === null) View.openOnPair(run.pair, session.faces);
   else View.bite(bittenSide, run.pair, session.faces);
 }
 
@@ -70,24 +70,30 @@ function drawClock() {
 // ---- A run ----
 const lifeMsNow = () => Math.floor(performance.now() - session.startedAt);
 
+/** Deals the first pair. From here on, what the player sees only changes when they pick. */
 function dealRun() {
   const ticket = tuning.isChanged() || Watch.isOn ? null : leaderboard.takeTicket();
   const seed = ticket?.seed ?? crypto.getRandomValues(new Uint32Array(1))[0];
   run = Rules.createRun(seed, tuning.current());
   const cast = globalThis.RatRaceCast.create(globalThis.BadTripPictures);
   session = { seed, ticket, startedAt: 0, picks: [], isRunning: false, cast, faces: [] };
-  View.newScene();
   drawPair();
   drawStanding();
   drawClock();
 }
 
-function fresh() {
-  dealRun();
+/** Everything but the choices: a new scene, a full clock and the note. */
+function setUpRun() {
+  View.newScene();
   runCount++;
   board.clear();
   $('note').textContent = (runCount === 1 ? FIRST_RUN_NOTE : LATER_RUN_NOTE) + (best ? ` Your best is ${View.money(best)}.` : '');
   $('intro').hidden = false;
+}
+
+function fresh() {
+  setUpRun();
+  dealRun();
 }
 
 function begin() {
@@ -172,23 +178,17 @@ addEventListener('keydown', event => {
   }
 });
 
-/** Deals the untouched first run again if its ticket came too late, so that it can still be ranked. */
-function adoptLateTicket() {
-  const isUntouched = run && !session.isRunning && !run.isDead;
-  if (isUntouched && !session.ticket) dealRun();
-}
-
-/** The seed decides the first pair, so wait briefly for a ticket before dealing it. */
-function dealFirstRankedRun() {
-  const wait = new Promise(resolve => setTimeout(resolve, LONGEST_WAIT_FOR_TICKET_MS));
-  const firstTickets = leaderboard.fetchTickets();
-  Promise.race([firstTickets, wait]).then(fresh);
-  firstTickets.then(adoptLateTicket);
+/** The server's ticket decides the first pair, so the mouths stay shut until it is here, or not coming. */
+async function startFirstRun() {
+  setUpRun();
+  const longEnough = new Promise(resolve => setTimeout(resolve, LONGEST_WAIT_FOR_TICKET_MS));
+  await Promise.race([leaderboard.fetchTickets(), longEnough]);
+  dealRun();
 }
 
 requestAnimationFrame(frame);
 if (Watch.isOn) {
   fresh();
   Watch.start({ getRun: () => run, choose, restart: fresh });
-} else dealFirstRankedRun();
+} else startFirstRun();
 }

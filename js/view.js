@@ -6,6 +6,7 @@ globalThis.RatRaceView = (() => {
   const STAGE_WIDTH = 720;
   const STAGE_HEIGHT = 1280;
   const CLOCK_EYES = 10;
+  const FULL_CLOCK_MS = 10_000;
   const $ = id => document.getElementById(id);
   const pictures = globalThis.BadTripPictures;
   const icon = name => ART + pictures.icons[name];
@@ -30,12 +31,14 @@ globalThis.RatRaceView = (() => {
   let scene = null;
   let shownFamily = '';
 
-  /** Starts a new trip with its own random pictures. */
+  /** Starts a new trip with its own random pictures, a full clock, and the mouths shut until the first pair. */
   function newScene() {
     scene?.destroy();
     scene = globalThis.BadTripScene.create($('scene'), { basePath: ART });
     shownFamily = '';
     $('dead').hidden = true;
+    showClock(FULL_CLOCK_MS);
+    mouths.forEach(mouth => mouth.shut());
   }
 
   // ---- The clock ----
@@ -103,8 +106,9 @@ globalThis.RatRaceView = (() => {
     frames: pictures.mouth?.bite.map(file => ART + file),
   }));
 
-  function showPair(pair, faces) {
-    mouths.forEach((mouth, side) => mouth.show(choice(pair[side], faces[side])));
+  /** Opens the mouths on the first pair of a run. */
+  function openOnPair(pair, faces) {
+    mouths.forEach((mouth, side) => mouth.open(choice(pair[side], faces[side])));
   }
 
   /** Bites the choice on one side. That mouth opens on the next pair; the other shows it at once. */
@@ -177,5 +181,5 @@ globalThis.RatRaceView = (() => {
   loadPageIcons();
   preloadPortraits();
 
-  return { money, newScene, showClock, showTotals, showPair, showFamily, bite, showDeath, showMuted };
+  return { money, newScene, showClock, showTotals, openOnPair, showFamily, bite, showDeath, showMuted };
 })();

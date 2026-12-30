@@ -44,3 +44,4 @@ Slapjam #4, theme "10 Seconds". Decisions made before 2026-12-29 are in `BRIEF.m
 - **Gemini's finished music and painted mouth are in the game.** The music was too eager to catch up after a death, and played every missed note at once; the game now tells it to pick up from where it is. CLAUDE.
 - **Improve the animations made in code. The wobbly sky was good; others felt off.** AURORE.
 - **Rebuilt around the wobbly sky: each world melts off the next one and climbs back up, the wobble follows the clock softly instead of jumping at every pick, paint runs in drips, double vision and vertigo near the end, new faces fly up from the mouth, frames break in two, and children stretch like taffy.** CLAUDE, checked by filming each one frame by frame.
+- **Glitch fixed: while the game loaded, the choices appeared and then changed before the first click.** Found by AURORE. The mouths now start shut and open once, when the real choices are ready. CLAUDE.

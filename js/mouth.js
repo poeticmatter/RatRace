@@ -19,6 +19,7 @@ globalThis.RatRaceMouth = (() => {
     { frame: 7, ms: 45, opening: 'none' },  // settling
   ];
   const SHUT_FRAME = 3;
+  const SHUT_AT_MS = BITE.slice(0, SHUT_FRAME - 1).reduce((total, { ms }) => total + ms, 0);
 
   /** What shows this long after the press, and whether the new choice is in place yet. */
   function biteAt(elapsedMs) {
@@ -43,13 +44,17 @@ globalThis.RatRaceMouth = (() => {
     let isReady = false;
     let waiting = null; // the choice that appears once the mouth is shut
     let animation = 0;
+    let isShut = false;
 
     function draw({ frame, opening }) {
       context.clearRect(0, 0, canvas.width, canvas.height);
       context.drawImage(images[frame], 0, 0, canvas.width, canvas.height);
       inside.style.clipPath = opening;
     }
-    const drawAtRest = () => draw({ frame: 0, opening: 'none' });
+    /** The mouth when nothing is moving: open on a choice, or shut while there is none. */
+    function drawAtRest() {
+      draw(isShut ? { frame: SHUT_FRAME, opening: NOTHING } : { frame: 0, opening: 'none' });
+    }
 
     function putWaitingInside() {
       if (waiting === null) return;
@@ -61,17 +66,34 @@ globalThis.RatRaceMouth = (() => {
     function show(choice) {
       cancelAnimationFrame(animation);
       waiting = null;
+      isShut = false;
       inside.innerHTML = choice;
       if (isReady) drawAtRest();
     }
 
     /** Bites off the choice that is showing, and opens on the next one. */
     function bite(nextChoice) {
+      putWaitingInside(); // a quick second press bites the choice that was on its way
+      playTo(nextChoice, 0);
+    }
+
+    /** Shuts the mouth, with nothing in it. */
+    function shut() {
+      show('');
+      isShut = true;
+      if (isReady) drawAtRest();
+    }
+
+    /** Opens a shut mouth on a choice. */
+    const open = choice => playTo(choice, SHUT_AT_MS);
+
+    /** Plays the bite from `fromMs` on, and ends open on the next choice. */
+    function playTo(nextChoice, fromMs) {
       if (!isReady || reducedMotion.matches) return show(nextChoice);
       cancelAnimationFrame(animation);
-      putWaitingInside(); // a quick second press bites the choice that was on its way
+      isShut = false;
       waiting = nextChoice;
-      const startedAt = performance.now();
+      const startedAt = performance.now() - fromMs / speed;
       let shownFrame = null;
       (function step() {
         const moment = biteAt((performance.now() - startedAt) * speed);
@@ -90,11 +112,10 @@ globalThis.RatRaceMouth = (() => {
         canvas.width = images[0].naturalWidth;
         canvas.height = images[0].naturalHeight;
         isReady = true;
-        button.classList.add('painted');
         drawAtRest();
       }).catch(error => console.error('The mouth frames could not be loaded.', error));
     }
-    return { show, bite };
+    return { show, bite, shut, open };
   }
 
   return { create, biteAt, FRAME_COUNT: BITE.length + 1 };
