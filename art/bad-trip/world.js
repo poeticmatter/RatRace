@@ -221,7 +221,7 @@
 
     /** Draws thicker strips when the phone can't keep up. */
     function adjustDetail(seconds) {
-      if (seconds > 0.034) columnWidth = Math.min(10, columnWidth + 1);
+      if (seconds > 0.034) columnWidth = Math.min(16, columnWidth + 2);
       else if (seconds < 0.018 && columnWidth > 4 && Math.random() < 0.02) columnWidth--;
     }
 

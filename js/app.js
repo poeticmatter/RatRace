@@ -28,7 +28,7 @@ const board = globalThis.RatRaceBoard.create({ leaderboard, describeEntry, money
 
 let best = store.get('rr-best-per-pick', 0);
 let run = null;     // the rules' state of the current run
-let session = null; // what the game adds to it: { seed, ticket, startedAt, picks, isRunning, cast, faces }
+let session = null; // what the game adds to it: { seed, ticket, startedAt, picks, isRunning, cast, faces, life }
 let runCount = 0, isMuted = false;
 
 function describeEntry({ seed, lifeMs, spouses, kids, dogs }) {
@@ -57,14 +57,14 @@ function drawStanding() {
   });
 }
 
-/** Whether a choice would end the run right now, and still leave more than there is. */
-const isLastPick = ({ seconds, money }) => run.timeLeftMs + seconds * 1000 <= 0 && money + run.standing > 0;
+/** Whether a choice would kill her right now. It still pays its money. */
+const isDeadly = ({ seconds }) => run.timeLeftMs + seconds * 1000 <= 0;
 
 let heardTenths = null; // the time left that the music last heard about, in tenths of a second
 
 function drawClock() {
   View.showClock(run.timeLeftMs);
-  View.showLastPicks(run.pair.map(isLastPick));
+  View.showDeadly(run.pair.map(isDeadly));
   const tenths = Math.ceil(run.timeLeftMs / 100);
   if (tenths === heardTenths) return;
   heardTenths = tenths;
@@ -80,7 +80,7 @@ function dealRun() {
   const seed = ticket?.seed ?? crypto.getRandomValues(new Uint32Array(1))[0];
   run = Rules.createRun(seed, tuning.current());
   const cast = globalThis.RatRaceCast.create(globalThis.BadTripPictures);
-  session = { seed, ticket, startedAt: 0, picks: [], isRunning: false, cast, faces: [] };
+  session = { seed, ticket, startedAt: 0, picks: [], isRunning: false, cast, faces: [], life: globalThis.RatRaceLife.create() };
   drawPair();
   drawStanding();
   drawClock();
@@ -109,7 +109,12 @@ function begin() {
   if (session.ticket) leaderboard.startRun(session.ticket);
 }
 
-const soundOf = option => option.member || option.leaver ? 'family' : option.seconds > 0 ? 'time' : 'money';
+/** What a pick sounds like: always its time, then its money and whatever happened in the family. */
+function playSounds(chosen, diesRich, grownUps) {
+  const event = diesRich ? 'dieRich' : chosen.leaver ? 'divorce' : chosen.member
+    ?? (grownUps.includes('good') ? 'grewUpWell' : grownUps.includes('bad') ? 'grewUpBadly' : null);
+  Music.playChoice({ seconds: chosen.seconds, money: chosen.money, event });
+}
 
 function choose(side) {
   if (!run || run.isDead || board.isOpen()) return;
@@ -118,13 +123,17 @@ function choose(side) {
   // Not measured for the first pick: begin() takes a few ms on a phone, and the server only accepts 0.
   const atMs = isFirstPick ? 0 : lifeMsNow();
   Rules.advanceTo(run, atMs);
+  if (run.isDead) return die(); // the clock ran out between two screen refreshes
+  session.life.note(run, side);
+  const standing = run.standing, diesRich = isDeadly(run.pair[side]) && run.pair[side].money + run.standing > 0;
+  const wasChild = run.children.map(({ outcome }) => outcome === null);
   const chosen = Rules.pick(run, side);
-  if (!chosen) return die(); // the clock ran out between two screen refreshes
   session.picks.push([atMs, side]);
+  playSounds(chosen, diesRich, run.children.filter((_, index) => wasChild[index]).map(({ outcome }) => outcome));
   if (run.isDead) return die();
   session.cast.apply(chosen, session.faces[side]);
-  Music.playPick(soundOf(chosen));
   drawPair(side);
+  View.landChoice(side, chosen, standing);
   drawStanding();
   drawClock();
 }
@@ -139,7 +148,8 @@ function die() {
   View.showDeath({
     name: `${Obituary.nameFor(session.seed)}, ${Rules.ageAtDeath(run.lifeMs)}`,
     obituary: Obituary.obituaryFor(run.family, session.cast.present.spouse?.word, estate),
-    summary: `${isRecord ? 'New best.' : `Best is ${View.money(best)}.`} ${run.picks} picks in ${(run.lifeMs / 1000).toFixed(1)} seconds.`,
+    life: Obituary.lifeLine(session.life.summary(run), session.seed),
+    summary: `${isRecord ? 'New best.' : `Best is ${View.money(best)}.`} ${run.picks} ${run.picks === 1 ? 'pick' : 'picks'} in ${(run.lifeMs / 1000).toFixed(1)} seconds.`,
   });
   $('again').disabled = true;
   setTimeout(() => { $('again').disabled = false; }, AGAIN_LOCK_MS);

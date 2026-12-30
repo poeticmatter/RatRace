@@ -938,6 +938,64 @@
       });
     },
 
+    /**
+     * The sound of a choice. Time is always heard first: rising plucks when it is gained, a falling
+     * slide when it is lost, longer for more. Coins and family events follow.
+     * event: null, 'spouse', 'kid', 'dog', 'cat', 'divorce', 'grewUpWell', 'grewUpBadly' or 'dieRich'.
+     */
+    playChoice: function ({ seconds, money, event }) {
+      if (muted) return;
+      const c = initAudio();
+      if (!c) return;
+      if (c.state === 'suspended') c.resume().catch(function () {});
+      const now = c.currentTime;
+
+      function note({ type = 'sine', midi, slideTo, after = 0, length, level, isDry = false }) {
+        const start = now + after, end = start + length;
+        const oscillator = c.createOscillator(), gain = c.createGain();
+        oscillator.type = type;
+        oscillator.frequency.setValueAtTime(m2f(midi), start);
+        if (slideTo !== undefined) oscillator.frequency.exponentialRampToValueAtTime(m2f(slideTo), end);
+        gain.gain.setValueAtTime(0.0001, start);
+        gain.gain.linearRampToValueAtTime(level, start + 0.008);
+        gain.gain.exponentialRampToValueAtTime(0.0001, end);
+        oscillator.connect(gain);
+        gain.connect(sfxBus);
+        if (!isDry) gain.connect(reverbSend);
+        oscillator.start(start);
+        oscillator.stop(end + 0.03);
+      }
+      const run = (notes, step, { after = 0, ...shared }) => notes.forEach((midi, index) => note({ ...shared, midi, after: after + index * step }));
+
+      if (seconds > 0) {
+        const steps = seconds >= 4 ? 4 : seconds >= 2 ? 3 : 2;
+        run([N.C5, N.F5, N.Ab5, N.C6].slice(0, steps), 0.05, { type: 'triangle', length: 0.2, level: 0.13 });
+      } else {
+        const weight = Math.min(1, -seconds / 3);
+        note({ type: 'sawtooth', midi: N.Ab3, slideTo: N.Ab3 - 5 - Math.round(9 * weight), length: 0.14 + 0.2 * weight, level: 0.05 + 0.04 * weight, isDry: true });
+        note({ type: 'sine', midi: N.F3, slideTo: N.F2, length: 0.16 + 0.2 * weight, level: 0.14, isDry: true });
+      }
+
+      if (money > 0) {
+        const coins = Math.min(5, Math.max(1, Math.round(Math.log10(money + 1) * 1.4 - 1)));
+        run([84, 89, 92, 96, 101].slice(0, coins), 0.045, { after: 0.12, length: 0.09, level: 0.045, isDry: true });
+      } else if (money < 0) {
+        run([N.F3, N.C3], 0.07, { type: 'triangle', after: 0.1, length: 0.08, level: 0.08, isDry: true });
+      }
+
+      const EVENTS = {
+        spouse: [[N.F4, N.Ab4, N.C5, N.F5, N.Ab5], 0.07, { after: 0.15, length: 0.55, level: 0.07 }],
+        kid: [[N.C6, N.Ab5, N.C6], 0.08, { after: 0.15, length: 0.14, level: 0.07 }],
+        dog: [[N.F4, N.F4], 0.11, { type: 'triangle', after: 0.15, length: 0.08, level: 0.1 }],
+        cat: [[N.Ab5, N.F5], 0.12, { after: 0.15, length: 0.24, level: 0.06 }],
+        divorce: [[N.B4, N.F4, N.B3], 0.1, { type: 'sawtooth', after: 0.12, length: 0.5, level: 0.04 }],
+        grewUpWell: [[N.Ab4, N.C5, N.F5], 0.06, { after: 0.2, length: 0.3, level: 0.07 }],
+        grewUpBadly: [[N.F4, N.E4, N.Eb4], 0.09, { type: 'triangle', after: 0.2, length: 0.2, level: 0.08 }],
+        dieRich: [[N.F5, N.Ab5, N.C6, 89, 92, 96], 0.05, { type: 'triangle', length: 0.5, level: 0.09 }]
+      };
+      if (EVENTS[event]) run(...EVENTS[event]);
+    },
+
     getAnalyser: function () {
       initAudio();
       return analyser;

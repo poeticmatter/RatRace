@@ -1,5 +1,5 @@
 /*
- * The family portraits: gold frames that stand on her desk under the mouths. They rock, arrive, grow up and break.
+ * The family portraits: gold frames that stand on the wall of her cubicle. They rock, arrive, grow up and break.
  *
  * Each frame has two parts. The outer one rocks all the time. The inner one plays the
  * one-off movements, so that the two never fight over the same position.
@@ -9,9 +9,9 @@
 
   const WIDTH = 720;
   const BOTTOM = 1280;
-  const DESK = { left: 24, right: 696, top: 978, bottom: 1262 }; // the free space under the money
+  const WALL = { left: 24, right: 696, bottom: 694, tallest: 330 }; // the frames stand on its upper edge
   const MOUTH_X = [180, 540]; // new faces come out of the mouth that was pressed
-  const MOUTH_Y = 711;
+  const MOUTH_Y = 1021;
   const ARRIVE_DELAY_MS = 110; // the mouth is shut by then
   const REACH_BELOW_SECONDS = 2.2;
 
@@ -32,14 +32,14 @@
     document.head.append(Object.assign(document.createElement('style'), { id: 'bt-family-style', textContent: STYLE }));
   }
 
-  /** Where each of `count` frames stands: in centred rows on the desk, the front row lowest. */
+  /** Where each of `count` frames stands: in centred rows on top of the wall, stacked upwards. */
   function slotsFor(count) {
-    const rows = count <= 5 ? 1 : count <= 12 ? 2 : Math.max(3, Math.ceil(count / 9));
+    const rows = count <= 6 ? 1 : count <= 14 ? 2 : Math.max(3, Math.ceil(count / 9));
     const perRow = Math.ceil(count / rows);
-    const height = DESK.bottom - DESK.top, width = DESK.right - DESK.left;
-    const gap = 12;
-    const size = Math.min(150, (height - (rows - 1) * gap) / rows, (width - (perRow - 1) * gap) / perRow);
-    const blockTop = DESK.top + (height - rows * size - (rows - 1) * gap) / 2;
+    const width = WALL.right - WALL.left;
+    const gap = 10;
+    const size = Math.min(118, (WALL.tallest - (rows - 1) * gap) / rows, (width - (perRow - 1) * gap) / perRow);
+    const blockTop = WALL.bottom - rows * size - (rows - 1) * gap;
     return Array.from({ length: count }, (_, index) => {
       const row = Math.floor(index / perRow), column = index % perRow;
       const inThisRow = Math.min(perRow, count - row * perRow);
@@ -100,7 +100,7 @@
         half.animate([
           { transform: 'none', opacity: 1, easing: 'cubic-bezier(.2,.6,.6,1)' },
           { offset: 0.2, transform: `translate(${direction * 22}px,-18px) rotate(${direction * 9}deg)`, opacity: 1, easing: 'cubic-bezier(.5,0,.9,.6)' },
-          { transform: `translate(${direction * 95}px,${BOTTOM - DESK.top + 80}px) rotate(${direction * (90 + Math.random() * 60)}deg)`, opacity: 1 },
+          { transform: `translate(${direction * 95}px,${BOTTOM - WALL.bottom + 160}px) rotate(${direction * (90 + Math.random() * 60)}deg)`, opacity: 1 },
         ], { duration: FALL_MS, fill: 'forwards' });
       }
       setTimeout(() => frame.remove(), FALL_MS);
@@ -116,7 +116,7 @@
     const hanging = new Map(); // by who it is: { frame, body, person, slot, phase }
     let pressedSide = 0;
     let time = 0;
-    let reach = 0;                     // 0 to 1: how much they reach up for her
+    let reach = 0;                     // 0 to 1: how much they lean down to her
     const lean = { angle: 0, speed: 0 }; // everyone's glance at the pressed mouth, as a spring
 
     function hang(person, slot) {
@@ -186,7 +186,7 @@
           const sway = Math.sin(time * 1.3 + phase) * (1.6 + 2.6 * wildness);
           const lift = Math.sin(time * 0.9 + phase * 1.7) * 4 * wildness;
           const strain = reach * (1 + 0.35 * Math.sin(time * 5 + phase)); // it takes effort
-          frame.style.transform = `translate(${(inward * 8 * strain).toFixed(1)}px,${(lift - 26 * strain).toFixed(1)}px) rotate(${(slot.tilt + sway - lean.angle + inward * 5 * strain).toFixed(2)}deg) scale(${(1 + 0.07 * reach).toFixed(3)})`;
+          frame.style.transform = `translate(${(inward * 8 * strain).toFixed(1)}px,${(lift + 18 * strain).toFixed(1)}px) rotate(${(slot.tilt + sway - lean.angle + inward * 5 * strain).toFixed(2)}deg) scale(${(1 + 0.07 * reach).toFixed(3)})`;
         }
       },
     };

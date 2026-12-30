@@ -37,6 +37,8 @@ globalThis.RatRaceView = (() => {
     scene?.destroy();
     scene = globalThis.BadTripScene.create($('scene'), { basePath: ART });
     shownFamily = '';
+    shownDollars = 0;
+    $('effects').replaceChildren();
     $('dead').hidden = true;
     showClock(FULL_CLOCK_MS);
     mouths.forEach(mouth => mouth.shut());
@@ -78,12 +80,25 @@ globalThis.RatRaceView = (() => {
   }
 
   // ---- The totals ----
-  /** The money she has, and what every pick adds or takes whichever side it is: her expenses. */
+  const COUNTING_MS = 380;
+  let shownDollars = 0, counting = 0;
+
+  function showAmount(id, value, text) {
+    $(id).textContent = text;
+    $(id).classList.toggle('loss', value < 0);
+  }
+
+  /** The money she has counts up or down to its new amount. The other number is her expenses for every pick. */
   function showTotals({ dollars, standing }) {
-    for (const [id, value, text] of [['cash', dollars, money(dollars)], ['standing', standing, signedMoney(standing)]]) {
-      $(id).textContent = text;
-      $(id).classList.toggle('loss', value < 0);
-    }
+    showAmount('standing', standing, signedMoney(standing));
+    cancelAnimationFrame(counting);
+    const from = shownDollars, startedAt = performance.now();
+    (function count() {
+      const share = Math.min(1, (performance.now() - startedAt) / COUNTING_MS);
+      shownDollars = Math.round(from + (dollars - from) * share);
+      showAmount('cash', shownDollars, money(shownDollars));
+      if (share < 1) counting = requestAnimationFrame(count);
+    })();
   }
 
   // ---- The mouths ----
@@ -142,9 +157,9 @@ globalThis.RatRaceView = (() => {
     });
   }
 
-  /** Marks the sides that would end the run but still pay: the chance to die rich. */
-  function showLastPicks(isLastPick) {
-    ['a', 'b'].forEach((id, side) => $(id).classList.toggle('lastpick', isLastPick[side]));
+  /** Marks the sides that would kill her right now. */
+  function showDeadly(isDeadly) {
+    ['a', 'b'].forEach((id, side) => $(id).classList.toggle('deadly', isDeadly[side]));
   }
 
   // ---- The family ----
@@ -178,13 +193,21 @@ globalThis.RatRaceView = (() => {
   }
 
   // ---- Death ----
-  function showDeath({ name, obituary, summary }) {
+  function showDeath({ name, obituary, life, summary }) {
     scene.setDead(true);
     $('cubicle').src = scene.getPickedAssets().death;
     $('name').textContent = name;
     $('obituary').textContent = obituary;
+    $('life').textContent = life;
     $('summary').textContent = summary;
     $('dead').hidden = false;
+  }
+
+  const effects = globalThis.RatRaceEffects.create({ layer: $('effects'), clock: $('dial'), money: $('totals'), icon });
+
+  /** Shows a choice landing. `standing` is what the pick cost or brought besides what was on the button. */
+  function landChoice(side, option, standing) {
+    effects.play(side, option, standing < 0 ? signedMoney(standing) : '');
   }
 
   /** Loads the portraits early, so that a face never pops in late on a button. */
@@ -207,5 +230,5 @@ globalThis.RatRaceView = (() => {
   loadPageIcons();
   preloadPortraits();
 
-  return { money, newScene, showClock, showTotals, openOnPair, showLastPicks, showFamily, bite, showDeath, showMuted };
+  return { money, newScene, showClock, showTotals, openOnPair, showDeadly, landChoice, showFamily, bite, showDeath, showMuted };
 })();

@@ -8,7 +8,57 @@ The style, colours and scene are in `ART_OPTIONS.md`, section 5. Where that file
 
 **Don't edit** anything outside `art/bad-trip/`. To see the rules working, open the main `index.html`. Its look is a placeholder, but its button layout is the one to follow.
 
-## Do this next (30 December)
+## NEW, do this first: investments on the desk
+
+Everything you delivered so far is in the game, and it looks wonderful. All the steps below this section are done.
+
+**Why.** Family fills the scene with portraits, but the things that make her rich are only a small number. Aurore wants them to be **real objects on the desk**. Then you see at a glance whether her life has filled up with people or with money.
+
+**What to paint: 12 objects,** surreal, in the same oil style as the sky objects (`sky-01` to `sky-04` are exactly right). Each one is something that makes money by itself. As she gets richer, they get stranger and more greedy.
+
+| Size | Files in `img/investments/` | Ideas |
+|---|---|---|
+| **Small:** modest and a little sad | `small-1.webp` to `small-4.webp` | A potted plant with coins for leaves. A piggy bank with a real pig's worried face. A jar in which banknotes swim like goldfish. A desk lamp that drips golden light into a saucer |
+| **Medium:** something is off | `medium-1.webp` to `medium-4.webp` | A tiny oil pump drilling into a stack of paper. A typewriter with fingers for keys, typing banknotes. A goose made of office paper on a golden egg. A little house with a mouth for a door, eating coins |
+| **Large:** monstrous wealth | `large-1.webp` to `large-4.webp` | A golden tooth as big as a throne, with roots growing into the wood. A small skyscraper with one huge eye at the top. A heart-shaped safe that beats, its door half open. A golden calf in a necktie |
+
+Your own ideas are welcome instead, if they make money and look alive.
+
+**How they are used**
+
+- They **stand on the desk of the cubicle,** to the left and right of the clock, about 100 px wide on the 720 px screen. The same picture is shown inside the mouth when it is offered, only 56 px wide. So the outline must be clear and different for each object, without small details that matter.
+- The game wobbles them, and makes them hop each time they pay. Don't paint movement or motion lines.
+- Up to about ten can stand there, partly in front of each other.
+
+**Requirements**
+
+- 256 × 256 px, WebP, see-through background, clean edges without a halo.
+- **The object stands on the bottom edge** of the picture, seen from slightly above, like the phone in `cubicle-1`. A soft shadow directly under it, no table or floor.
+- Light from the upper left. Medium and large objects fill more of the picture than small ones.
+- No people, no readable words, no currency sign other than `$`.
+- Paint them with the image generator. No shapes drawn with code.
+
+**Add them to `pictures.js`** when they are finished, and add only finished ones:
+
+```js
+investments: {
+  small: ['img/investments/small-1.webp'],
+  medium: ['img/investments/medium-1.webp'],
+  large: ['img/investments/large-1.webp'],
+},
+```
+
+**Order:** one of each size first, then the rest. Tell Aurore after the first three, so that she can say whether the style is right.
+
+**Don't edit any other file.** Claude is changing the layout, the effects and the sounds right now, including `music.js`, `world.js`, `family.js` and `scene.js`.
+
+**Also one icon:** `img/icons/skull.webp`, 160 × 160 px, a small painted rat skull, bone white, simple and bold. Add it to `icons` in `pictures.js` as `skull`. It marks a choice that would kill her.
+
+**If there is quota left after that,** in this order: `dog-03` and `dog-04`, then `kid-07` to `kid-10` at all three ages, then `sky-05` to `sky-08`.
+
+---
+
+## Earlier steps (all done)
 
 Your work is in the real game now, and `preview.html` in the main folder shows all of it. **Aurore looked at it and says: there is too much vector art, and it doesn't match the paintings.**
 

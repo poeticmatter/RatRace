@@ -16,16 +16,26 @@ button{cursor:pointer;touch-action:manipulation}
 #scene{position:absolute;inset:0;overflow:hidden}
 
 /*
- * Everything needed while playing is in one column around the mouths: the time in the notch above
- * them, the money right below, and the family under that.
+ * Everything needed while playing is low on the screen, in reach of the thumbs and in one column: the
+ * time in the notch above the mouths, and the money right below them.
  */
-#dial{position:absolute;z-index:24;left:240px;top:366px;width:240px;height:240px;pointer-events:none;background:url('../art/bad-trip/img/ui/clock-face.webp') center/100% 100%;border-radius:50%;filter:drop-shadow(0 8px 10px rgb(20 6 28/.6))}
-#eyes img{position:absolute;width:54px;height:43px;translate:-50% -50%;filter:drop-shadow(0 2px 2px rgb(40 20 5/.7))}
+/*
+ * The painted panels are drawn behind their text, on ::before. Chrome sometimes leaves out text inside
+ * an element that has a filter, so the shadows must never be on the element with the text.
+ */
+#dial,#totals,#intro,#memo{isolation:isolate}
+#dial::before,#totals::before,#intro::before,#memo::before{content:'';position:absolute;z-index:-1;inset:0}
+#dial::before{background:url('../art/bad-trip/img/ui/clock-face.webp') center/100% 100%;filter:drop-shadow(0 8px 10px rgb(20 6 28/.6))}
+#totals::before{background:url('../art/bad-trip/img/ui/totals.webp') center/100% 100%;filter:drop-shadow(0 6px 8px rgb(20 6 28/.5))}
+#intro::before{background:url('../art/bad-trip/img/ui/panel.webp') center/100% 100%;filter:drop-shadow(0 10px 14px rgb(20 6 28/.6))}
+#memo::before{background:url('../art/bad-trip/img/ui/memo.webp') center/100% 100%;filter:drop-shadow(3px 6px 8px rgb(0 0 0/.25));rotate:-.5deg}
+#dial{position:absolute;z-index:24;left:240px;top:676px;width:240px;height:240px;pointer-events:none;border-radius:50%}
+#eyes img{position:absolute;width:54px;height:43px;translate:-50% -50%}
 #clock{position:absolute;inset:0;display:grid;place-items:center;font-weight:900;font-size:73px;letter-spacing:-3px;color:var(--plum);font-variant-numeric:tabular-nums}
 .low #clock{color:#b0122f}
 .low{animation:heartbeat .6s ease-out infinite}
 @keyframes heartbeat{0%{scale:1}18%{scale:1.13}100%{scale:1}}
-#totals{position:absolute;z-index:24;left:56px;right:56px;top:888px;height:78px;padding:0 34px;background:url('../art/bad-trip/img/ui/totals.webp') center/100% 100%;filter:drop-shadow(0 8px 10px rgb(20 6 28/.5));display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:18px;font-variant-numeric:tabular-nums;white-space:nowrap}
+#totals{position:absolute;z-index:24;left:56px;right:56px;top:1196px;height:78px;padding:0 34px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:18px;font-variant-numeric:tabular-nums;white-space:nowrap}
 #cash{grid-column:2;font-weight:900;font-size:56px;line-height:1;letter-spacing:-2px;color:var(--money)}
 #totals p{grid-row:1;display:flex;align-items:center;gap:6px;margin:0;font-size:34px;line-height:1}
 #totals p{grid-column:3}
@@ -34,14 +44,19 @@ button{cursor:pointer;touch-action:manipulation}
 #mute{position:absolute;z-index:31;right:14px;top:14px;width:96px;height:96px;padding:0;border:0;border-radius:50%;background:url('../art/bad-trip/img/ui/sound-button.webp') center/100% 100%}
 #mute img{display:block;width:50px;height:50px;margin:auto}
 
+/* What flies around after a choice */
+#effects{position:absolute;z-index:27;inset:0;overflow:hidden;pointer-events:none}
+#effects>*{position:absolute}
+#effects b{margin-top:76px;text-align:center;font-weight:900;font-size:38px;color:var(--loss);text-shadow:0 2px 6px #14071d}
+
 /* Before the first pick */
-#intro{position:absolute;z-index:30;left:70px;right:70px;top:46px;padding:62px 74px 58px;background:url('../art/bad-trip/img/ui/panel.webp') center/100% 100%;filter:drop-shadow(0 10px 14px rgb(20 6 28/.6));text-align:center;font-size:29px;line-height:1.3}
+#intro{position:absolute;z-index:30;left:36px;right:36px;top:128px;padding:92px 86px 88px;text-align:center;font-size:30px;line-height:1.3}
 #intro p{margin:0 0 16px}
 
 /* The mouths */
-#mouths{position:absolute;z-index:22;left:12px;right:12px;top:530px;height:362px;display:flex;gap:12px;filter:drop-shadow(0 10px 14px rgb(20 6 28/.65))}
+#mouths{position:absolute;z-index:22;left:12px;right:12px;top:840px;height:362px;display:flex;gap:12px}
 #mouths button{position:relative;flex:1;padding:0;border:0;background:none}
-#mouths canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#mouths canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;filter:drop-shadow(0 8px 10px rgb(20 6 28/.6))}
 .inside{position:absolute;left:50%;top:50%;width:274px;height:244px;translate:-50% -50%;border-radius:44%/38%;pointer-events:none}
 .inside{padding:30px 0 0;isolation:isolate}
 .glow{position:absolute;z-index:-1;inset:9px -9px 0;border-radius:50%}
@@ -56,10 +71,13 @@ button{cursor:pointer;touch-action:manipulation}
 .row.money img{width:42px;height:42px}
 .row.income{height:34px;font-weight:700;font-size:29px;letter-spacing:-.5px;color:var(--money)}
 .row.loss,#totals .loss{color:var(--loss)}
-/* A pick that ends the run but still pays */
-.lastpick .glow{opacity:1!important;background:radial-gradient(closest-side,transparent 56%,rgb(255 205 40/.95) 88%,transparent);animation:cash-out .5s ease-in-out infinite alternate}
-.lastpick .row.money{scale:1.08}
-@keyframes cash-out{from{scale:.96}to{scale:1.05}}
+/* A pick that would kill her: the mouth goes grey and lifeless, and darkness spreads from it. */
+#mouths button::before{content:'';position:absolute;inset:-34px -26px;border-radius:50%;background:radial-gradient(closest-side,#000 62%,rgb(0 0 0/.75) 78%,transparent);opacity:0;transition:opacity .15s}
+#mouths .deadly::before{opacity:1;animation:creep .7s ease-in-out infinite alternate}
+#mouths .deadly canvas{filter:grayscale(1) brightness(.5) contrast(1.15)}
+.deadly .glow{visibility:hidden}
+.deadly .row.time{color:#d9d2c2}
+@keyframes creep{from{scale:.97}to{scale:1.06}}
 .row.income img{width:29px;height:29px}
 .row .portrait{width:56px;height:56px}
 
@@ -76,9 +94,10 @@ button{cursor:pointer;touch-action:manipulation}
 #desk{position:relative;width:668px;height:440px;flex:none;border:6px solid #9e9789;overflow:hidden}
 #cubicle{display:block;width:100%;height:100%;object-fit:cover}
 #photos{position:absolute;left:20px;right:20px;bottom:18px;display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px}
-#memo{position:relative;width:656px;margin-top:14px;padding:88px 52px 44px;background:url('../art/bad-trip/img/ui/memo.webp') center/100% 100%;filter:drop-shadow(3px 6px 8px rgb(0 0 0/.25));rotate:-.5deg}
+#memo{position:relative;width:656px;margin-top:14px;padding:88px 52px 48px}
 #name{margin:0 0 14px;padding-bottom:12px;border-bottom:2px solid;font-weight:900;font-size:42px;line-height:1.1}
-#obituary{margin:0;font:400 28px/1.4 'IBM Plex Mono',monospace}
+#obituary,#life{margin:0;font:400 28px/1.4 'IBM Plex Mono',monospace}
+#life{margin-top:14px;font-size:25px}
 #summary{margin:16px 0 0;font-size:25px}
 #place{margin:14px 0 0;min-height:1.4em;font-size:28px}
 #sign{display:flex;gap:12px;margin-top:8px}

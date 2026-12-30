@@ -48,7 +48,7 @@ The numbers are Claude's placeholders.
 | Children | Add to the expenses for 8 picks. Make time gains and costs 30% bigger at birth, less and less as they grow. Then 60% turn out well (gains 10% bigger for good) and 40% badly (costs 10% bigger for good). Separately, 35% stay in the expenses |
 | 🐕 🐈 Pets | One dog and one cat at most. Each adds a little to the expenses and makes time gains and costs 10% bigger |
 | Fading | Time gains shrink 2% per pick, costs of time don't, so nobody is immortal. A gain can shrink to 0.1s; a higher floor made fast players with a big family live forever |
-| Last pick | A pick that takes you to zero still pays its money. When it would, the mouth glows gold: the chance to die rich |
+| Last pick | A pick that takes you to zero still pays its money. Every pick that would kill her turns the mouth grey, with darkness around it |
 | Traps | One button is clearly bad. **Off (0%)**, on a slider |
 | Obituary | Random name, age = 20 + seconds lived, then who survived her and what they inherit |
 
@@ -66,7 +66,7 @@ Expenses are paid per pick, which punishes mashing. In simulation (30 December, 
 
 ## Next, in order
 
-1. **Freeze the rules** by midday on Wednesday 30 December.
+1. **Development continues** until about 14:00 on Thursday 31 December, which leaves three hours of buffer. Nothing is frozen before that.
 2. **Look and sound.** Aurore chose **Bad Trip**. Gemini makes the art and music in `art/bad-trip/` from `ART_UPDATE.md`, and the game uses those files directly. `js/view.js` draws the screen, and `js/cast.js` picks the faces. Many portraits are still flat placeholders.
 3. **Obituary text.** She writes it. The planned addition is one line about how the person lived, chosen by play style (greedy, cautious, asset hoarder, broke and so on). Set up the slots and the play-style tracking, and leave the lines to her. The names and the "Survived by no one", "went unclaimed" and "debts" lines are placeholders too.
 4. **Watch a new player.** Is ↻ understood without help? Do they press Again unprompted?

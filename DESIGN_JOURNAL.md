@@ -60,3 +60,9 @@ Slapjam #4, theme "10 Seconds". Decisions made before 2026-12-29 are in `BRIEF.m
 - **Grown children who turned out well only make gains bigger, and badly only costs. Basic expenses also rise with age, because otherwise always taking time was the best strategy again.** CLAUDE, the first approved by AURORE, the second found in simulation.
 - **When a pick would end the run but still pay, the mouth glows gold.** CLAUDE.
 - **The painted clock, frames, panels, buttons and sky objects are in the game.** GEMINI painted them. CLAUDE fitted them in, with the ten blinking eyes on the gold rim of the clock.
+- **Investments become painted objects on the desk.** CLAUDE's idea, chosen by AURORE. Gemini paints them.
+- **Choices land: coins fly to the money, eyes to the clock, lost time drips off it, and expenses are torn off. Time gained and lost sound different.** CLAUDE's ideas, chosen by AURORE.
+- **The obituary gets one line about how she lived.** CLAUDE's idea, chosen by AURORE. The lines are Claude's placeholders until Aurore writes them, in `js/obituary.js`.
+- **The mouths move down, to show the desk and to be in reach of the thumbs. The family stands on the cubicle wall.** The first part AURORE, the second CLAUDE.
+- **The note at death was sometimes empty, and the text at the start spilled out of its frame.** Found by AURORE, fixed by CLAUDE.
+- **No gold glow on a deadly pick: it is too attractive, and does not say what it means. Black, for death.** AURORE. It now marks every pick that would kill her, and the lips turn grey: CLAUDE.
