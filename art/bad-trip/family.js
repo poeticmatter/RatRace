@@ -9,6 +9,7 @@
 
   const WIDTH = 720;
   const BOTTOM = 936;
+  const LOWEST = 840; // the mouths begin below this
   const MOUTH_X = [180, 540]; // new faces fly up from the mouth that was pressed
   const ARRIVE_DELAY_MS = 110; // the mouth is shut by then
   const REACH_BELOW_SECONDS = 2.2;
@@ -30,24 +31,24 @@
     document.head.append(Object.assign(document.createElement('style'), { id: 'bt-family-style', textContent: STYLE }));
   }
 
-  /** Where each of `count` frames hangs: down both sides, clear of the clock, her and the mouths. */
+  /** Where each of `count` frames hangs: down both sides, close to the mouths, and clear of the clock and her. */
   function slotsFor(count) {
     if (count <= 6) {
       const size = count <= 4 ? 114 : 104;
       return Array.from({ length: count }, (_, index) => {
         const isLeft = index % 2 === 0, row = Math.floor(index / 2);
         const inset = [16, 22, 18][row];
-        return { x: isLeft ? inset : WIDTH - inset - size, y: 344 + row * 148, size, tilt: (isLeft ? 1 : -1) * [-2, 2, -3][row] };
+        return { x: isLeft ? inset : WIDTH - inset - size, y: 330 + row * 158, size, tilt: (isLeft ? 1 : -1) * [-2, 2, -3][row] };
       });
     }
     const size = count <= 10 ? 84 : 74;
     const onLeft = Math.ceil(count / 2);
     const side = (amount, isLeft) => {
-      const rowHeight = Math.min(size + 12, 580 / Math.ceil(amount / 2));
+      const rowHeight = Math.min(size + 14, 560 / Math.ceil(amount / 2));
       return Array.from({ length: amount }, (_, index) => {
         const inset = index % 2 ? 10 + size * 0.92 : 10;
-        const y = 248 + Math.floor(index / 2) * rowHeight + (index % 2 ? 18 : 0);
-        return { x: isLeft ? inset : WIDTH - inset - size, y: Math.min(860 - size, y), size, tilt: (index % 3 - 1) * 3.5 };
+        const y = LOWEST - 18 - size - (Math.ceil(amount / 2) - 1 - Math.floor(index / 2)) * rowHeight + (index % 2 ? 18 : 0);
+        return { x: isLeft ? inset : WIDTH - inset - size, y, size, tilt: (index % 3 - 1) * 3.5 };
       });
     };
     return [...side(onLeft, true), ...side(count - onLeft, false)];

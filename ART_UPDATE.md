@@ -72,10 +72,10 @@ Keep the ideas: the moth bow tie, the door in the forehead, the fish in the glas
 
 | Name in `ui` | File in `img/ui/` | Size in px | What |
 |---|---|---|---|
-| `clockFace` | `clock-face.webp` | 612 × 612 | The round clock without eyes. Pale and calm in the middle |
+| `clockFace` | `clock-face.webp` | 612 × 612 | The round clock without eyes. Pale and calm in the middle. It sits in the notch between the two mouths, 224 px wide on the 720 px screen, so keep it bold and simple |
 | `eye` (a list) | `eye-1.webp` to `eye-4.webp` | 120 × 96 | One eye closing: open, half shut, nearly shut, shut. Same position in each |
 | `portraitFrame` | `portrait-frame.webp` | 320 × 320 | Carved gold picture frame, see-through in the middle |
-| `totals` | `totals.webp` | 372 × 250 | Dark plaque with a gold edge, empty |
+| `totals` | `totals.webp` | 960 × 124 | Long, low dark plaque with a gold edge, empty. It lies under the two mouths, with the money in the middle |
 | `soundButton` | `sound-button.webp` | 176 × 176 | Round, dark, gold edge, empty |
 | `panel` | `panel.webp` | 1000 × 560 | Dark plum panel with a gold edge, empty |
 | `memo` | `memo.webp` | 1288 × 560 | Paper memo with a red pin at the top, empty |
@@ -86,7 +86,7 @@ Keep the ideas: the moth bow tie, the door in the forehead, the fish in the glas
 **6. Animations: done, please leave them.** Claude has rebuilt them. `scene.js` now only puts the parts together, `world.js` bends and melts the paintings, and `family.js` moves the portraits. Don't edit these three files. Tell Aurore if something looks wrong in them.
 
 - The pictures in `img/her/` are **no longer used**, because she is already painted into every world. Don't spend images on them. More versions of the **worlds** are worth much more.
-- In every new world, keep the horizon at the same height as in the first four, and her in the middle.
+- In every new world, keep the horizon at the same height as in the first four, and her in the middle. The top 265 px of the 1280 are cut off, and the clock covers the lowest part of her.
 - The gold frames use `ui.portraitFrame` as soon as it is in `pictures.js`.
 
 **8. Then** carry on with "Then" in section 8. New portraits first.

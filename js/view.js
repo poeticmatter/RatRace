@@ -7,6 +7,7 @@ globalThis.RatRaceView = (() => {
   const STAGE_HEIGHT = 1280;
   const CLOCK_EYES = 10;
   const FULL_CLOCK_MS = 10_000;
+  const LOW_CLOCK_MS = 3000;
   const $ = id => document.getElementById(id);
   const pictures = globalThis.BadTripPictures;
   const icon = name => ART + pictures.icons[name];
@@ -62,7 +63,9 @@ globalThis.RatRaceView = (() => {
   }
 
   function showClock(timeLeftMs) {
-    $('clock').textContent = (Math.ceil(timeLeftMs / 100) / 10).toFixed(1);
+    const seconds = Math.ceil(timeLeftMs / 100) / 10;
+    $('clock').textContent = seconds === 10 ? '10' : seconds.toFixed(1); // "10.0" is too wide for the dial
+    $('dial').classList.toggle('low', timeLeftMs < LOW_CLOCK_MS);
     drawEyes(Math.ceil(timeLeftMs / 1000));
     scene.setTimeLeft(timeLeftMs / 1000);
   }

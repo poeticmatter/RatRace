@@ -10,7 +10,8 @@
 
   const WIDTH = 720;
   const HEIGHT = 936;
-  const HORIZON = 300;        // where the sky meets the desert in all the paintings
+  const CROP = 0.77;          // which part of the taller paintings shows: 0 is the top, 1 the bottom
+  const HORIZON = 180;        // where the sky meets the desert on screen, in all the paintings
   const HER_X = 360;          // she is painted in the middle
   const SIDE_MARGIN = 34;     // extra picture left and right, so that bending never shows an edge
   const TOP_MARGIN = 26;
@@ -90,7 +91,7 @@
     const drifters = sky.slice(0, SKY_OBJECTS).map((src, index) => ({
       image: loadImage(src),
       x: (index + Math.random() * 0.6) * (WIDTH / SKY_OBJECTS),
-      y: 70 + (index * 97) % 190,
+      y: 50 + (index * 61) % 130,
       speed: (index % 2 ? -1 : 1) * (10 + index * 5),
       size: 70 + (index % 3) * 24,
       turn: Math.random() * 6.3,
@@ -111,7 +112,7 @@
     // ---- Bending one painting ----
     function rowShift(y) {
       const height = y / HEIGHT;
-      const skyward = smooth(clamp((0.4 - height) / 0.18, 0, 1));
+      const skyward = smooth(clamp((HORIZON + 75 - y) / 170, 0, 1));
       const reach = skyward * (7 + 21 * wildness) + (1 - skyward) * (1.5 + 5 * wildness);
       return reach * (0.6 * Math.sin(height * 13 + flow * 0.9) + 0.4 * Math.sin(height * 25 - flow * 0.6));
     }
@@ -131,7 +132,7 @@
         return;
       }
       const scale = image.naturalWidth / WIDTH;
-      const sourceTop = Math.max(0, (image.naturalHeight - HEIGHT * scale) * 0.42);
+      const sourceTop = Math.max(0, (image.naturalHeight - HEIGHT * scale) * CROP);
       const rowHeight = columnWidth + 2; // the sideways waves are gentle enough for thicker rows
       for (let y = 0; y < HEIGHT; y += rowHeight) {
         rows.context.drawImage(image, 0, sourceTop + y * scale, image.naturalWidth, rowHeight * scale,
@@ -207,7 +208,7 @@
 
     // ---- The whole picture ----
     function drawTilted(picture, { zoom, angle, shiftX = 0, shiftY = 0, opacity = 1 }) {
-      const centerX = WIDTH / 2, centerY = HEIGHT * 0.7; // low, so that she stays in view
+      const centerX = WIDTH / 2, centerY = HEIGHT * 0.6; // low, so that she stays in view
       screen.save();
       screen.globalAlpha = opacity;
       screen.translate(centerX + shiftX, centerY + shiftY);
@@ -297,7 +298,7 @@
           return;
         }
         const scale = image.naturalWidth / WIDTH;
-        screen.drawImage(image, 0, Math.max(0, (image.naturalHeight - HEIGHT * scale) * 0.42), image.naturalWidth, HEIGHT * scale, 0, 0, WIDTH, HEIGHT);
+        screen.drawImage(image, 0, Math.max(0, (image.naturalHeight - HEIGHT * scale) * CROP), image.naturalWidth, HEIGHT * scale, 0, 0, WIDTH, HEIGHT);
       },
     };
   }
