@@ -43,3 +43,32 @@ test('there is a line for every life, and special lives get special lines', () =
   assert.ok(lifeLine(ordinary, 3).length > 0);
   assert.notEqual(lifeLine({ ...ordinary, divorces: 3 }, 3), lifeLine(ordinary, 3));
 });
+
+/** Every line that some seed gives this life. */
+const linesFor = life => new Set(Array.from({ length: 1000 }, (_, seed) => lifeLine(life, seed)));
+
+test('leaving $30,000 gets its own lines, even after three divorces', () => {
+  const rich = { ...liveThrough([]), picks: 20, divorces: 3, estate: 30_000 };
+  assert.ok(linesFor(rich).has('She escaped the rat race.'));
+  assert.ok(!linesFor({ ...rich, estate: 29_999 }).has('She escaped the rat race.'));
+});
+
+test('a line about her children only comes up when she had some', () => {
+  const rich = { ...liveThrough([]), picks: 20, estate: 30_000 };
+  const aboutChildren = 'Her children will have a better future.';
+  assert.ok(!linesFor(rich).has(aboutChildren));
+  assert.ok(linesFor({ ...rich, family: { ...NOBODY, kid: 1 } }).has(aboutChildren));
+});
+
+test('the same name can get different lines', () => {
+  const { nameFor } = globalThis.RatRaceObituary;
+  const short = { ...liveThrough([]), picks: 1 };
+  const seeds = Array.from({ length: 1000 }, (_, seed) => seed).filter(seed => nameFor(seed) === nameFor(0));
+  assert.ok(new Set(seeds.map(seed => lifeLine(short, seed))).size > 1);
+});
+
+test('lines about "her pet" only come up when she left exactly one', () => {
+  const withPets = pets => ({ ...liveThrough([]), picks: 20, family: { ...NOBODY, ...pets } });
+  assert.ok(linesFor(withPets({ dog: 1 })).has('Her pet found a new home.'));
+  assert.ok(!linesFor(withPets({ dog: 1, cat: 1 })).has('Her pet found a new home.'));
+});

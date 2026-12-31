@@ -1,2 +1,5 @@
 # Full-size originals; the game uses the small copies in art/bad-trip/img
 art/bad-trip/manual/
+
+# Build artifact: run itch/build.py instead of committing it.
+itch/*.zip

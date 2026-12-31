@@ -88,3 +88,9 @@ Slapjam #4, theme "10 Seconds". Decisions made before 2026-12-29 are in `BRIEF.m
 - **The iPhone fixes from One Command Crew, checked here before the upload.** AURORE asked; a player had reported the problem there. Rat Race had the same weak spot: if sound failed, the first tap never started the game. Now sound switches itself off when it fails, a failed frame can't freeze the game, two thumbs can't zoom the page, and `?debug=1` shows errors on the screen: CLAUDE.
 - **The start sign loses its leaderboard button, gets more space inside its frame, and says how to start in gold like the other signs. The other signs now say "Tap this frame to continue."** AURORE. The leaderboard still opens from the end screen.
 - **Light particles drift slowly from a sign to what it is about, like dust in the light.** AURORE. How many, how fast and their warm gold colour: CLAUDE, waiting for Aurore to see it.
+- **The first 67 lines about how she lived, several for each kind of life.** AURORE, who also added a new kind: leaving $30,000 or more. It goes before everything but a life of one or two picks, because it is rare. Lines that speak of "them" or of her children only come up when she left somebody: CLAUDE.
+- **The rest of the lines about how she lived, 29 of them.** AURORE. "She was home for dinner twice." is CLAUDE's placeholder, which AURORE chose to keep. The lines about her pet need exactly one pet: CLAUDE.
+- **The twelve names and the "Survived by" sentences stay as they are.** CLAUDE's placeholders, approved by AURORE.
+- **The sign texts stay as they are for the prototype.** AURORE.
+- **An itch.io upload with only the files the game loads.** AURORE. `python itch/build.py` makes it again: CLAUDE.
+- **A cover image for itch.io, from the game's own paintings: the mouth with the title inside, the clock, a husband, a child, a coin and a dripping eye.** AURORE asked for it. The composition: CLAUDE, waiting for Aurore. `python itch/cover.py` makes it again.
