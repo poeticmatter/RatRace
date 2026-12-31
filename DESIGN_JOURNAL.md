@@ -73,3 +73,4 @@ Slapjam #4, theme "10 Seconds". Decisions made before 2026-12-29 are in `BRIEF.m
 - **Investments stand on the desk and hop each time they pay. The more one pays, the stranger it looks: small under $50 a pick, large from $250.** CLAUDE, with GEMINI's paintings.
 - **Space between the clock and the mouths.** AURORE.
 - **Investments float in the sky, grow when she buys more of the same, and show in the obituary.** AURORE. This replaces standing on the desk. Only two kinds per size in each run, so that they grow, and the other sky objects move into the distance: CLAUDE.
+- **A new clock with every eye in its own gold frame.** AURORE asked for it, GEMINI painted it. All twelve investments are painted too.

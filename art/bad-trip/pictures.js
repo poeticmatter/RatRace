@@ -54,9 +54,24 @@ window.BadTripPictures = {
     'img/sky/sky-04.webp'
   ],
   investments: {
-    small:  ['img/investments/small-1.webp'],
-    medium: ['img/investments/medium-1.webp'],
-    large:  ['img/investments/large-1.webp']
+    small: [
+      'img/investments/small-1.webp',
+      'img/investments/small-2.webp',
+      'img/investments/small-3.webp',
+      'img/investments/small-4.webp'
+    ],
+    medium: [
+      'img/investments/medium-1.webp',
+      'img/investments/medium-2.webp',
+      'img/investments/medium-3.webp',
+      'img/investments/medium-4.webp'
+    ],
+    large: [
+      'img/investments/large-1.webp',
+      'img/investments/large-2.webp',
+      'img/investments/large-3.webp',
+      'img/investments/large-4.webp'
+    ]
   },
   death: [
     'img/death/death-01.webp'
