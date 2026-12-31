@@ -223,11 +223,33 @@ globalThis.RatRaceView = (() => {
     $('intro').hidden = !$('intro').hidden;
   }
 
-  /** Hangs up a sign with one rule, or takes it down for null. The game may be waiting for a tap on it. */
-  function showLesson(text, { isWaiting }) {
+  /** What a lesson is about, looking the same as it does in play. */
+  const LESSON_PICTURES = {
+    deadly: () => `<img class="deadmouth" src="${icon('mouthLips')}" alt="">`,
+    expenses: ({ standing }) => `<div class="row income${standing < 0 ? ' loss' : ''}"><img src="${icon('tailLoopMoney')}" alt="">${signedMoney(standing)}</div>`,
+    family: ({ option, face }) => whoRow(option, face),
+    investment: ({ option, face }) => whoRow(option, face) + numberRow('income', option.income, signedMoney(option.income), 'income'),
+  };
+
+  /** Leaves only this element in the light when the rest goes dark. */
+  function pointLightAt(element) {
+    const stage = $('stage').getBoundingClientRect(), spot = element.getBoundingClientRect();
+    const scale = stage.width / STAGE_WIDTH;
+    const inStage = { x: (spot.left + spot.width / 2 - stage.left) / scale, y: (spot.top + spot.height / 2 - stage.top) / scale, width: spot.width / scale, height: spot.height / scale };
+    for (const [name, value] of Object.entries(inStage)) $('pause').style.setProperty(`--spot-${name}`, `${value}px`);
+  }
+
+  /** Hangs up a sign with one rule. Unless the game is waiting for the player, the rest stays bright and usable. */
+  function showLesson({ id, text, subject }, { option, face, standing, isWaiting }) {
+    $('lesson').textContent = text;
+    $('lessonpicture').innerHTML = LESSON_PICTURES[id]({ option, face, standing });
+    pointLightAt(subject === 'expenses' ? $('standing').parentElement : [$('a'), $('b')][subject]);
     $('pause').classList.toggle('waiting', isWaiting);
-    $('pause').hidden = !text;
-    $('lesson').textContent = text ?? '';
+    $('pause').hidden = false;
+  }
+
+  function hideLesson() {
+    $('pause').hidden = true;
   }
 
   // ---- Death ----
@@ -269,5 +291,5 @@ globalThis.RatRaceView = (() => {
   loadPageIcons();
   preloadPortraits();
 
-  return { money, newScene, showClock, showTotals, openOnPair, showDeadly, landChoice, showFamily, showInvestments, showStartScreen, hideStartScreen, toggleGuide, showLesson, bite, showDeath, showMuted };
+  return { money, newScene, showClock, showTotals, openOnPair, showDeadly, landChoice, showFamily, showInvestments, showStartScreen, hideStartScreen, toggleGuide, showLesson, hideLesson, bite, showDeath, showMuted };
 })();

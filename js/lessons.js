@@ -1,20 +1,24 @@
-/* Tells new players a rule at the moment it first matters. The game waits until they tap. Each lesson is shown once, ever. */
+/* Tells new players a rule at the moment it first matters. Each lesson is shown once, ever. */
 globalThis.RatRaceLessons = (() => {
   'use strict';
 
   const STORE_KEY = 'rr-lessons';
-  const SHORTEST_READING_MS = 600; // so that a tap meant for a mouth doesn't take the sign away unread
+  const SHORTEST_READING_MS = 600; // so that a stray tap doesn't take the sign away unread
   const PICKS_BETWEEN = 2;         // room to play between two lessons
 
+  const EXPENSES = 'expenses';
+  const orNull = side => side < 0 ? null : side;
+
+  // `findSubject` tells what the lesson is about right now: the side of a choice, EXPENSES, or null when it isn't due.
   // In order of importance: when several are due at once, the first one goes first.
   const LESSONS = [
-    { id: 'deadly', isUrgent: true, text: 'A black mouth kills you. It still pays.', isDue: ({ isDeadly }) => isDeadly.some(Boolean) },
-    { id: 'expenses', text: 'Every pick costs you your expenses.', isDue: ({ picks }) => picks > 0 },
-    { id: 'family', text: 'Family makes time swing harder. Both ways.', isDue: ({ pair }) => pair.some(({ member }) => member) },
-    { id: 'investment', text: 'An investment pays you on every pick.', isDue: ({ pair }) => pair.some(({ income }) => income > 0) },
+    { id: 'deadly', isUrgent: true, text: 'A black mouth kills you. It still pays.', findSubject: ({ isDeadly }) => orNull(isDeadly.indexOf(true)) },
+    { id: 'expenses', text: 'Every pick costs you your expenses.', findSubject: ({ picks }) => picks > 0 ? EXPENSES : null },
+    { id: 'family', text: 'Family makes time swing harder. Both ways.', findSubject: ({ pair }) => orNull(pair.findIndex(({ member }) => member)) },
+    { id: 'investment', text: 'An investment pays you on every pick.', findSubject: ({ pair }) => orNull(pair.findIndex(({ income }) => income > 0)) },
   ];
 
-  /** `show` gets a text, or null when the sign should go away. */
+  /** `show` gets { id, text, subject }, or null when the sign should go away. */
   function create({ store, show, now = () => performance.now() }) {
     const learned = new Set(store.get(STORE_KEY, []));
     let shownAt = null;      // null while no sign is up
@@ -29,17 +33,17 @@ globalThis.RatRaceLessons = (() => {
       /** Call whenever the situation changes: { picks, pair, isDeadly }. Returns whether a sign went up. */
       notice(situation) {
         if (shownAt !== null) return false;
-        const due = LESSONS.find(({ id, isUrgent, isDue }) =>
-          !learned.has(id) && (isUrgent || situation.picks >= nextFromPick) && isDue(situation));
+        const due = LESSONS.find(({ id, isUrgent, findSubject }) =>
+          !learned.has(id) && (isUrgent || situation.picks >= nextFromPick) && findSubject(situation) !== null);
         if (!due) return false;
         learned.add(due.id);
         store.set(STORE_KEY, [...learned]);
         nextFromPick = situation.picks + PICKS_BETWEEN;
         shownAt = now();
-        show(due.text);
+        show({ id: due.id, text: due.text, subject: due.findSubject(situation) });
         return true;
       },
-      /** The player tapped. Returns whether the sign went away. */
+      /** The player tapped the sign. Returns whether the sign went away. */
       dismiss() {
         if (shownAt === null || now() - shownAt < SHORTEST_READING_MS) return false;
         takeDown();

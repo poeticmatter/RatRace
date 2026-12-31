@@ -25,7 +25,7 @@ const store = {
 const tuning = globalThis.RatRaceTuning.create({ knobs: Rules.KNOBS, defaults: Rules.DEFAULT_SETTINGS, store });
 const leaderboard = globalThis.RatRaceLeaderboard.create({ fingerprint: Rules.rulesFingerprint(), store });
 const board = globalThis.RatRaceBoard.create({ leaderboard, describeEntry, money: View.money });
-const lessons = globalThis.RatRaceLessons.create({ store, show: text => View.showLesson(text, { isWaiting: isFirstPlay }) });
+const lessons = globalThis.RatRaceLessons.create({ store, show: hangLesson });
 
 // Only the first play on a device waits while a lesson shows. It is never ranked, so that nobody can
 // climb the leaderboard by pausing to think.
@@ -79,12 +79,19 @@ function drawClock() {
   Music.setTimeLeft(tenths / 10);
 }
 
+/** Shows a lesson with the very thing it is about, or takes it down for null. */
+function hangLesson(lesson) {
+  if (!lesson) return View.hideLesson();
+  const { subject } = lesson;
+  View.showLesson(lesson, { option: run.pair[subject], face: session.faces[subject], standing: run.standing, isWaiting: isFirstPlay });
+}
+
 // ---- A run ----
 const lifeMsNow = () => Math.floor((session.pausedAt ?? performance.now()) - session.startedAt);
 
-/** Takes the lesson away and lets the clock run on from where it stopped. */
-function continueAfterLesson() {
-  if (!lessons.dismiss()) return;
+/** Takes the lesson away. If the clock was waiting, it runs on from where it stopped. */
+function passLesson() {
+  if (!lessons.dismiss() || session.pausedAt === null) return;
   session.startedAt += performance.now() - session.pausedAt;
   session.pausedAt = null;
 }
@@ -139,12 +146,11 @@ function playSounds(chosen, diesRich, grownUps) {
 function choose(side) {
   if (board.isOpen()) return;
   if (!run) return startRun();
-  if (session.pausedAt !== null) return continueAfterLesson();
+  if (session.pausedAt !== null) return; // only a tap on the sign goes on, so that nobody passes it by accident
   const atMs = lifeMsNow();
   if (run.isDead || (!session.picks.length && atMs < OPENING_MS)) return;
   Rules.advanceTo(run, atMs);
   if (run.isDead) return die(); // the clock ran out between two screen refreshes
-  lessons.dismiss();
   session.life.note(run, side);
   const standing = run.standing, diesRich = isDeadly(run.pair[side]) && run.pair[side].money + run.standing > 0;
   const wasChild = run.children.map(({ outcome }) => outcome === null);
@@ -197,7 +203,7 @@ function frame() {
 $('again').onclick = setUpRun;
 document.querySelectorAll('.openboard').forEach(button => { button.onclick = board.open; });
 $('help').onclick = View.toggleGuide;
-$('pause').addEventListener('pointerdown', continueAfterLesson);
+$('lessonsign').onclick = passLesson;
 $('mute').onclick = () => {
   isMuted = !isMuted;
   Music.setMuted(isMuted);

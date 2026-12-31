@@ -56,17 +56,22 @@ button{cursor:pointer;touch-action:manipulation}
 #intro{z-index:30;left:28px;right:28px;top:6px;padding:4px 20px 6px;font-size:28px;line-height:1.25}
 /* A lesson. When the game waits for a tap, everything but the sign is a little darker */
 #pause{position:absolute;z-index:32;inset:0;pointer-events:none}
-#pause.waiting{background:rgb(20 8 27/.45);cursor:pointer;pointer-events:auto}
-#pause:not(.waiting) #lesson+p{display:none}
-#lessonsign{left:70px;right:70px;top:150px;padding:14px 16px;animation:hang .45s cubic-bezier(.3,1.5,.5,1)}
-#lesson{margin:0;font-weight:900;font-size:38px;line-height:1.2}
-#lesson+p{margin:14px 0 0;font-size:27px;color:var(--money)}
+#pause.waiting{background:radial-gradient(calc(var(--spot-width)*.75) calc(var(--spot-height)*.75) at var(--spot-x) var(--spot-y),transparent 78%,rgb(20 8 27/.72));pointer-events:auto}
+#lessonsign{left:70px;width:580px;top:130px;padding:8px 16px 12px;background:none;color:inherit;pointer-events:auto;cursor:pointer;animation:hang .45s cubic-bezier(.3,1.5,.5,1)}
+#lessonsign>span{display:block}
+#lessonpicture{zoom:1.6;margin-bottom:8px}
+#lessonpicture .thing{margin:0}
+#lessonpicture .row.who{height:auto;padding:6px 0}
+#lessonpicture .deadmouth{height:64px;margin:auto}
+#lesson{text-wrap:balance;font-weight:900;font-size:38px;line-height:1.2}
+#passlesson{margin-top:14px;font-weight:700;font-size:27px;color:var(--money)}
 @keyframes hang{from{transform:translateY(-260px) rotate(-4deg)}to{transform:none}}
 #guide{margin:0 0 8px;padding:0;list-style:none;font-size:26px;text-align:left}
-#guide li{display:flex;align-items:center;gap:16px;height:44px}
+#guide li{white-space:nowrap;display:flex;align-items:center;gap:16px;height:44px}
 #guide span{flex:none;display:flex;justify-content:center;gap:4px;width:96px}
 #guide img{width:44px;height:44px;object-fit:contain}
-#guide .deadmouth{filter:grayscale(1) brightness(.5) drop-shadow(0 0 2px #fff) drop-shadow(0 0 2px #fff)}
+#guide b{font-weight:inherit;color:var(--family)}
+.deadmouth{filter:grayscale(1) brightness(.5) drop-shadow(0 0 2px #fff) drop-shadow(0 0 2px #fff)}
 #guide [data-icon=frameCrack]{filter:brightness(2.6)}
 /* Opened with the question mark: only the guide, below the buttons */
 #intro.guideonly{z-index:46;top:118px}

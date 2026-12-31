@@ -11,7 +11,7 @@ const withBaby = { ...quiet, pair: [option({ member: 'kid' }), option({})] };
 function createPlayer(memory = {}) {
   const signs = [], clock = { ms: 0 };
   const store = { get: (key, fallback) => memory[key] ?? fallback, set: (key, value) => { memory[key] = value; } };
-  const lessons = create({ store, show: text => signs.push(text), now: () => clock.ms });
+  const lessons = create({ store, show: sign => signs.push(sign), now: () => clock.ms });
   const readAndTap = () => { clock.ms += SHORTEST_READING_MS; return lessons.dismiss(); };
   return { lessons, signs, clock, memory, readAndTap };
 }
@@ -26,6 +26,12 @@ test('each lesson is shown once, also in later visits', () => {
   first.readAndTap();
   assert.equal(first.lessons.notice({ ...quiet, picks: 9 }), false);
   assert.equal(createPlayer(first.memory).lessons.notice({ ...quiet, picks: 1 }), false);
+});
+
+test('a sign knows which choice it is about', () => {
+  const { lessons, signs } = createPlayer();
+  lessons.notice({ ...quiet, pair: [option({}), option({ income: 20 })] });
+  assert.equal(signs[0].subject, 1);
 });
 
 test('a sign stays until it can have been read, and then goes at a tap', () => {
