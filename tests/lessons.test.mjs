@@ -1,0 +1,48 @@
+// Run with: node --test
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import '../js/lessons.js';
+
+const { create, SHORTEST_READING_MS, PICKS_BETWEEN } = globalThis.RatRaceLessons;
+const option = parts => ({ member: null, income: 0, ...parts });
+const quiet = { picks: 0, pair: [option({}), option({})], isDeadly: [false, false] };
+const withBaby = { ...quiet, pair: [option({ member: 'kid' }), option({})] };
+
+function createPlayer(memory = {}) {
+  const signs = [], clock = { ms: 0 };
+  const store = { get: (key, fallback) => memory[key] ?? fallback, set: (key, value) => { memory[key] = value; } };
+  const lessons = create({ store, show: text => signs.push(text), now: () => clock.ms });
+  const readAndTap = () => { clock.ms += SHORTEST_READING_MS; return lessons.dismiss(); };
+  return { lessons, signs, clock, memory, readAndTap };
+}
+
+test('nothing is said until a rule matters', () => {
+  assert.equal(createPlayer().lessons.notice(quiet), false);
+});
+
+test('each lesson is shown once, also in later visits', () => {
+  const first = createPlayer();
+  assert.equal(first.lessons.notice({ ...quiet, picks: 1 }), true);
+  first.readAndTap();
+  assert.equal(first.lessons.notice({ ...quiet, picks: 9 }), false);
+  assert.equal(createPlayer(first.memory).lessons.notice({ ...quiet, picks: 1 }), false);
+});
+
+test('a sign stays until it can have been read, and then goes at a tap', () => {
+  const { lessons, clock } = createPlayer();
+  lessons.notice({ ...quiet, picks: 1 });
+  clock.ms = SHORTEST_READING_MS - 1;
+  assert.equal(lessons.dismiss(), false);
+  clock.ms = SHORTEST_READING_MS;
+  assert.equal(lessons.dismiss(), true);
+});
+
+test('there is room to play between lessons, but the black mouth cannot wait', () => {
+  const { lessons, readAndTap } = createPlayer();
+  lessons.notice({ ...withBaby, picks: 1 });
+  readAndTap();
+  assert.equal(lessons.notice({ ...withBaby, picks: 1 }), false);
+  assert.equal(lessons.notice({ ...withBaby, picks: 1, isDeadly: [true, false] }), true);
+  readAndTap();
+  assert.equal(lessons.notice({ ...withBaby, picks: 1 + PICKS_BETWEEN }), true);
+});

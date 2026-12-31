@@ -19,7 +19,22 @@
     <div id="clock">10</div>
   </div>
   <button id="mute" aria-pressed="false" aria-label="Mute"><img data-icon="soundOn" alt=""></button>
-  <div id="intro" hidden><p id="note"></p><button class="openboard">Leaderboard</button></div>
+  <button id="help" aria-label="What the pictures mean" hidden>?</button>
+  <div id="pause" hidden><div id="lessonsign"><p id="lesson" role="status"></p><p>Tap to go on.</p></div></div>
+  <div id="intro" hidden>
+    <p id="goal">Get as much money as you can before the clock hits zero.</p>
+    <ul id="guide">
+      <li><span><img data-icon="timeGain" alt=""><img data-icon="timeCost" alt=""></span>Time you gain or lose</li>
+      <li><span><img data-icon="coinGain" alt=""><img data-icon="coinCost" alt=""></span>Money, once</li>
+      <li><span><img data-icon="incomeGain" alt=""><img data-icon="incomeCost" alt=""></span>Money, on every pick</li>
+      <li><span><img data-icon="tailLoopMoney" alt=""></span>Your expenses, on every pick</li>
+      <li><span><img data-icon="familyLoopGain" alt=""></span>Family: time swings harder</li>
+      <li><span><img data-icon="weddingRing" alt=""><img data-icon="frameCrack" alt=""></span>Wedding and divorce</li>
+      <li><span><img class="deadmouth" data-icon="mouthLips" alt=""></span>Kills you, but still pays</li>
+    </ul>
+    <p id="note"></p>
+    <button class="openboard">Leaderboard</button>
+  </div>
   <div id="mouths">
     <button id="a"><canvas></canvas><span class="inside"></span></button>
     <button id="b"><canvas></canvas><span class="inside"></span></button>
@@ -58,6 +73,7 @@
 <script src="js/effects.js"></script>
 <script src="js/view.js"></script>
 <script src="js/life.js"></script>
+<script src="js/lessons.js"></script>
 <script src="js/board.js"></script>
 <script src="js/tuning.js"></script>
 <script src="js/watch.js"></script>

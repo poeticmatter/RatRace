@@ -74,3 +74,6 @@ Slapjam #4, theme "10 Seconds". Decisions made before 2026-12-29 are in `BRIEF.m
 - **Space between the clock and the mouths.** AURORE.
 - **Investments float in the sky, grow when she buys more of the same, and show in the obituary.** AURORE. This replaces standing on the desk. Only two kinds per size in each run, so that they grow, and the other sky objects move into the distance: CLAUDE.
 - **A new clock with every eye in its own gold frame.** AURORE asked for it, GEMINI painted it. All twelve investments are painted too.
+- **The start screen shows what each picture means, and a question mark opens the same guide.** AURORE. Only between runs, not during one: AURORE.
+- **Signs that explain a rule once, when it first matters: expenses, family, investments, the black mouth.** CLAUDE's idea, chosen by AURORE. The game pauses while one shows, but only in the first play. Later signs don't stop the clock: AURORE.
+- **The first play never goes on the leaderboard,** so that pauses can't be used to cheat. AURORE.

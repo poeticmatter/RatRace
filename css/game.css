@@ -23,11 +23,10 @@ button{cursor:pointer;touch-action:manipulation}
  * The painted panels are drawn behind their text, on ::before. Chrome sometimes leaves out text inside
  * an element that has a filter, so the shadows must never be on the element with the text.
  */
-#dial,#totals,#intro,#memo{isolation:isolate}
-#dial::before,#totals::before,#intro::before,#memo::before{content:'';position:absolute;z-index:-1;inset:0}
+#dial,#totals,#memo{isolation:isolate}
+#dial::before,#totals::before,#memo::before{content:'';position:absolute;z-index:-1;inset:0}
 #dial::before{background:url('../art/bad-trip/img/ui/clock-face.webp') center/100% 100%;filter:drop-shadow(0 8px 10px rgb(20 6 28/.6))}
 #totals::before{background:url('../art/bad-trip/img/ui/totals.webp') center/100% 100%;filter:drop-shadow(0 6px 8px rgb(20 6 28/.5))}
-#intro::before{background:url('../art/bad-trip/img/ui/panel.webp') center/100% 100%;filter:drop-shadow(0 10px 14px rgb(20 6 28/.6))}
 #memo::before{background:url('../art/bad-trip/img/ui/memo.webp') center/100% 100%;filter:drop-shadow(3px 6px 8px rgb(0 0 0/.25));rotate:-.5deg}
 #dial{position:absolute;z-index:24;left:254px;top:634px;width:212px;height:212px;pointer-events:none;border-radius:50%}
 #eyes img{position:absolute;width:49px;height:39px;translate:-50% -50%}
@@ -41,7 +40,9 @@ button{cursor:pointer;touch-action:manipulation}
 #totals p{grid-column:3}
 #totals p img{width:32px;height:32px}
 #standing{color:var(--money)}
-#mute{position:absolute;z-index:31;right:14px;top:14px;width:96px;height:96px;padding:0;border:0;border-radius:50%;background:url('../art/bad-trip/img/ui/sound-button.webp') center/100% 100%}
+#mute,#help{position:absolute;z-index:31;top:14px;width:96px;height:96px;padding:0;border:0;border-radius:50%;background:url('../art/bad-trip/img/ui/sound-button.webp') center/100% 100%}
+#mute{right:14px}
+#help{z-index:46;left:14px;font-weight:900;font-size:58px;line-height:1;color:var(--money)}
 #mute img{display:block;width:50px;height:50px;margin:auto}
 
 /* What flies around after a choice */
@@ -50,8 +51,28 @@ button{cursor:pointer;touch-action:manipulation}
 #effects b{margin-top:76px;text-align:center;font-weight:900;font-size:38px;color:var(--loss);text-shadow:0 2px 6px #14071d}
 
 /* Before the first pick */
-#intro{position:absolute;z-index:30;left:36px;right:36px;top:128px;padding:92px 86px 88px;text-align:center;font-size:30px;line-height:1.3}
-#intro p{margin:0 0 16px}
+/* The same painted frame at any size */
+#intro,#lessonsign{position:absolute;border:50px solid;border-image:url('../art/bad-trip/img/ui/panel.webp') 100 92 fill/50px;text-align:center}
+#intro{z-index:30;left:28px;right:28px;top:6px;padding:4px 20px 6px;font-size:28px;line-height:1.25}
+/* A lesson. When the game waits for a tap, everything but the sign is a little darker */
+#pause{position:absolute;z-index:32;inset:0;pointer-events:none}
+#pause.waiting{background:rgb(20 8 27/.45);cursor:pointer;pointer-events:auto}
+#pause:not(.waiting) #lesson+p{display:none}
+#lessonsign{left:70px;right:70px;top:150px;padding:14px 16px;animation:hang .45s cubic-bezier(.3,1.5,.5,1)}
+#lesson{margin:0;font-weight:900;font-size:38px;line-height:1.2}
+#lesson+p{margin:14px 0 0;font-size:27px;color:var(--money)}
+@keyframes hang{from{transform:translateY(-260px) rotate(-4deg)}to{transform:none}}
+#guide{margin:0 0 8px;padding:0;list-style:none;font-size:26px;text-align:left}
+#guide li{display:flex;align-items:center;gap:16px;height:44px}
+#guide span{flex:none;display:flex;justify-content:center;gap:4px;width:96px}
+#guide img{width:44px;height:44px;object-fit:contain}
+#guide .deadmouth{filter:grayscale(1) brightness(.5) drop-shadow(0 0 2px #fff) drop-shadow(0 0 2px #fff)}
+#guide [data-icon=frameCrack]{filter:brightness(2.6)}
+/* Opened with the question mark: only the guide, below the buttons */
+#intro.guideonly{z-index:46;top:118px}
+#intro.guideonly>:not(#guide){display:none}
+#intro p{margin:0 0 8px}
+#intro #goal{padding:0 24px}
 
 /* The mouths */
 #mouths{position:absolute;z-index:22;left:12px;right:12px;top:840px;height:362px;display:flex;gap:12px}

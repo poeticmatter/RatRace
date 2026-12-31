@@ -206,9 +206,34 @@ globalThis.RatRaceView = (() => {
     }).join('');
   }
 
+  // ---- The start screen, the guide to the pictures, and lessons ----
+  function showStartScreen() {
+    $('intro').classList.remove('guideonly');
+    $('intro').hidden = false;
+    $('help').hidden = true; // the guide is already showing
+  }
+
+  function hideStartScreen() {
+    $('intro').hidden = true;
+    $('intro').classList.add('guideonly');
+  }
+
+  /** The question mark, which is only there between runs: shows or hides the guide. */
+  function toggleGuide() {
+    $('intro').hidden = !$('intro').hidden;
+  }
+
+  /** Hangs up a sign with one rule, or takes it down for null. The game may be waiting for a tap on it. */
+  function showLesson(text, { isWaiting }) {
+    $('pause').classList.toggle('waiting', isWaiting);
+    $('pause').hidden = !text;
+    $('lesson').textContent = text ?? '';
+  }
+
   // ---- Death ----
   function showDeath({ name, obituary, life, summary }) {
     scene.setDead(true);
+    $('help').hidden = false;
     $('cubicle').src = scene.getPickedAssets().death;
     $('name').textContent = name;
     $('obituary').textContent = obituary;
@@ -244,5 +269,5 @@ globalThis.RatRaceView = (() => {
   loadPageIcons();
   preloadPortraits();
 
-  return { money, newScene, showClock, showTotals, openOnPair, showDeadly, landChoice, showFamily, showInvestments, bite, showDeath, showMuted };
+  return { money, newScene, showClock, showTotals, openOnPair, showDeadly, landChoice, showFamily, showInvestments, showStartScreen, hideStartScreen, toggleGuide, showLesson, bite, showDeath, showMuted };
 })();
