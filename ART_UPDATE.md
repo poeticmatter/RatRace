@@ -26,9 +26,9 @@ Your own ideas are welcome instead, if they make money and look alive.
 
 **How they are used**
 
-- They **stand on the desk of the cubicle,** to the left and right of the clock, about 100 px wide on the 720 px screen. The same picture is shown inside the mouth when it is offered, only 56 px wide. So the outline must be clear and different for each object, without small details that matter.
+- They **float in the sky** above the cubicle, 110 to 170 px wide on the 720 px screen, and **grow to twice that** when she buys the same one again. At the end they stand on her desk. The same picture is shown inside the mouth when it is offered, only 56 px wide. So the outline must be clear and different for each object, without small details that matter.
 - The game wobbles them, and makes them hop each time they pay. Don't paint movement or motion lines.
-- Up to about ten can stand there, partly in front of each other.
+- Each run uses two kinds of each size.
 
 **Requirements**
 

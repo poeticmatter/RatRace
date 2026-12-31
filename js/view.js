@@ -165,7 +165,9 @@ globalThis.RatRaceView = (() => {
     ['a', 'b'].forEach((id, side) => $(id).classList.toggle('deadly', isDeadly[side]));
   }
 
-  // ---- The family ----
+  // ---- The family, and what she owned ----
+  const INHERITED_SIZE = { small: 62, medium: 74, large: 90 }; // on the desk at the end, before growing
+
   /**
    * Shows exactly these people: { spouse, kids, dog, cat }.
    * Each kid is { face, age: 'child' | 'good' | 'bad', stillCosts }.
@@ -185,8 +187,14 @@ globalThis.RatRaceView = (() => {
     showDeskPhotos(family);
   }
 
-  /** Shows what she invested in, on the desk. */
-  const showInvestments = investments => scene.setInvestments(investments.map(({ file }) => file));
+  /** Shows what she invested in, in the order it was bought. Copies of the same thing become one bigger thing. */
+  function showInvestments(investments) {
+    const things = new Map();
+    for (const { file, size } of investments) things.set(file, { file, size, count: (things.get(file)?.count ?? 0) + 1 });
+    scene.setInvestments([...things.values()]);
+    $('inheritance').innerHTML = [...things.values()].map(({ file, size, count }) =>
+      `<img src="${ART + file}" alt="" style="width:${INHERITED_SIZE[size] * globalThis.BadTripInvestments.growthOf(count)}px">`).join('');
+  }
 
   function showDeskPhotos({ spouse, kids, dog, cat }) {
     const photos = [spouse && { file: spouse }, ...kids, dog && { file: dog }, cat && { file: cat }].filter(Boolean);

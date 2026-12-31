@@ -58,6 +58,13 @@ test('investments look stranger the more they pay, and stay on the desk once bou
   assert.deepEqual(cast.present.investments, [faces[1]]);
 });
 
+test('a run uses few kinds of investment, so that copies come up and they grow', () => {
+  const many = { ...PICTURES, investments: { small: ['a', 'b', 'c', 'd'], medium: ['e'], large: ['f'] } };
+  const cast = globalThis.RatRaceCast.create(many);
+  const offered = Array.from({ length: 30 }, () => cast.faceFor({ member: null, leaver: null, income: 10 }).file);
+  assert.equal(new Set(offered).size, 2);
+});
+
 test('an option about money shows nobody', () => {
   assert.equal(createCast().faceFor(joining(null)), null);
 });

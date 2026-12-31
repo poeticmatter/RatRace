@@ -1,103 +1,108 @@
 /*
- * What she invested in: objects that stand on the desk, left and right of the clock, and hop each
- * time they pay.
+ * What she invested in: objects that float in the sky, and bounce each time they pay. Buying more of
+ * the same makes the one that is there grow.
  */
 (function (global) {
   'use strict';
 
-  const SIZE = 132;
-  const SIDES = [{ left: 4, right: 240 }, { left: 480, right: 716 }]; // the desk on both sides of the clock
-  const BACK_ROW = 822, FRONT_ROW = 850; // where the objects touch the desk
-  const MOUTH_X = [180, 540];            // new objects come out of the mouth that was pressed
+  const SIZE_IN_PIXELS = { small: 112, medium: 138, large: 168 };
+  const GROWTH_PER_COPY = 0.24;
+  const BIGGEST_GROWTH = 2.1;
+  // Where they float, in the order they are bought: spread out, and clear of the sound button.
+  const PLACES = [[190, 300], [530, 290], [350, 170], [150, 120], [560, 440], [100, 440], [480, 90], [330, 400]];
+  const MOUTH_X = [180, 540]; // new objects come out of the mouth that was pressed
   const MOUTH_Y = 1021;
-  const ARRIVE_DELAY_MS = 110;           // the mouth is shut by then
-  const BETWEEN_HOPS_MS = 35;
+  const ARRIVE_DELAY_MS = 110; // the mouth is shut by then
+  const FLIGHT_MS = 620;
+  const BETWEEN_BOUNCES_MS = 45;
 
   const STYLE = `
-    .bt-desk{position:absolute;inset:0;pointer-events:none;z-index:5}
-    .bt-thing{position:absolute;width:${SIZE}px;height:${SIZE}px;transform-origin:50% 96%;transition:left .4s cubic-bezier(.3,1.3,.5,1),top .4s}
-    .bt-thing img{display:block;width:100%;height:100%;transform-origin:50% 96%}
-    @media (prefers-reduced-motion:reduce){.bt-thing{transition:none}}`;
+    .bt-sky{position:absolute;inset:0;pointer-events:none;z-index:5}
+    .bt-thing{position:absolute;left:0;top:0;will-change:transform}
+    .bt-thing img{display:block;width:100%;height:100%;filter:drop-shadow(0 10px 10px rgba(20,8,26,.45))}`;
 
   function addStyle() {
     if (document.getElementById('bt-investments-style')) return;
     document.head.append(Object.assign(document.createElement('style'), { id: 'bt-investments-style', textContent: STYLE }));
   }
 
-  /** Where object number `index` of `count` stands. They take turns between the sides, and crowd together. */
-  function placeOf(index, count) {
-    const { left, right } = SIDES[index % 2];
-    const onThisSide = Math.ceil((count - index % 2) / 2), position = Math.floor(index / 2);
-    const free = right - left - SIZE;
-    const isInFront = position % 2 === 1;
-    return {
-      x: left + (onThisSide === 1 ? free / 2 : free * position / (onThisSide - 1)),
-      y: (isInFront ? FRONT_ROW : BACK_ROW) - SIZE,
-      layer: (isInFront ? 100 : 0) + position,
-    };
-  }
+  /** How many times bigger an object is after buying it this many times. */
+  const growthOf = count => Math.min(BIGGEST_GROWTH, 1 + GROWTH_PER_COPY * (count - 1));
 
   function create(parent, reducedMotion) {
     addStyle();
-    const desk = Object.assign(document.createElement('div'), { className: 'bt-desk' });
-    parent.append(desk);
-    const things = []; // { element, picture, phase }
+    const sky = Object.assign(document.createElement('div'), { className: 'bt-sky' });
+    parent.append(sky);
+    const things = new Map(); // by picture: { element, picture, count, base, growth, x, y, phase }
     let time = 0;
 
-    function flyIn(picture, { x, y }, side) {
-      const fromX = MOUTH_X[side] - (x + SIZE / 2), fromY = MOUTH_Y - (y + SIZE / 2);
-      picture.animate([
-        { offset: 0, opacity: 0, transform: `translate(${fromX}px,${fromY}px) scale(.3)`, easing: 'cubic-bezier(.2,.7,.4,1)' },
-        { offset: 0.1, opacity: 1 },
-        { offset: 0.5, transform: `translate(${fromX * 0.1}px,-90px) scale(1.2)`, easing: 'cubic-bezier(.6,0,1,.7)' },
-        { offset: 0.7, transform: 'scale(1.2,.72)', easing: 'ease-out' },
-        { offset: 0.85, transform: 'translateY(-10px) scale(.95,1.08)' },
-        { offset: 1, transform: 'none' },
-      ], { duration: 720, delay: ARRIVE_DELAY_MS, fill: 'backwards' });
+    function add({ src, size, count }) {
+      const element = Object.assign(document.createElement('div'), { className: 'bt-thing' });
+      const picture = Object.assign(new Image(), { src, alt: '' });
+      const base = SIZE_IN_PIXELS[size];
+      element.style.width = element.style.height = `${base}px`;
+      element.append(picture);
+      sky.append(element);
+      const [x, y] = PLACES[things.size % PLACES.length];
+      const thing = { element, picture, count, base, growth: growthOf(count), x, y, phase: Math.random() * 6.3 };
+      things.set(src, thing);
+      return thing;
+    }
+
+    /** Flies a copy up from the mouth. A first one stays; a later one is swallowed by the one that is there. */
+    function flyUp(thing, side, isFirst) {
+      const fromX = MOUTH_X[side] - thing.x, fromY = MOUTH_Y - thing.y;
+      const flier = isFirst ? thing.picture : thing.element.appendChild(thing.picture.cloneNode());
+      if (!isFirst) flier.style.cssText = 'position:absolute;inset:0';
+      const start = { opacity: 0, transform: `translate(${fromX}px,${fromY}px) scale(.3)`, easing: 'cubic-bezier(.2,.7,.4,1)' };
+      const end = isFirst
+        ? [{ offset: 0.75, transform: 'translate(0,-14px) scale(1.18)', easing: 'ease-in-out' }, { transform: 'none' }]
+        : [{ offset: 0.9, opacity: 1 }, { opacity: 0, transform: 'scale(.6)' }];
+      const flight = flier.animate([start, { offset: 0.1, opacity: 1 }, ...end], { duration: FLIGHT_MS, delay: ARRIVE_DELAY_MS, fill: 'both' });
+      flight.onfinish = () => { if (isFirst) flight.cancel(); else flier.remove(); };
     }
 
     return {
-      /** Shows these pictures, in the order they were bought. New ones fly in from the mouth on `side`. */
-      show(sources, { side, isAnimated }) {
-        while (things.length > sources.length) things.pop().element.remove();
-        sources.forEach((src, index) => {
-          const place = placeOf(index, sources.length);
-          const isNew = !things[index];
-          if (isNew) {
-            const element = Object.assign(document.createElement('div'), { className: 'bt-thing' });
-            const picture = Object.assign(new Image(), { src, alt: '' });
-            element.append(picture);
-            desk.append(element);
-            things.push({ element, picture, phase: Math.random() * 6.3 });
-          }
-          const { element, picture } = things[index];
-          element.style.left = `${place.x}px`;
-          element.style.top = `${place.y}px`;
-          element.style.zIndex = place.layer;
-          if (isNew && isAnimated && !reducedMotion.matches) flyIn(picture, place, side);
-        });
+      /** Shows these: [{ src, size: 'small' | 'medium' | 'large', count }]. New ones fly up from the mouth on `side`. */
+      show(investments, { side, isAnimated }) {
+        const canMove = isAnimated && !reducedMotion.matches;
+        const wanted = new Set(investments.map(({ src }) => src));
+        for (const [src, { element }] of things) {
+          if (wanted.has(src)) continue;
+          element.remove();
+          things.delete(src);
+        }
+        for (const investment of investments) {
+          const isFirst = !things.has(investment.src);
+          const thing = things.get(investment.src) ?? add(investment);
+          const hasMore = investment.count > thing.count;
+          thing.count = investment.count;
+          if (canMove && (isFirst || hasMore)) flyUp(thing, side, isFirst);
+        }
+        if (!canMove) this.move(0, 0);
       },
-      /** Everything that was here before this pick hops, because it just paid. */
+      /** Everything that was here before this pick bounces, because it just paid. */
       pay() {
         if (reducedMotion.matches) return;
-        things.forEach(({ picture }, index) => picture.animate([
-          { transform: 'none' }, { offset: 0.2, transform: 'scale(1.1,.86)' },
-          { offset: 0.5, transform: 'translateY(-16px) scale(.94,1.1)' },
-          { offset: 0.8, transform: 'scale(1.06,.93)' }, { transform: 'none' },
-        ], { duration: 300, delay: index * BETWEEN_HOPS_MS }));
+        [...things.values()].forEach(({ picture }, index) => picture.animate([
+          { scale: 1 }, { offset: 0.25, scale: '1.12 .88' }, { offset: 0.55, scale: '.93 1.12' }, { offset: 0.8, scale: '1.04 .97' }, { scale: 1 },
+        ], { duration: 320, delay: index * BETWEEN_BOUNCES_MS }));
       },
-      /** Lets everything breathe, harder when the room goes wild. */
+      /** Lets everything float, further and faster when the room goes wild, and grow softly to its size. */
       move(seconds, wildness) {
-        if (reducedMotion.matches) return;
-        time += seconds * (1 + wildness);
-        for (const { element, phase } of things) {
-          const breath = Math.sin(time * 1.7 + phase) * (0.012 + 0.05 * wildness);
-          const lean = Math.sin(time * 1.1 + phase * 2) * 5 * wildness;
-          element.style.transform = `scale(${(1 - breath).toFixed(3)},${(1 + breath).toFixed(3)}) rotate(${lean.toFixed(2)}deg)`;
+        time += seconds * (1 + 1.4 * wildness);
+        for (const thing of things.values()) {
+          const { element, base, x, y, phase, count } = thing;
+          thing.growth += (growthOf(count) - thing.growth) * (seconds ? 1 - Math.exp(-6 * seconds) : 1);
+          const still = reducedMotion.matches ? 0 : 1;
+          const left = x - base / 2 + still * (34 + 20 * wildness) * Math.sin(time * 0.43 + phase);
+          const top = y - base / 2 + still * (15 + 12 * wildness) * Math.sin(time * 0.8 + phase * 1.7);
+          const turn = still * (5 + 14 * wildness) * Math.sin(time * 0.55 + phase * 0.6);
+          element.style.transform = `translate(${left.toFixed(1)}px,${top.toFixed(1)}px) rotate(${turn.toFixed(2)}deg) scale(${thing.growth.toFixed(3)})`;
         }
       },
     };
   }
 
-  global.BadTripInvestments = { create, placeOf };
+  global.BadTripInvestments = { create, growthOf };
 })(window);

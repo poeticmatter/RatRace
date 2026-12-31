@@ -16,7 +16,8 @@ globalThis.RatRaceCast = (() => {
     };
   }
 
-  // The more an investment pays, the stranger it looks.
+  // The more an investment pays, the stranger it looks. Few kinds in each run, so that they get to grow.
+  const KINDS_PER_SIZE = 2;
   const MEDIUM_FROM_DOLLARS = 50;
   const LARGE_FROM_DOLLARS = 250;
   const sizeOf = income => income >= LARGE_FROM_DOLLARS ? 'large' : income >= MEDIUM_FROM_DOLLARS ? 'medium' : 'small';
@@ -29,8 +30,11 @@ globalThis.RatRaceCast = (() => {
       dog: createDeck(pictures.dogs.map(file => ({ file })), random),
       cat: createDeck(pictures.cats.map(file => ({ file })), random),
     };
-    const dealInvestment = Object.fromEntries(Object.entries(pictures.investments)
-      .map(([size, files]) => [size, createDeck(files.map(file => ({ file, isThing: true })), random)]));
+    const dealInvestment = Object.fromEntries(Object.entries(pictures.investments).map(([size, files]) => {
+      const pickKind = createDeck(files, random);
+      const kinds = Array.from({ length: Math.min(KINDS_PER_SIZE, files.length) }, () => ({ file: pickKind(), size, isThing: true }));
+      return [size, createDeck(kinds, random)];
+    }));
     const present = { spouse: null, kids: [], dog: null, cat: null, investments: [] };
 
     return {

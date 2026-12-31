@@ -101,16 +101,17 @@
       timeLeft: 6, family: crowd,
     },
     {
-      name: 'Investments', about: 'They fly out of the mouth, and hop each time they pay.',
+      name: 'Investments', about: 'They fly up out of the mouth, bounce each time they pay, and grow with every copy.',
       timeLeft: 5, family: () => nobody,
       play: () => {
-        const all = Object.values(pictures.investments).flat();
-        const bought = [];
+        const all = Object.entries(pictures.investments).map(([size, files]) => ({ file: files[0], size }));
+        const counts = new Map();
         return steps(Array.from({ length: 11 }, (_, index) => [900, scene => {
-          if (index === 0) bought.length = 0;
+          if (index === 0) counts.clear();
           scene.swallow(index % 2);
-          if (index > 0) bought.push(all[(index - 1) % all.length]);
-          scene.setInvestments([...bought]);
+          const next = all[(index - 1 + all.length) % all.length];
+          if (index > 0) counts.set(next, (counts.get(next) ?? 0) + 1);
+          scene.setInvestments([...counts].map(([thing, count]) => ({ ...thing, count })));
         }]));
       },
     },

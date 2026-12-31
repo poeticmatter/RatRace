@@ -1,11 +1,11 @@
 /*
  * The Bad Trip scene: the painted world (world.js), the family portraits (family.js), the investments
- * on the desk (investments.js) and the sober cubicle at death. Load pictures.js and those three first.
+ * in the sky (investments.js) and the sober cubicle at death. Load pictures.js and those three first.
  *
  *   const scene = BadTripScene.create(element, { basePath });
  *   scene.setTimeLeft(seconds);
  *   scene.setFamily({ spouse, kids: [{ id, file, age, stillCosts }], dog, cat });
- *   scene.setInvestments(files);  // in the order they were bought
+ *   scene.setInvestments([{ file, size, count }]);  // size is 'small', 'medium' or 'large'
  *   scene.swallow(side);     // 0 is left, 1 is right; investments pay
  *   scene.setDead(isDead);
  *   scene.destroy();
@@ -111,8 +111,8 @@
         ].filter(Boolean);
         family.show(people, { isAnimated: !isStill });
       },
-      setInvestments(files) {
-        investments.show(files.map(address), { side: pressedSide, isAnimated: !isStill });
+      setInvestments(list) {
+        investments.show(list.map(({ file, size, count }) => ({ src: address(file), size, count })), { side: pressedSide, isAnimated: !isStill });
       },
       swallow(side) {
         pressedSide = side;

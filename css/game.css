@@ -94,6 +94,8 @@ button{cursor:pointer;touch-action:manipulation}
 #dead{position:absolute;z-index:45;inset:0;padding:24px 26px;background:#cfc8ba;color:#26231f;display:flex;flex-direction:column;align-items:center}
 #desk{position:relative;width:668px;height:440px;flex:none;border:6px solid #9e9789;overflow:hidden}
 #cubicle{display:block;width:100%;height:100%;object-fit:cover}
+#inheritance{position:absolute;left:96px;right:96px;bottom:186px;display:flex;justify-content:center;align-items:flex-end}
+#inheritance img{display:block;margin:0 -6px}
 #photos{position:absolute;left:20px;right:20px;bottom:18px;display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px}
 #memo{position:relative;width:656px;margin-top:14px;padding:88px 52px 48px}
 #name{margin:0 0 14px;padding-bottom:12px;border-bottom:2px solid;font-weight:900;font-size:42px;line-height:1.1}
