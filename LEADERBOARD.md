@@ -7,7 +7,7 @@ The game never sends a score. It sends when each button was pressed, and the ser
 3. At death, the game sends its list of picks. The server replays them, checks that the run took about as long as it should have, saves the score and answers with the place.
 4. Players sign with three letters. The board shows each player's best run. It doesn't mention cats, because the table has no column for them.
 
-A ticket works once. Runs with tuned numbers, or started without a connection, are not ranked. Neither is the first play on a device, because its clock stops while the player reads the rules. The game is fully playable without the server.
+A ticket works once. Runs with tuned numbers, or started without a connection, are not ranked. The clock stops while a player reads a sign with a new rule, so a run may take up to two minutes longer than its own clock says. The mouths are shut meanwhile, so that there is nothing to study. The game is fully playable without the server.
 
 ## What it can't stop
 

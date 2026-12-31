@@ -59,7 +59,7 @@
     const family = global.BadTripFamily.create(root, {
       crack: address(pictures.icons.frameCrack),
       gold: address(pictures.ui?.portraitFrame),
-      distorted: address(pictures.ui?.distortedFrame),
+      badFrame: address(pictures.ui?.portraitFrameBad),
     }, reducedMotion);
 
     const investments = global.BadTripInvestments.create(root, reducedMotion);

@@ -102,7 +102,8 @@ window.BadTripPictures = {
       'img/ui/eye-3.webp',
       'img/ui/eye-4.webp'
     ],
-    portraitFrame: 'img/ui/portrait-frame.webp',
+    portraitFrame:    'img/ui/portrait-frame.webp',
+    portraitFrameBad: 'img/ui/portrait-frame-bad.webp',
     totals:        'img/ui/totals.webp',
     soundButton:   'img/ui/sound-button.webp',
     panel:         'img/ui/panel.webp',

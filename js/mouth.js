@@ -45,8 +45,10 @@ globalThis.RatRaceMouth = (() => {
     let waiting = null; // the choice that appears once the mouth is shut
     let animation = 0;
     let isShut = false;
+    let shownOpening = NOTHING;
 
     function draw({ frame, opening }) {
+      shownOpening = opening;
       context.clearRect(0, 0, canvas.width, canvas.height);
       context.drawImage(images[frame], 0, 0, canvas.width, canvas.height);
       inside.style.clipPath = opening;
@@ -84,6 +86,20 @@ globalThis.RatRaceMouth = (() => {
       if (isReady) drawAtRest();
     }
 
+    /** Closes the mouth over its choice, and keeps it shut. */
+    function close() {
+      if (!isReady || reducedMotion.matches || shownOpening === NOTHING) return shut();
+      cancelAnimationFrame(animation);
+      waiting = null;
+      const startedAt = performance.now();
+      (function step() {
+        const moment = biteAt((performance.now() - startedAt) * speed);
+        if (moment.isSwapped) return shut();
+        draw(moment);
+        animation = requestAnimationFrame(step);
+      })();
+    }
+
     /** Opens a shut mouth on a choice. */
     const open = choice => playTo(choice, SHUT_AT_MS);
 
@@ -115,7 +131,7 @@ globalThis.RatRaceMouth = (() => {
         drawAtRest();
       }).catch(error => console.error('The mouth frames could not be loaded.', error));
     }
-    return { show, bite, shut, open };
+    return { show, bite, shut, close, open };
   }
 
   return { create, biteAt, FRAME_COUNT: BITE.length + 1 };

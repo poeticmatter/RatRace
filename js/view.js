@@ -145,18 +145,21 @@ globalThis.RatRaceView = (() => {
     frames: pictures.mouth?.bite.map(file => ART + file),
   }));
 
+  let choices = []; // what is in the two mouths
+
   /** Opens the mouths on the first pair of a run. */
   function openOnPair(pair, faces) {
-    mouths.forEach((mouth, side) => mouth.open(choice(pair[side], faces[side])));
+    choices = pair.map((option, side) => choice(option, faces[side]));
+    mouths.forEach((mouth, side) => mouth.open(choices[side]));
   }
 
   /** Bites the choice on one side. That mouth opens on the next pair; the other shows it at once. */
   function bite(bittenSide, nextPair, nextFaces) {
     scene.swallow(bittenSide); // the portraits glance at the mouth
+    choices = nextPair.map((option, side) => choice(option, nextFaces[side]));
     mouths.forEach((mouth, side) => {
-      const next = choice(nextPair[side], nextFaces[side]);
-      if (side === bittenSide) mouth.bite(next);
-      else mouth.show(next);
+      if (side === bittenSide) mouth.bite(choices[side]);
+      else mouth.show(choices[side]);
     });
   }
 
@@ -196,7 +199,7 @@ globalThis.RatRaceView = (() => {
   }
 
   const framed = (file, { age, style = '' } = {}) =>
-    `<span class="portrait${age === 'bad' && pictures.ui.distortedFrame ? ' distorted' : ''}" style="${style}"><img src="${ART + file}" alt=""></span>`;
+    `<span class="portrait${age === 'bad' ? ' grewupbadly' : ''}" style="${style}"><img src="${ART + file}" alt=""></span>`;
 
   /** The family at the end, swinging as if they hung on nails. */
   function showDeskPhotos({ spouse, kids, dog, cat }) {
@@ -249,17 +252,26 @@ globalThis.RatRaceView = (() => {
     for (const [name, value] of Object.entries(inStage)) $('pause').style.setProperty(`--spot-${name}`, `${value}px`);
   }
 
-  /** Hangs up a sign with one rule. Unless the game is waiting for the player, the rest stays bright and usable. */
-  function showLesson({ id, text, subject }, { isWaiting, ...details }) {
+  let sidesShutForLesson = [];
+
+  /**
+   * Hangs up a sign with one rule. The mouths shut meanwhile, so that nobody can study the choices while
+   * the clock stands still. Only the mouth that the sign is about stays open.
+   */
+  function showLesson({ id, text, subject }, details) {
+    sidesShutForLesson = [0, 1].filter(side => subject.place !== 'choice' || subject.index !== side);
+    sidesShutForLesson.forEach(side => mouths[side].close());
     $('lesson').textContent = text;
     $('lessonpicture').innerHTML = LESSON_PICTURES[id](details);
     pointLightAt(LESSON_PLACES[subject.place](subject.index));
-    $('pause').classList.toggle('waiting', isWaiting);
     $('pause').hidden = false;
   }
 
+  /** Takes the sign down, and opens the mouths again on the same choices. */
   function hideLesson() {
     $('pause').hidden = true;
+    sidesShutForLesson.forEach(side => mouths[side].open(choices[side]));
+    sidesShutForLesson = [];
   }
 
   // ---- Death ----

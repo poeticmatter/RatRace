@@ -27,7 +27,7 @@ const TICKET_LIFETIME_MS = 6 * 60 * 60 * 1000;
 const BOARD_LENGTH = 50;
 // How far the run's own length may differ from the time that passed on the server's clock.
 const MAX_SHORTER_MS = 4_000;
-const MAX_LONGER_MS = 20_000;
+const MAX_LONGER_MS = 120_000; // the clock stands still while a new player reads the signs
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const BLOCKED_INITIALS = new Set([

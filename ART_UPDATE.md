@@ -8,19 +8,9 @@ The style, colours and scene are in `ART_OPTIONS.md`, section 5. Where that file
 
 **Don't edit** anything outside `art/bad-trip/`. To see the rules working, open the main `index.html`. Its look is a placeholder, but its button layout is the one to follow.
 
-## NEW, do this first: a distorted frame
+## Done: the frame for children who grew up badly
 
-**One picture:** `img/ui/portrait-frame-distorted.webp`, 320 × 320 px. It goes around the portraits of children who grew up badly, during play and at the end.
-
-- The **same carved gold frame** as `portrait-frame.webp`, but **distorted**, as if the world of `cubicle-4` had bent it: twisted, wavy, melting out of shape.
-- **Not deteriorated.** Aurore's words. No cracks, rust, dirt, missing pieces or dull gold. It is as rich and shiny as the straight one.
-- The difference must be obvious at 60 px wide, next to straight frames.
-- See-through in the middle and around it, clean edges without a halo.
-- Behind it lies a square picture, from pixel 45 to 275 both ways. The wood must **cover the edge of that square all the way round**, so nothing sticks out and there are no gaps.
-- Aurore rejected a version that only bent the straight frame into waves with a script. Paint a new one.
-- When it is finished, add it to `ui` in `pictures.js`: `distortedFrame: 'img/ui/portrait-frame-distorted.webp'`. The game then uses it by itself.
-
-The open hand (`still-costs-hand`) is no longer used.
+It is in the game: `ui.portraitFrameBad`, the impossible folded frame. The open hand (`still-costs-hand`) is no longer used.
 
 ---
 

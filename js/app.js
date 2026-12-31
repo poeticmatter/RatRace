@@ -27,9 +27,6 @@ const leaderboard = globalThis.RatRaceLeaderboard.create({ fingerprint: Rules.ru
 const board = globalThis.RatRaceBoard.create({ leaderboard, describeEntry, money: View.money });
 const lessons = globalThis.RatRaceLessons.create({ store, show: hangLesson });
 
-// Only the first play on a device waits while a lesson shows. It is never ranked, so that nobody can
-// climb the leaderboard by pausing to think.
-let isFirstPlay = !Watch.isOn && !store.get('rr-has-played', false);
 let best = store.get('rr-best-per-pick', 0);
 let run = null;     // the rules' state of the current run, or null while the mouths are shut
 let session = null; // what the game adds to it: { seed, ticket, startedAt, picks, isRunning, cast, faces, life, pausedAt }
@@ -68,7 +65,7 @@ function drawClock() {
   const deadly = run.pair.map(isDeadly);
   View.showDeadly(deadly);
   const situation = { picks: run.picks, pair: run.pair, isDeadly: deadly, children: run.children };
-  if (session.isRunning && !Watch.isOn && lessons.notice(situation) && isFirstPlay) session.pausedAt = performance.now();
+  if (session.isRunning && !Watch.isOn && lessons.notice(situation)) session.pausedAt = performance.now();
   const tenths = Math.ceil(run.timeLeftMs / 100);
   if (tenths === heardTenths) return;
   heardTenths = tenths;
@@ -84,22 +81,22 @@ function hangLesson(lesson) {
     child: () => ({ face: session.cast.present.kids[index], outcome: run.children[index].outcome }),
     expenses: () => ({ standing: run.standing }),
   }[place]();
-  View.showLesson(lesson, { ...details, isWaiting: isFirstPlay });
+  View.showLesson(lesson, details);
 }
 
 // ---- A run ----
 const lifeMsNow = () => Math.floor((session.pausedAt ?? performance.now()) - session.startedAt);
 
-/** Takes the lesson away. If the clock was waiting, it runs on from where it stopped. */
+/** Takes the lesson away and lets the clock run on from where it stopped. */
 function passLesson() {
-  if (!lessons.dismiss() || session.pausedAt === null) return;
+  if (!lessons.dismiss()) return;
   session.startedAt += performance.now() - session.pausedAt;
   session.pausedAt = null;
 }
 
 /** Deals the first pair. From here on, what the player sees only changes when they pick. */
 function dealRun() {
-  const ticket = tuning.isChanged() || Watch.isOn || isFirstPlay ? null : leaderboard.takeTicket();
+  const ticket = tuning.isChanged() || Watch.isOn ? null : leaderboard.takeTicket();
   const seed = ticket?.seed ?? crypto.getRandomValues(new Uint32Array(1))[0];
   run = Rules.createRun(seed, tuning.current());
   const cast = globalThis.RatRaceCast.create(globalThis.BadTripPictures);
@@ -126,7 +123,7 @@ async function startRun() {
   if (isStarting) return;
   isStarting = true;
   Music.unlock(); // while this still counts as the player's tap
-  if (!isFirstPlay) await firstTickets;
+  await firstTickets;
   isStarting = false;
   dealRun();
   session.isRunning = true;
@@ -182,9 +179,7 @@ function die() {
   });
   $('again').disabled = true;
   setTimeout(() => { $('again').disabled = false; }, AGAIN_LOCK_MS);
-  if (!isFirstPlay) return board.rank(session);
-  isFirstPlay = false;
-  store.set('rr-has-played', true);
+  board.rank(session);
 }
 
 function frame() {

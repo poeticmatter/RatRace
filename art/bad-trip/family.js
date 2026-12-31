@@ -19,7 +19,7 @@
     .bt-wall{position:absolute;inset:0;pointer-events:none;z-index:6}
     .bt-frame{position:absolute;transform-origin:50% 105%;will-change:transform;transition:left .45s cubic-bezier(.3,1.3,.5,1),top .45s cubic-bezier(.3,1.3,.5,1),width .3s,height .3s}
     .bt-body{position:absolute;inset:0;padding:6px;background:linear-gradient(135deg,#F6DD8B 0%,#B88630 42%,#6B4711 68%,#E7C36A 100%);border:2.5px solid #3D2507;border-radius:5px;box-shadow:0 8px 18px rgba(20,8,26,.58);box-sizing:border-box}
-    .bt-body.bt-painted{padding:14%;background:none;border:0}
+    .bt-body.bt-painted{padding:13%;background:none;border:0}
     .bt-photo{position:relative;width:100%;height:100%;overflow:hidden}
     .bt-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
     .bt-gold{position:absolute;inset:0;width:100%;height:100%}
@@ -107,7 +107,7 @@
   }
 
   // ---- The wall ----
-  /** `pictures` has the addresses { crack, gold, distorted }; distorted goes around children who grew up badly, once it is painted. Returns { show, glance, move }. */
+  /** `pictures` has the addresses { crack, gold, badFrame }; badFrame goes around children who grew up badly. Returns { show, glance, move }. */
   function create(parent, pictures, reducedMotion) {
     addStyle();
     const wall = Object.assign(document.createElement('div'), { className: 'bt-wall' });
@@ -137,7 +137,7 @@
 
     function dress(item, person) {
       item.body.querySelector('.bt-photo img').src = person.src;
-      if (pictures.gold) item.body.querySelector('.bt-gold').src = (person.age === 'bad' && pictures.distorted) || pictures.gold;
+      if (pictures.gold) item.body.querySelector('.bt-gold').src = person.age === 'bad' ? pictures.badFrame : pictures.gold;
     }
 
     /** Shows exactly these people: [{ key, src, age }]. Whoever changed plays their movement. */
