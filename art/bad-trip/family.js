@@ -9,7 +9,7 @@
 
   const WIDTH = 720;
   const BOTTOM = 1280;
-  const WALL = { left: 24, right: 696, bottom: 694, tallest: 330 }; // the frames stand on its upper edge
+  const WALL = { left: 24, right: 696, bottom: 646, tallest: 320 }; // the frames stand on its upper edge
   const MOUTH_X = [180, 540]; // new faces come out of the mouth that was pressed
   const MOUTH_Y = 1021;
   const ARRIVE_DELAY_MS = 110; // the mouth is shut by then

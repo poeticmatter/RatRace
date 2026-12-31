@@ -6,7 +6,7 @@ globalThis.RatRaceEffects = (() => {
   // Things leave and enter at the lips, so that they never cover the next choice inside.
   const UPPER_LIPS = [{ x: 215, y: 880 }, { x: 505, y: 880 }];
   const LOWER_LIPS = [{ x: 200, y: 1168 }, { x: 520, y: 1168 }];
-  const CLOCK = { x: 360, y: 796 };
+  const CLOCK = { x: 360, y: 740 };
   const MONEY = { x: 360, y: 1235 };
   const EXPENSES = { x: 530, y: 1235 };
   const START_MS = 60; // the lips are closing by then

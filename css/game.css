@@ -29,9 +29,9 @@ button{cursor:pointer;touch-action:manipulation}
 #totals::before{background:url('../art/bad-trip/img/ui/totals.webp') center/100% 100%;filter:drop-shadow(0 6px 8px rgb(20 6 28/.5))}
 #intro::before{background:url('../art/bad-trip/img/ui/panel.webp') center/100% 100%;filter:drop-shadow(0 10px 14px rgb(20 6 28/.6))}
 #memo::before{background:url('../art/bad-trip/img/ui/memo.webp') center/100% 100%;filter:drop-shadow(3px 6px 8px rgb(0 0 0/.25));rotate:-.5deg}
-#dial{position:absolute;z-index:24;left:240px;top:676px;width:240px;height:240px;pointer-events:none;border-radius:50%}
-#eyes img{position:absolute;width:54px;height:43px;translate:-50% -50%}
-#clock{position:absolute;inset:0;display:grid;place-items:center;font-weight:900;font-size:73px;letter-spacing:-3px;color:var(--plum);font-variant-numeric:tabular-nums}
+#dial{position:absolute;z-index:24;left:254px;top:634px;width:212px;height:212px;pointer-events:none;border-radius:50%}
+#eyes img{position:absolute;width:49px;height:39px;translate:-50% -50%}
+#clock{position:absolute;inset:0;display:grid;place-items:center;font-weight:900;font-size:66px;letter-spacing:-3px;color:var(--plum);font-variant-numeric:tabular-nums}
 .low #clock{color:#b0122f}
 .low{animation:heartbeat .6s ease-out infinite}
 @keyframes heartbeat{0%{scale:1}18%{scale:1.13}100%{scale:1}}

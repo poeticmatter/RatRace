@@ -71,3 +71,4 @@ Slapjam #4, theme "10 Seconds". Decisions made before 2026-12-29 are in `BRIEF.m
 ## 2026-12-31
 
 - **Investments stand on the desk and hop each time they pay. The more one pays, the stranger it looks: small under $50 a pick, large from $250.** CLAUDE, with GEMINI's paintings.
+- **Space between the clock and the mouths.** AURORE.
