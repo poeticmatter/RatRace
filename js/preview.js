@@ -101,6 +101,20 @@
       timeLeft: 6, family: crowd,
     },
     {
+      name: 'Investments', about: 'They fly out of the mouth, and hop each time they pay.',
+      timeLeft: 5, family: () => nobody,
+      play: () => {
+        const all = Object.values(pictures.investments).flat();
+        const bought = [];
+        return steps(Array.from({ length: 11 }, (_, index) => [900, scene => {
+          if (index === 0) bought.length = 0;
+          scene.swallow(index % 2);
+          if (index > 0) bought.push(all[(index - 1) % all.length]);
+          scene.setInvestments([...bought]);
+        }]));
+      },
+    },
+    {
       name: 'Sobering up', about: 'At death everything stops at once.',
       timeLeft: 1.2, family: smallFamily,
       play: () => steps([[2500, scene => scene.setDead(false)], [2000, scene => scene.setDead(true)]]),
@@ -173,13 +187,14 @@
   const byStage = stages => Object.entries(stages).flatMap(([stage, files]) => files.map(file => figure(file, `Stage ${stage}: ${baseName(file)}`)));
 
   function showPictures() {
-    const { spouses, kids, dogs, cats, her, worlds, sky, death, icons, mouth, ui } = pictures;
+    const { spouses, kids, dogs, cats, her, worlds, sky, death, icons, mouth, ui, investments } = pictures;
     $('portraits').innerHTML = [
       group('Spouses', spouses.map(({ file, word }) => figure(file, `${baseName(file)} (${word})`))),
       group('Children, then grown up well, then badly', kids.map(({ child, good, bad }) =>
         `<div class="trio">${figure(child)}${figure(good)}${figure(bad)}</div>`), 'trios'),
       group('Dogs', dogs.map(file => figure(file))),
       group('Cats', cats.map(file => figure(file))),
+      group('Investments', Object.values(investments).flat().map(file => figure(file))),
     ].join('');
     $('paintings').innerHTML = [
       group('Worlds', byStage(worlds)),

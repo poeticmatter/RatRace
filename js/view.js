@@ -109,6 +109,7 @@ globalThis.RatRaceView = (() => {
 
   function whoRow(option, face) {
     if (!face) return '<div class="row who"></div>';
+    if (face.isThing) return `<div class="row who"><img class="thing" src="${pictureOf(face)}" alt="investment"></div>`;
     const mark = option.leaver ? `<img class="crack" src="${icon('frameCrack')}" alt="">`
       : option.member === 'spouse' ? `<img class="ring" src="${icon('weddingRing')}" alt="">` : '';
     return `<div class="row who${option.stake < 0 ? ' loss' : ''}">
@@ -184,6 +185,9 @@ globalThis.RatRaceView = (() => {
     showDeskPhotos(family);
   }
 
+  /** Shows what she invested in, on the desk. */
+  const showInvestments = investments => scene.setInvestments(investments.map(({ file }) => file));
+
   function showDeskPhotos({ spouse, kids, dog, cat }) {
     const photos = [spouse && { file: spouse }, ...kids, dog && { file: dog }, cat && { file: cat }].filter(Boolean);
     const size = photos.length <= 4 ? 92 : photos.length <= 7 ? 74 : 54;
@@ -215,7 +219,7 @@ globalThis.RatRaceView = (() => {
   /** Loads the portraits early, so that a face never pops in late on a button. */
   function preloadPortraits() {
     const { spouses, kids, dogs, cats } = pictures;
-    const files = [...pictures.ui.eye, ...spouses.map(({ file }) => file), ...kids.flatMap(({ child, good, bad }) => [child, good, bad]), ...dogs, ...cats];
+    const files = [...pictures.ui.eye, ...Object.values(pictures.investments).flat(), ...spouses.map(({ file }) => file), ...kids.flatMap(({ child, good, bad }) => [child, good, bad]), ...dogs, ...cats];
     for (const file of files) new Image().src = ART + file;
   }
 
@@ -232,5 +236,5 @@ globalThis.RatRaceView = (() => {
   loadPageIcons();
   preloadPortraits();
 
-  return { money, newScene, showClock, showTotals, openOnPair, showDeadly, landChoice, showFamily, bite, showDeath, showMuted };
+  return { money, newScene, showClock, showTotals, openOnPair, showDeadly, landChoice, showFamily, showInvestments, bite, showDeath, showMuted };
 })();

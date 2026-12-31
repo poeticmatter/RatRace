@@ -6,7 +6,7 @@
 window.BadTripPictures = {
   spouses: [
     { id: 'spouse-01', word: 'wife',    file: 'img/spouses/spouse-01.webp', note: 'Cloud hair & crescent moon' },
-    { id: 'spouse-02', word: 'husband', file: 'img/spouses/spouse-02.webp', note: 'Luna moth bow tie' },
+    { id: 'spouse-02', word: 'husband', file: 'img/spouses/spouse-02.webp', note: 'Luna moth bow tie, starry doorway in chest' },
     { id: 'spouse-03', word: 'spouse',  file: 'img/spouses/spouse-03.webp', note: 'Hearing aid, freckles, cloud collar' },
     { id: 'spouse-04', word: 'wife',    file: 'img/spouses/spouse-04.webp', note: 'Starry headscarf, forehead door' },
     { id: 'spouse-05', word: 'wife',    file: 'img/spouses/spouse-05.webp', note: 'Silver locs, fish in glasses' },
@@ -53,6 +53,11 @@ window.BadTripPictures = {
     'img/sky/sky-03.webp',
     'img/sky/sky-04.webp'
   ],
+  investments: {
+    small:  ['img/investments/small-1.webp'],
+    medium: ['img/investments/medium-1.webp'],
+    large:  ['img/investments/large-1.webp']
+  },
   death: [
     'img/death/death-01.webp'
   ],

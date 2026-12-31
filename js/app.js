@@ -48,6 +48,7 @@ function drawPair(bittenSide = null) {
 function drawStanding() {
   const { present } = session.cast;
   View.showTotals({ dollars: run.dollars, standing: run.standing });
+  View.showInvestments(present.investments);
   View.showFamily({
     ...present,
     kids: run.children.map(({ outcome, income }, index) => ({

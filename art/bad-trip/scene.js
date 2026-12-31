@@ -1,11 +1,12 @@
 /*
- * The Bad Trip scene: the painted world (world.js), the family portraits (family.js) and the sober
- * cubicle at death, put together. Load pictures.js, world.js and family.js first.
+ * The Bad Trip scene: the painted world (world.js), the family portraits (family.js), the investments
+ * on the desk (investments.js) and the sober cubicle at death. Load pictures.js and those three first.
  *
  *   const scene = BadTripScene.create(element, { basePath });
  *   scene.setTimeLeft(seconds);
  *   scene.setFamily({ spouse, kids: [{ id, file, age, stillCosts }], dog, cat });
- *   scene.swallow(side);     // 0 is left, 1 is right
+ *   scene.setInvestments(files);  // in the order they were bought
+ *   scene.swallow(side);     // 0 is left, 1 is right; investments pay
  *   scene.setDead(isDead);
  *   scene.destroy();
  */
@@ -61,6 +62,8 @@
       gold: address(pictures.ui?.portraitFrame),
     }, reducedMotion);
 
+    const investments = global.BadTripInvestments.create(root, reducedMotion);
+    let pressedSide = 0;
     let timeLeft = 10;
     let isDead = false;
     let isStill = staticMode;
@@ -72,6 +75,7 @@
       lastFrameAt = now;
       const wildness = world.draw(seconds);
       family.move(seconds, { wildness, timeLeft });
+      investments.move(seconds, wildness);
       nextFrame = requestAnimationFrame(frame);
     }
 
@@ -107,8 +111,13 @@
         ].filter(Boolean);
         family.show(people, { isAnimated: !isStill });
       },
+      setInvestments(files) {
+        investments.show(files.map(address), { side: pressedSide, isAnimated: !isStill });
+      },
       swallow(side) {
+        pressedSide = side;
         family.glance(side);
+        investments.pay();
         onSwallow?.(side);
       },
       /** Sobering up is a hard cut on purpose. */

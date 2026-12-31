@@ -8,6 +8,7 @@ const PICTURES = {
   kids: [{ id: 'k1' }, { id: 'k2' }],
   dogs: ['dog.webp'],
   cats: ['cat.webp'],
+  investments: { small: ['plant.webp'], medium: ['pump.webp'], large: ['tooth.webp'] },
 };
 const createCast = () => globalThis.RatRaceCast.create(PICTURES);
 const joining = member => ({ member, leaver: null });
@@ -46,6 +47,15 @@ test('children stay in the order they were born', () => {
     return face;
   });
   assert.deepEqual(cast.present.kids, born);
+});
+
+test('investments look stranger the more they pay, and stay on the desk once bought', () => {
+  const cast = createCast();
+  const investment = income => ({ member: null, leaver: null, income });
+  const faces = [15, 90, 600].map(income => cast.faceFor(investment(income)));
+  assert.deepEqual(faces.map(({ file }) => file), ['plant.webp', 'pump.webp', 'tooth.webp']);
+  cast.apply(investment(90), faces[1]);
+  assert.deepEqual(cast.present.investments, [faces[1]]);
 });
 
 test('an option about money shows nobody', () => {

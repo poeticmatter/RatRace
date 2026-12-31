@@ -67,3 +67,7 @@ Slapjam #4, theme "10 Seconds". Decisions made before 2026-12-29 are in `BRIEF.m
 - **The note at death was sometimes empty, and the text at the start spilled out of its frame.** Found by AURORE, fixed by CLAUDE.
 - **No gold glow on a deadly pick: it is too attractive, and does not say what it means. Black, for death.** AURORE. It now marks every pick that would kill her, and the lips turn grey: CLAUDE.
 - **The mouths start shut. Players tap to start playing, and only then see the choices.** AURORE. That tap also starts the clock: CLAUDE.
+
+## 2026-12-31
+
+- **Investments stand on the desk and hop each time they pay. The more one pays, the stranger it looks: small under $50 a pick, large from $250.** CLAUDE, with GEMINI's paintings.
