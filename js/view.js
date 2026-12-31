@@ -244,12 +244,18 @@ globalThis.RatRaceView = (() => {
     expenses: () => $('standing').parentElement,
   };
 
-  /** Leaves only this element in the light when the rest goes dark. */
-  function pointLightAt(element) {
+  const dust = globalThis.RatRaceDust.create($('dust'));
+
+  /** Where an element is on the 720 × 1280 stage: its centre and its size. */
+  function placeOnStage(element) {
     const stage = $('stage').getBoundingClientRect(), spot = element.getBoundingClientRect();
     const scale = stage.width / STAGE_WIDTH;
-    const inStage = { x: (spot.left + spot.width / 2 - stage.left) / scale, y: (spot.top + spot.height / 2 - stage.top) / scale, width: spot.width / scale, height: spot.height / scale };
-    for (const [name, value] of Object.entries(inStage)) $('pause').style.setProperty(`--spot-${name}`, `${value}px`);
+    return { x: (spot.left + spot.width / 2 - stage.left) / scale, y: (spot.top + spot.height / 2 - stage.top) / scale, width: spot.width / scale, height: spot.height / scale };
+  }
+
+  /** Leaves only this place in the light when the rest goes dark. */
+  function pointLightAt(place) {
+    for (const [name, value] of Object.entries(place)) $('pause').style.setProperty(`--spot-${name}`, `${value}px`);
   }
 
   let sidesShutForLesson = [];
@@ -263,13 +269,18 @@ globalThis.RatRaceView = (() => {
     sidesShutForLesson.forEach(side => mouths[side].close());
     $('lesson').textContent = text;
     $('lessonpicture').innerHTML = LESSON_PICTURES[id](details);
-    pointLightAt(LESSON_PLACES[subject.place](subject.index));
+    const target = placeOnStage(LESSON_PLACES[subject.place](subject.index));
+    pointLightAt(target);
     $('pause').hidden = false;
+    // Offsets, because they ignore that the sign is still swinging into place. They need the sign to be visible.
+    const sign = $('lessonsign');
+    dust.drift({ x: sign.offsetLeft + sign.offsetWidth / 2, bottom: sign.offsetTop + sign.offsetHeight, width: sign.offsetWidth }, target);
   }
 
   /** Takes the sign down, and opens the mouths again on the same choices. */
   function hideLesson() {
     $('pause').hidden = true;
+    dust.clear();
     sidesShutForLesson.forEach(side => mouths[side].open(choices[side]));
     sidesShutForLesson = [];
   }

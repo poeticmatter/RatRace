@@ -20,7 +20,7 @@
   </div>
   <button id="mute" aria-pressed="false" aria-label="Mute"><img data-icon="soundOn" alt=""></button>
   <button id="help" aria-label="What the pictures mean" hidden>?</button>
-  <div id="pause" hidden><button id="lessonsign"><span id="lessonpicture"></span><span id="lesson" role="status"></span><span id="passlesson">Tap this frame</span></button></div>
+  <div id="pause" hidden><div id="dust" aria-hidden="true"></div><button id="lessonsign"><span id="lessonpicture"></span><span id="lesson" role="status"></span><span id="passlesson">Tap this frame to continue.</span></button></div>
   <div id="intro" hidden>
     <p id="goal">Get as much money as you can before the clock hits zero.</p>
     <ul id="guide">
@@ -33,7 +33,6 @@
       <li><span><img class="deadmouth" data-icon="mouthLips" alt=""></span>Kills you, but still pays</li>
     </ul>
     <p id="note"></p>
-    <button class="openboard">Leaderboard</button>
   </div>
   <div id="mouths">
     <button id="a"><canvas></canvas><span class="inside"></span></button>
@@ -72,6 +71,7 @@
 <script src="js/cast.js"></script>
 <script src="js/mouth.js"></script>
 <script src="js/effects.js"></script>
+<script src="js/dust.js"></script>
 <script src="js/inheritance.js"></script>
 <script src="js/view.js"></script>
 <script src="js/life.js"></script>

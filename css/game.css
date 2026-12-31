@@ -53,9 +53,13 @@ button{cursor:pointer;touch-action:manipulation}
 /* Before the first pick */
 /* The same painted frame at any size */
 #intro,#lessonsign{position:absolute;border:50px solid;border-image:url('../art/bad-trip/img/ui/panel.webp') 100 92 fill/50px;text-align:center}
-#intro{z-index:30;left:28px;right:28px;top:6px;padding:4px 20px 6px;font-size:28px;line-height:1.25}
+#intro{z-index:30;left:28px;right:28px;top:6px;padding:22px 20px 20px;font-size:28px;line-height:1.25}
 /* A lesson. The game waits, and only the sign and what it is about stay in the light */
 #pause{position:absolute;z-index:32;inset:0;background:radial-gradient(calc(var(--spot-width)*.75) calc(var(--spot-height)*.75) at var(--spot-x) var(--spot-y),transparent 78%,rgb(20 8 27/.72))}
+/* Dust in the light, drifting from behind the sign to what it is about */
+#dust{position:absolute;inset:0;overflow:hidden;pointer-events:none;animation:settle 1.2s ease-out both}
+#dust i{position:absolute;border-radius:50%;background:radial-gradient(closest-side,#fff 25%,rgb(255 236 160/.9) 50%,transparent);box-shadow:0 0 10px 1px rgb(255 224 120/.45)}
+@keyframes settle{from{opacity:0}}
 #lessonsign{left:70px;width:580px;top:130px;padding:8px 16px 12px;background:none;color:inherit;cursor:pointer;animation:hang .45s cubic-bezier(.3,1.5,.5,1)}
 #lessonsign>span{display:block}
 #lessonpicture{zoom:1.6;margin-bottom:8px}
@@ -65,8 +69,8 @@ button{cursor:pointer;touch-action:manipulation}
 #lesson{text-wrap:balance;font-weight:900;font-size:35px;line-height:1.2}
 #passlesson{margin-top:14px;font-weight:700;font-size:27px;color:var(--money)}
 @keyframes hang{from{transform:translateY(-260px) rotate(-4deg)}to{transform:none}}
-#guide{margin:0 0 8px;padding:0;list-style:none;font-size:26px;text-align:left}
-#guide li{white-space:nowrap;display:flex;align-items:center;gap:16px;height:44px}
+#guide{margin:0;padding:0;list-style:none;font-size:26px;text-align:left}
+#guide li{white-space:nowrap;display:flex;align-items:center;gap:16px;height:46px}
 #guide span{flex:none;display:flex;justify-content:center;gap:4px;width:96px}
 #guide img{width:44px;height:44px;object-fit:contain}
 .deadmouth{filter:grayscale(1) brightness(.5) drop-shadow(0 0 2px #fff) drop-shadow(0 0 2px #fff)}
@@ -74,8 +78,9 @@ button{cursor:pointer;touch-action:manipulation}
 /* Opened with the question mark: only the guide, below the buttons */
 #intro.guideonly{z-index:46;top:118px}
 #intro.guideonly>:not(#guide){display:none}
-#intro p{margin:0 0 8px}
-#intro #goal{padding:0 24px}
+#intro p{margin:0}
+#intro #goal{margin-bottom:12px;padding:0 24px}
+#intro #note{margin-top:12px;color:var(--money)}
 
 /* The mouths */
 #mouths{position:absolute;z-index:22;left:12px;right:12px;top:840px;height:362px;display:flex;gap:12px}
