@@ -65,3 +65,11 @@ test('there is room to play between lessons, but the black mouth cannot wait', (
   readAndTap();
   assert.equal(lessons.notice({ ...withBaby, picks: 1 + PICKS_BETWEEN }), true);
 });
+
+test('time over the maximum gets its sign at once, even right after another one', () => {
+  const { lessons, signs, readAndTap } = createPlayer();
+  lessons.notice({ ...withBaby, picks: 1 });
+  readAndTap();
+  assert.equal(lessons.notice({ ...quiet, picks: 2, isTimeLost: true }), true);
+  assert.deepEqual([signs.at(-1).id, signs.at(-1).subject], ['fullClock', { place: 'clock' }]);
+});

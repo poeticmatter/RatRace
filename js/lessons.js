@@ -17,6 +17,7 @@ globalThis.RatRaceLessons = (() => {
   // When several are due at once, the first one goes first: rare offers before what comes back all the time.
   const LESSONS = [
     { id: 'deadly', isUrgent: true, text: 'A black mouth kills you. It still pays.', findSubject: ({ isDeadly }) => firstIn('choice', isDeadly, Boolean) },
+    { id: 'fullClock', isUrgent: true, text: 'You can never have more than 10 seconds. The rest is lost.', findSubject: ({ isTimeLost }) => isTimeLost ? { place: 'clock' } : null },
     { id: 'divorce', text: 'Divorce costs time and money. Your time swings less.', findSubject: choiceWhere(({ leaver }) => leaver === 'spouse') },
     { id: 'spouse', text: 'Marriage makes time gains and losses 50% bigger. It fades.', findSubject: choiceWhere(({ member }) => member === 'spouse') },
     { id: 'pet', text: 'A pet makes time gains and losses a little bigger. For good.', findSubject: choiceWhere(({ member }) => member === 'dog' || member === 'cat') },
@@ -38,7 +39,7 @@ globalThis.RatRaceLessons = (() => {
     }
 
     return {
-      /** Call whenever the situation changes: { picks, pair, isDeadly, children }. Returns whether a sign went up. */
+      /** Call whenever the situation changes: { picks, pair, isDeadly, isTimeLost, children }. Returns whether a sign went up. */
       notice(situation) {
         if (shownAt !== null) return false;
         const due = LESSONS.find(({ id, isUrgent, findSubject }) =>

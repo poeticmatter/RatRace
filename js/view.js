@@ -229,6 +229,7 @@ globalThis.RatRaceView = (() => {
   /** What a lesson is about, looking the same as it does in play. */
   const LESSON_PICTURES = {
     deadly: () => `<img class="deadmouth" src="${icon('mouthLips')}" alt="">`,
+    fullClock: () => `<div class="row time"><img src="${icon('timeGain')}" alt="">10s</div>`,
     expenses: ({ standing }) => `<div class="row income${standing < 0 ? ' loss' : ''}"><img src="${icon('tailLoopMoney')}" alt="">${signedMoney(standing)}</div>`,
     spouse: ({ option, face }) => whoRow(option, face),
     divorce: ({ option, face }) => whoRow(option, face),
@@ -242,6 +243,7 @@ globalThis.RatRaceView = (() => {
     choice: index => [$('a'), $('b')][index],
     child: index => $('scene').querySelector(`[data-who^="kid child-${index} "]`),
     expenses: () => $('standing').parentElement,
+    clock: () => $('dial'),
   };
 
   const dust = globalThis.RatRaceDust.create($('dust'));

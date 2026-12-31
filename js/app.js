@@ -29,7 +29,7 @@ const lessons = globalThis.RatRaceLessons.create({ store, show: hangLesson });
 
 let best = store.get('rr-best-per-pick', 0);
 let run = null;     // the rules' state of the current run, or null while the mouths are shut
-let session = null; // what the game adds to it: { seed, ticket, startedAt, picks, isRunning, cast, faces, life, pausedAt }
+let session = null; // what the game adds to it: { seed, ticket, startedAt, picks, isRunning, cast, faces, life, isTimeLost, pausedAt }
 let isMuted = false;
 
 function describeEntry({ seed, lifeMs, spouses, kids, dogs }) {
@@ -58,13 +58,16 @@ function drawStanding() {
 /** Whether a choice would kill her right now. It still pays its money. */
 const isDeadly = ({ seconds }) => run.timeLeftMs + seconds * 1000 <= 0;
 
+/** Whether a choice would bring more time than the clock can hold. */
+const wouldLoseTime = ({ seconds }) => run.timeLeftMs + seconds * 1000 > run.settings.cap * 1000;
+
 let heardTenths = null; // the time left that the music last heard about, in tenths of a second
 
 function drawClock() {
   View.showClock(run.timeLeftMs);
   const deadly = run.pair.map(isDeadly);
   View.showDeadly(deadly);
-  const situation = { picks: run.picks, pair: run.pair, isDeadly: deadly, children: run.children };
+  const situation = { picks: run.picks, pair: run.pair, isDeadly: deadly, isTimeLost: session.isTimeLost, children: run.children };
   if (session.isRunning && !Watch.isOn && lessons.notice(situation)) session.pausedAt = performance.now();
   const tenths = Math.ceil(run.timeLeftMs / 100);
   if (tenths === heardTenths) return;
@@ -80,6 +83,7 @@ function hangLesson(lesson) {
     choice: () => ({ option: run.pair[index], face: session.faces[index] }),
     child: () => ({ face: session.cast.present.kids[index] }),
     expenses: () => ({ standing: run.standing }),
+    clock: () => ({}),
   }[place]();
   View.showLesson(lesson, details);
 }
@@ -100,7 +104,7 @@ function dealRun() {
   const seed = ticket?.seed ?? crypto.getRandomValues(new Uint32Array(1))[0];
   run = Rules.createRun(seed, tuning.current());
   const cast = globalThis.RatRaceCast.create(globalThis.BadTripPictures);
-  session = { seed, ticket, startedAt: 0, picks: [], isRunning: false, cast, faces: [], life: globalThis.RatRaceLife.create(), pausedAt: null };
+  session = { seed, ticket, startedAt: 0, picks: [], isRunning: false, cast, faces: [], life: globalThis.RatRaceLife.create(), isTimeLost: false, pausedAt: null };
   drawPair();
   drawStanding();
   drawClock();
@@ -151,6 +155,7 @@ function choose(side) {
   if (run.isDead) return die(); // the clock ran out between two screen refreshes
   session.life.note(run, side);
   const standing = run.standing, diesRich = isDeadly(run.pair[side]) && run.pair[side].money + run.standing > 0;
+  session.isTimeLost = wouldLoseTime(run.pair[side]);
   const wasChild = run.children.map(({ outcome }) => outcome === null);
   const chosen = Rules.pick(run, side);
   session.picks.push([atMs, side]);
