@@ -84,3 +84,5 @@ Slapjam #4, theme "10 Seconds". Decisions made before 2026-12-29 are in `BRIEF.m
 - **At the end, everything she collected moves: investments rain into the cubicle, bounce and float, and the family sways.** AURORE. Before, they stood on the desk and looked like a wrong still picture.
 - **Every sign pauses the game, in every run, and the mouths shut meanwhile.** AURORE. The mouth that the sign is about stays open, so that players see what it looks like: AURORE.
 - **Every run counts for the leaderboard, also the first.** This replaces the unranked first play. With the mouths shut, a pause gives nothing to study, and each sign shows only once: suggested by CLAUDE, chosen by AURORE.
+- **The sign about growing up shows the same child both ways: well and badly.** AURORE.
+- **The iPhone fixes from One Command Crew, checked here before the upload.** AURORE asked; a player had reported the problem there. Rat Race had the same weak spot: if sound failed, the first tap never started the game. Now sound switches itself off when it fails, a failed frame can't freeze the game, two thumbs can't zoom the page, and `?debug=1` shows errors on the screen: CLAUDE.

@@ -31,7 +31,7 @@ globalThis.RatRaceLeaderboard = (() => {
         method: 'POST',
         body: JSON.stringify(message),
         keepalive: true,
-        signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+        signal: AbortSignal.timeout?.(REQUEST_TIMEOUT_MS), // missing before iOS 16
       });
       reply = await response.json();
     } catch (error) {

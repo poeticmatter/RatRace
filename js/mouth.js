@@ -122,9 +122,16 @@ globalThis.RatRaceMouth = (() => {
       })();
     }
 
+    /** iPhones sometimes refuse to decode a picture early. It can still be drawn once it has loaded. */
+    const prepare = image => image.decode().catch(error => {
+      if (image.naturalWidth) return undefined;
+      if (image.complete) throw error; // it could not be loaded at all
+      return new Promise((resolve, reject) => { image.onload = resolve; image.onerror = () => reject(error); });
+    });
+
     if (images.length) {
       // Decoded before the first bite, or the first one would stutter.
-      Promise.all(images.map(image => image.decode())).then(() => {
+      Promise.all(images.map(prepare)).then(() => {
         canvas.width = images[0].naturalWidth;
         canvas.height = images[0].naturalHeight;
         isReady = true;

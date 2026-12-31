@@ -71,12 +71,12 @@
     let lastFrameAt = 0;
 
     function frame(now) {
+      nextFrame = requestAnimationFrame(frame); // first, so that one failed frame can't freeze the scene
       const seconds = lastFrameAt ? Math.min(LONGEST_STEP_SECONDS, (now - lastFrameAt) / 1000) : 0;
       lastFrameAt = now;
       const wildness = world.draw(seconds);
       family.move(seconds, { wildness, timeLeft });
       investments.move(seconds, wildness);
-      nextFrame = requestAnimationFrame(frame);
     }
 
     function play() {

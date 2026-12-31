@@ -234,7 +234,7 @@ globalThis.RatRaceView = (() => {
     divorce: ({ option, face }) => whoRow(option, face),
     child: ({ option, face }) => whoRow(option, face),
     pet: ({ option, face }) => whoRow(option, face),
-    grownChild: ({ face, outcome }) => `<div class="row who">${framed(face.child)}${framed(face[outcome], { age: outcome })}</div>`,
+    grownChild: ({ face }) => `<div class="row who">${framed(face.good)}${framed(face.bad, { age: 'bad' })}</div>`,
     investment: ({ option, face }) => whoRow(option, face) + numberRow('income', option.income, signedMoney(option.income), 'income'),
   };
 

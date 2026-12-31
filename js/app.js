@@ -78,7 +78,7 @@ function hangLesson(lesson) {
   const { place, index } = lesson.subject;
   const details = {
     choice: () => ({ option: run.pair[index], face: session.faces[index] }),
-    child: () => ({ face: session.cast.present.kids[index], outcome: run.children[index].outcome }),
+    child: () => ({ face: session.cast.present.kids[index] }),
     expenses: () => ({ standing: run.standing }),
   }[place]();
   View.showLesson(lesson, details);
@@ -183,12 +183,12 @@ function die() {
 }
 
 function frame() {
+  requestAnimationFrame(frame); // first, so that one failed frame can't freeze the game
   if (session?.isRunning && session.pausedAt === null) {
     Rules.advanceTo(run, lifeMsNow());
     if (run.isDead) die();
     else drawClock();
   }
-  requestAnimationFrame(frame);
 }
 
 // ---- Input ----
@@ -206,6 +206,8 @@ $('mute').onclick = () => {
   View.showMuted(isMuted);
   $('mute').setAttribute('aria-pressed', isMuted);
 };
+// Two thumbs must not zoom or scroll the page. Older iPhones ignore the touch-action in the CSS.
+$('screen').addEventListener('touchmove', event => event.preventDefault(), { passive: false });
 // Some phones only allow sound once a tap has ended, and picks happen when it starts.
 addEventListener('pointerup', () => { if (session?.isRunning) Music.unlock(); });
 document.addEventListener('visibilitychange', () => Music.setMuted(isMuted || document.hidden));

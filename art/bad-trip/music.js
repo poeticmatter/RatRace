@@ -371,6 +371,14 @@
     }
   }
 
+  /* Phones keep sound asleep until a tap, and iPhones also interrupt it, for a phone call for example.
+     On older iPhones resume() returns nothing. */
+  function wake(c) {
+    if (c.state === 'running') return;
+    const resumed = c.resume();
+    if (resumed && resumed.catch) resumed.catch(function () {}); // the next tap tries again
+  }
+
   function initAudio() {
     if (ctx) return ctx;
     const AudioCtx = global.AudioContext || global.webkitAudioContext;
@@ -820,25 +828,27 @@
     osc.stop(now + 0.6);
   }
 
+  let isBroken = false;
+
   /* --- PUBLIC API --- */
   const api = {
     unlock: function () {
       const c = initAudio();
       if (!c) return;
-      if (c.state === 'suspended') c.resume().catch(function () {});
+      wake(c);
     },
 
     start: function () {
       const c = initAudio();
       if (!c) return;
-      if (c.state === 'suspended') c.resume().catch(function () {});
+      wake(c);
       dead = false;
       applyMixGains();
       if (running) return;
       running = true;
       stepIdx = 0;
       nextStepTime = c.currentTime + 0.06;
-      timerId = setInterval(scheduler, 25);
+      timerId = setInterval(guarded(scheduler), 25);
     },
 
     stop: function () {
@@ -913,7 +923,7 @@
       if (muted) return;
       const c = initAudio();
       if (!c) return;
-      if (c.state === 'suspended') c.resume().catch(function () {});
+      wake(c);
       const now = c.currentTime;
       const chords = {
         money:  [N.F5, N.Ab5],
@@ -947,7 +957,7 @@
       if (muted) return;
       const c = initAudio();
       if (!c) return;
-      if (c.state === 'suspended') c.resume().catch(function () {});
+      wake(c);
       const now = c.currentTime;
 
       function note({ type = 'sine', midi, slideTo, after = 0, length, level, isDry = false }) {
@@ -1020,5 +1030,21 @@
     }
   };
 
-  global.BadTripMusic = api;
+  /* Sound is optional. When it fails, it goes off for good and the game carries on without it. */
+  function guarded(action) {
+    return function (...args) {
+      if (isBroken) return undefined;
+      try {
+        return action(...args);
+      } catch (error) {
+        isBroken = true;
+        running = false;
+        clearInterval(timerId);
+        console.error('Sound is turned off, because it failed.', error);
+        return undefined;
+      }
+    };
+  }
+
+  global.BadTripMusic = Object.fromEntries(Object.entries(api).map(([name, action]) => [name, guarded(action)]));
 })(window);
