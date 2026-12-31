@@ -71,7 +71,7 @@ function drawClock() {
   View.showClock(run.timeLeftMs);
   const deadly = run.pair.map(isDeadly);
   View.showDeadly(deadly);
-  const situation = { picks: run.picks, pair: run.pair, isDeadly: deadly };
+  const situation = { picks: run.picks, pair: run.pair, isDeadly: deadly, children: run.children };
   if (session.isRunning && !Watch.isOn && lessons.notice(situation) && isFirstPlay) session.pausedAt = performance.now();
   const tenths = Math.ceil(run.timeLeftMs / 100);
   if (tenths === heardTenths) return;
@@ -82,8 +82,13 @@ function drawClock() {
 /** Shows a lesson with the very thing it is about, or takes it down for null. */
 function hangLesson(lesson) {
   if (!lesson) return View.hideLesson();
-  const { subject } = lesson;
-  View.showLesson(lesson, { option: run.pair[subject], face: session.faces[subject], standing: run.standing, isWaiting: isFirstPlay });
+  const { place, index } = lesson.subject;
+  const details = {
+    choice: () => ({ option: run.pair[index], face: session.faces[index] }),
+    child: () => ({ face: session.cast.present.kids[index], outcome: run.children[index].outcome }),
+    expenses: () => ({ standing: run.standing }),
+  }[place]();
+  View.showLesson(lesson, { ...details, isWaiting: isFirstPlay });
 }
 
 // ---- A run ----

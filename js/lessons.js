@@ -6,16 +6,24 @@ globalThis.RatRaceLessons = (() => {
   const SHORTEST_READING_MS = 600; // so that a stray tap doesn't take the sign away unread
   const PICKS_BETWEEN = 2;         // room to play between two lessons
 
-  const EXPENSES = 'expenses';
-  const orNull = side => side < 0 ? null : side;
+  /** Where the first match is, as a lesson's subject: { place, index }, or null when nothing matches. */
+  function firstIn(place, list, isMatch) {
+    const index = list.findIndex(isMatch);
+    return index < 0 ? null : { place, index };
+  }
+  const choiceWhere = isMatch => ({ pair }) => firstIn('choice', pair, isMatch);
 
-  // `findSubject` tells what the lesson is about right now: the side of a choice, EXPENSES, or null when it isn't due.
-  // In order of importance: when several are due at once, the first one goes first.
+  // `findSubject` tells what the lesson is about right now, or null when it isn't due.
+  // When several are due at once, the first one goes first: rare offers before what comes back all the time.
   const LESSONS = [
-    { id: 'deadly', isUrgent: true, text: 'A black mouth kills you. It still pays.', findSubject: ({ isDeadly }) => orNull(isDeadly.indexOf(true)) },
-    { id: 'expenses', text: 'Every pick costs you your expenses.', findSubject: ({ picks }) => picks > 0 ? EXPENSES : null },
-    { id: 'family', text: 'Family makes time swing harder. Both ways.', findSubject: ({ pair }) => orNull(pair.findIndex(({ member }) => member)) },
-    { id: 'investment', text: 'An investment pays you on every pick.', findSubject: ({ pair }) => orNull(pair.findIndex(({ income }) => income > 0)) },
+    { id: 'deadly', isUrgent: true, text: 'A black mouth kills you. It still pays.', findSubject: ({ isDeadly }) => firstIn('choice', isDeadly, Boolean) },
+    { id: 'divorce', text: 'Divorce costs time and money. Your time swings less.', findSubject: choiceWhere(({ leaver }) => leaver === 'spouse') },
+    { id: 'spouse', text: 'Marriage makes time gains and losses 50% bigger. It fades.', findSubject: choiceWhere(({ member }) => member === 'spouse') },
+    { id: 'pet', text: 'A pet makes time gains and losses a little bigger. For good.', findSubject: choiceWhere(({ member }) => member === 'dog' || member === 'cat') },
+    { id: 'child', text: 'A child makes time gains and losses 30% bigger. It fades as they grow.', findSubject: choiceWhere(({ member }) => member === 'kid') },
+    { id: 'grownChild', text: 'Your child grew up. Well: bigger time gains. Badly: bigger losses.', findSubject: ({ children }) => firstIn('child', children, ({ outcome }) => outcome !== null) },
+    { id: 'investment', text: 'An investment pays you on every pick.', findSubject: choiceWhere(({ income }) => income > 0) },
+    { id: 'expenses', text: 'Every pick costs you your expenses.', findSubject: ({ picks }) => picks > 0 ? { place: 'expenses' } : null },
   ];
 
   /** `show` gets { id, text, subject }, or null when the sign should go away. */
@@ -30,7 +38,7 @@ globalThis.RatRaceLessons = (() => {
     }
 
     return {
-      /** Call whenever the situation changes: { picks, pair, isDeadly }. Returns whether a sign went up. */
+      /** Call whenever the situation changes: { picks, pair, isDeadly, children }. Returns whether a sign went up. */
       notice(situation) {
         if (shownAt !== null) return false;
         const due = LESSONS.find(({ id, isUrgent, findSubject }) =>

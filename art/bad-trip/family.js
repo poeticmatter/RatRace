@@ -122,6 +122,7 @@
     function hang(person, slot) {
       const frame = Object.assign(document.createElement('div'), { className: 'bt-frame' });
       frame.innerHTML = '<div class="bt-body"><div class="bt-photo"><img alt=""></div></div>';
+      frame.dataset.who = person.key;
       const body = frame.firstElementChild;
       if (pictures.gold) {
         body.classList.add('bt-painted');

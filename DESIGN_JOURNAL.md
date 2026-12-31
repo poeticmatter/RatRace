@@ -77,5 +77,5 @@ Slapjam #4, theme "10 Seconds". Decisions made before 2026-12-29 are in `BRIEF.m
 - **The start screen shows what each picture means, and a question mark opens the same guide.** AURORE. Only between runs, not during one: AURORE.
 - **Signs that explain a rule once, when it first matters: expenses, family, investments, the black mouth.** CLAUDE's idea, chosen by AURORE. The game pauses while one shows, but only in the first play. Later signs don't stop the clock: AURORE.
 - **A sign only goes when the player taps its frame, so nobody passes it too quickly. It shows the picture it is about.** AURORE, who also wanted signs to point at things. They do it with light, everything else goes dark: CLAUDE.
-- **The guide shows +50%/−30% with the family symbol,** because nobody could tell what it did. AURORE.
+- **Separate signs for spouse, child, a child growing up, pet and divorce,** because the family symbol was unclear. The guide only says that family changes your time. AURORE. Rare offers get their sign first, and the light also points at the grown child's portrait: CLAUDE.
 - **The first play never goes on the leaderboard,** so that pauses can't be used to cheat. AURORE.

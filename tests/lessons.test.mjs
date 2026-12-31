@@ -4,8 +4,8 @@ import test from 'node:test';
 import '../js/lessons.js';
 
 const { create, SHORTEST_READING_MS, PICKS_BETWEEN } = globalThis.RatRaceLessons;
-const option = parts => ({ member: null, income: 0, ...parts });
-const quiet = { picks: 0, pair: [option({}), option({})], isDeadly: [false, false] };
+const option = parts => ({ member: null, leaver: null, income: 0, ...parts });
+const quiet = { picks: 0, pair: [option({}), option({})], isDeadly: [false, false], children: [] };
 const withBaby = { ...quiet, pair: [option({ member: 'kid' }), option({})] };
 
 function createPlayer(memory = {}) {
@@ -31,7 +31,20 @@ test('each lesson is shown once, also in later visits', () => {
 test('a sign knows which choice it is about', () => {
   const { lessons, signs } = createPlayer();
   lessons.notice({ ...quiet, pair: [option({}), option({ income: 20 })] });
-  assert.equal(signs[0].subject, 1);
+  assert.deepEqual(signs[0].subject, { place: 'choice', index: 1 });
+});
+
+test('a child who grew up gets a sign, and one who is still small does not', () => {
+  const { lessons, signs } = createPlayer();
+  assert.equal(lessons.notice({ ...quiet, children: [{ outcome: null }] }), false);
+  lessons.notice({ ...quiet, children: [{ outcome: null }, { outcome: 'bad' }] });
+  assert.deepEqual(signs[0].subject, { place: 'child', index: 1 });
+});
+
+test('a rare offer goes before the expenses, which can wait', () => {
+  const { lessons, signs } = createPlayer();
+  lessons.notice({ ...quiet, picks: 5, pair: [option({ leaver: 'spouse' }), option({})] });
+  assert.equal(signs[0].id, 'divorce');
 });
 
 test('a sign stays until it can have been read, and then goes at a tap', () => {

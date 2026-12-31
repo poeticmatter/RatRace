@@ -61,16 +61,15 @@ button{cursor:pointer;touch-action:manipulation}
 #lessonsign>span{display:block}
 #lessonpicture{zoom:1.6;margin-bottom:8px}
 #lessonpicture .thing{margin:0}
-#lessonpicture .row.who{height:auto;padding:6px 0}
+#lessonpicture .row.who{height:auto;padding:6px 0;gap:12px}
 #lessonpicture .deadmouth{height:64px;margin:auto}
-#lesson{text-wrap:balance;font-weight:900;font-size:38px;line-height:1.2}
+#lesson{text-wrap:balance;font-weight:900;font-size:35px;line-height:1.2}
 #passlesson{margin-top:14px;font-weight:700;font-size:27px;color:var(--money)}
 @keyframes hang{from{transform:translateY(-260px) rotate(-4deg)}to{transform:none}}
 #guide{margin:0 0 8px;padding:0;list-style:none;font-size:26px;text-align:left}
 #guide li{white-space:nowrap;display:flex;align-items:center;gap:16px;height:44px}
 #guide span{flex:none;display:flex;justify-content:center;gap:4px;width:96px}
 #guide img{width:44px;height:44px;object-fit:contain}
-#guide b{font-weight:inherit;color:var(--family)}
 .deadmouth{filter:grayscale(1) brightness(.5) drop-shadow(0 0 2px #fff) drop-shadow(0 0 2px #fff)}
 #guide [data-icon=frameCrack]{filter:brightness(2.6)}
 /* Opened with the question mark: only the guide, below the buttons */

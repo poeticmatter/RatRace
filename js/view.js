@@ -227,8 +227,18 @@ globalThis.RatRaceView = (() => {
   const LESSON_PICTURES = {
     deadly: () => `<img class="deadmouth" src="${icon('mouthLips')}" alt="">`,
     expenses: ({ standing }) => `<div class="row income${standing < 0 ? ' loss' : ''}"><img src="${icon('tailLoopMoney')}" alt="">${signedMoney(standing)}</div>`,
-    family: ({ option, face }) => whoRow(option, face),
+    spouse: ({ option, face }) => whoRow(option, face),
+    divorce: ({ option, face }) => whoRow(option, face),
+    child: ({ option, face }) => whoRow(option, face),
+    pet: ({ option, face }) => whoRow(option, face),
+    grownChild: ({ face, outcome }) => `<div class="row who">${[face.child, face[outcome]].map(file => `<span class="portrait"><img src="${ART + file}" alt=""></span>`).join('')}</div>`,
     investment: ({ option, face }) => whoRow(option, face) + numberRow('income', option.income, signedMoney(option.income), 'income'),
+  };
+
+  const LESSON_PLACES = {
+    choice: index => [$('a'), $('b')][index],
+    child: index => $('scene').querySelector(`[data-who^="kid child-${index} "]`),
+    expenses: () => $('standing').parentElement,
   };
 
   /** Leaves only this element in the light when the rest goes dark. */
@@ -240,10 +250,10 @@ globalThis.RatRaceView = (() => {
   }
 
   /** Hangs up a sign with one rule. Unless the game is waiting for the player, the rest stays bright and usable. */
-  function showLesson({ id, text, subject }, { option, face, standing, isWaiting }) {
+  function showLesson({ id, text, subject }, { isWaiting, ...details }) {
     $('lesson').textContent = text;
-    $('lessonpicture').innerHTML = LESSON_PICTURES[id]({ option, face, standing });
-    pointLightAt(subject === 'expenses' ? $('standing').parentElement : [$('a'), $('b')][subject]);
+    $('lessonpicture').innerHTML = LESSON_PICTURES[id](details);
+    pointLightAt(LESSON_PLACES[subject.place](subject.index));
     $('pause').classList.toggle('waiting', isWaiting);
     $('pause').hidden = false;
   }
