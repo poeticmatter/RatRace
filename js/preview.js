@@ -85,11 +85,14 @@
       name: 'Growing up', about: 'Pulled up like taffy. The left child turns out well and bounces, the right one badly and slumps. The hand means one still costs money.',
       timeLeft: 7, family: () => nobody,
       play: () => {
-        let pair = [];
+        const pickPair = () => {
+          const first = Math.floor(Math.random() * pictures.kids.length);
+          return [pictures.kids[first], pictures.kids[(first + 1) % pictures.kids.length]];
+        };
+        let pair = pickPair(); // a slow page can start with the second step
         return steps([
           [1600, scene => {
-            const first = Math.floor(Math.random() * pictures.kids.length);
-            pair = [pictures.kids[first], pictures.kids[(first + 1) % pictures.kids.length]];
+            pair = pickPair();
             scene.setFamily({ ...nobody, kids: pair.map((kid, index) => childOf(kid, index)) });
           }],
           [2800, scene => scene.setFamily({ ...nobody, kids: [childOf(pair[0], 0, 'good', true), childOf(pair[1], 1, 'bad')] })],
