@@ -79,3 +79,6 @@ Slapjam #4, theme "10 Seconds". Decisions made before 2026-12-29 are in `BRIEF.m
 - **A sign only goes when the player taps its frame, so nobody passes it too quickly. It shows the picture it is about.** AURORE, who also wanted signs to point at things. They do it with light, everything else goes dark: CLAUDE.
 - **Separate signs for spouse, child, a child growing up, pet and divorce,** because the family symbol was unclear. The guide only says that family changes your time. AURORE. Rare offers get their sign first, and the light also points at the grown child's portrait: CLAUDE.
 - **The first play never goes on the leaderboard,** so that pauses can't be used to cheat. AURORE.
+- **Children who grew up badly get a distorted frame, not a worn one.** AURORE. CLAUDE's first version, the straight frame bent by a script, was rejected by AURORE. GEMINI paints a new one.
+- **No more hands on the portraits.** They meant that a grown child still costs money, and looked weird. AURORE.
+- **At the end, everything she collected moves: investments rain into the cubicle, bounce and float, and the family sways.** AURORE. Before, they stood on the desk and looked like a wrong still picture.

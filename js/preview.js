@@ -10,7 +10,7 @@
 
   // ---- Animations ----
   const pickOne = list => list[Math.floor(Math.random() * list.length)];
-  const childOf = (kid, index, age = 'child', stillCosts = false) => ({ id: `child-${index}`, file: kid[age], age, stillCosts });
+  const childOf = (kid, index, age = 'child') => ({ id: `child-${index}`, file: kid[age], age });
   const nobody = { spouse: null, kids: [], dog: null, cat: null };
 
   function smallFamily() {
@@ -95,7 +95,7 @@
             pair = pickPair();
             scene.setFamily({ ...nobody, kids: pair.map((kid, index) => childOf(kid, index)) });
           }],
-          [2800, scene => scene.setFamily({ ...nobody, kids: [childOf(pair[0], 0, 'good', true), childOf(pair[1], 1, 'bad')] })],
+          [2800, scene => scene.setFamily({ ...nobody, kids: [childOf(pair[0], 0, 'good'), childOf(pair[1], 1, 'bad')] })],
         ]);
       },
     },

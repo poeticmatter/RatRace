@@ -166,17 +166,17 @@ globalThis.RatRaceView = (() => {
   }
 
   // ---- The family, and what she owned ----
-  const INHERITED_SIZE = { small: 62, medium: 74, large: 90 }; // on the desk at the end, before growing
+  let owned = []; // what she invested in, for the end
 
   /**
    * Shows exactly these people: { spouse, kids, dog, cat }.
-   * Each kid is { face, age: 'child' | 'good' | 'bad', stillCosts }.
+   * Each kid is { face, age: 'child' | 'good' | 'bad' }.
    */
   function showFamily({ spouse, kids, dog, cat }) {
     const family = {
       spouse: spouse?.file ?? null,
       // Numbered, because the scene follows each child by id and the same face can appear twice.
-      kids: kids.map(({ face, age, stillCosts }, index) => ({ id: `child-${index}`, file: face[age], age, stillCosts })),
+      kids: kids.map(({ face, age }, index) => ({ id: `child-${index}`, file: face[age], age })),
       dog: dog?.file ?? null,
       cat: cat?.file ?? null,
     };
@@ -192,18 +192,18 @@ globalThis.RatRaceView = (() => {
     const things = new Map();
     for (const { file, size } of investments) things.set(file, { file, size, count: (things.get(file)?.count ?? 0) + 1 });
     scene.setInvestments([...things.values()]);
-    $('inheritance').innerHTML = [...things.values()].map(({ file, size, count }) =>
-      `<img src="${ART + file}" alt="" style="width:${INHERITED_SIZE[size] * globalThis.BadTripInvestments.growthOf(count)}px">`).join('');
+    owned = [...things.values()].map(({ file, size, count }) => ({ src: ART + file, size, growth: globalThis.BadTripInvestments.growthOf(count) }));
   }
 
+  const framed = (file, { age, style = '' } = {}) =>
+    `<span class="portrait${age === 'bad' && pictures.ui.distortedFrame ? ' distorted' : ''}" style="${style}"><img src="${ART + file}" alt=""></span>`;
+
+  /** The family at the end, swinging as if they hung on nails. */
   function showDeskPhotos({ spouse, kids, dog, cat }) {
     const photos = [spouse && { file: spouse }, ...kids, dog && { file: dog }, cat && { file: cat }].filter(Boolean);
     const size = photos.length <= 4 ? 92 : photos.length <= 7 ? 74 : 54;
-    $('photos').innerHTML = photos.map(({ file, stillCosts }, index) => {
-      const hand = stillCosts ? `<img class="hand" src="${icon('stillCostsHand')}" alt="">` : '';
-      const tilt = (index % 5 - 2) * 2.4;
-      return `<span class="portrait" style="width:${size}px;height:${size}px;rotate:${tilt}deg"><img src="${ART + file}" alt="">${hand}</span>`;
-    }).join('');
+    $('photos').innerHTML = photos.map(({ file, age }, index) =>
+      framed(file, { age, style: `width:${size}px;height:${size}px;--tilt:${(index % 5 - 2) * 1.5}deg;animation-duration:${2.3 + index % 4 * .35}s;animation-delay:-${index * .9}s` })).join('');
   }
 
   // ---- The start screen, the guide to the pictures, and lessons ----
@@ -231,7 +231,7 @@ globalThis.RatRaceView = (() => {
     divorce: ({ option, face }) => whoRow(option, face),
     child: ({ option, face }) => whoRow(option, face),
     pet: ({ option, face }) => whoRow(option, face),
-    grownChild: ({ face, outcome }) => `<div class="row who">${[face.child, face[outcome]].map(file => `<span class="portrait"><img src="${ART + file}" alt=""></span>`).join('')}</div>`,
+    grownChild: ({ face, outcome }) => `<div class="row who">${framed(face.child)}${framed(face[outcome], { age: outcome })}</div>`,
     investment: ({ option, face }) => whoRow(option, face) + numberRow('income', option.income, signedMoney(option.income), 'income'),
   };
 
@@ -272,6 +272,7 @@ globalThis.RatRaceView = (() => {
     $('life').textContent = life;
     $('summary').textContent = summary;
     $('dead').hidden = false;
+    globalThis.RatRaceInheritance.show($('inheritance'), owned);
   }
 
   const effects = globalThis.RatRaceEffects.create({ layer: $('effects'), clock: $('dial'), money: $('totals'), icon });

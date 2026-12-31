@@ -24,7 +24,6 @@
     .bt-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
     .bt-gold{position:absolute;inset:0;width:100%;height:100%}
     .bt-crack{position:absolute;inset:0;width:100%;height:100%}
-    .bt-hand{position:absolute;right:-20%;bottom:-8%;width:42%}
     @media (prefers-reduced-motion:reduce){.bt-frame{transition:none}}`;
 
   function addStyle() {
@@ -108,7 +107,7 @@
   }
 
   // ---- The wall ----
-  /** `pictures` has the addresses { crack, hand, gold }; gold may be missing. Returns { show, glance, move }. */
+  /** `pictures` has the addresses { crack, gold, distorted }; distorted goes around children who grew up badly, once it is painted. Returns { show, glance, move }. */
   function create(parent, pictures, reducedMotion) {
     addStyle();
     const wall = Object.assign(document.createElement('div'), { className: 'bt-wall' });
@@ -126,7 +125,7 @@
       const body = frame.firstElementChild;
       if (pictures.gold) {
         body.classList.add('bt-painted');
-        body.append(Object.assign(new Image(), { className: 'bt-gold', src: pictures.gold, alt: '' }));
+        body.append(Object.assign(new Image(), { className: 'bt-gold', alt: '' }));
       }
       wall.append(frame);
       return { frame, body, person, slot, phase: Math.random() * 6.3 };
@@ -138,12 +137,10 @@
 
     function dress(item, person) {
       item.body.querySelector('.bt-photo img').src = person.src;
-      const hand = item.body.querySelector('.bt-hand');
-      if (person.stillCosts && !hand) item.body.append(Object.assign(new Image(), { className: 'bt-hand', src: pictures.hand, alt: '' }));
-      if (!person.stillCosts) hand?.remove();
+      if (pictures.gold) item.body.querySelector('.bt-gold').src = (person.age === 'bad' && pictures.distorted) || pictures.gold;
     }
 
-    /** Shows exactly these people: [{ key, src, age, stillCosts }]. Whoever changed plays their movement. */
+    /** Shows exactly these people: [{ key, src, age }]. Whoever changed plays their movement. */
     function show(people, { isAnimated }) {
       const canMove = isAnimated && !reducedMotion.matches;
       const slots = slotsFor(people.length);

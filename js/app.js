@@ -54,11 +54,7 @@ function drawStanding() {
   View.showInvestments(present.investments);
   View.showFamily({
     ...present,
-    kids: run.children.map(({ outcome, income }, index) => ({
-      face: present.kids[index],
-      age: outcome ?? 'child',
-      stillCosts: outcome !== null && income !== 0,
-    })),
+    kids: run.children.map(({ outcome }, index) => ({ face: present.kids[index], age: outcome ?? 'child' })),
   });
 }
 

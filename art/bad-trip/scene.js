@@ -4,7 +4,7 @@
  *
  *   const scene = BadTripScene.create(element, { basePath });
  *   scene.setTimeLeft(seconds);
- *   scene.setFamily({ spouse, kids: [{ id, file, age, stillCosts }], dog, cat });
+ *   scene.setFamily({ spouse, kids: [{ id, file, age }], dog, cat });
  *   scene.setInvestments([{ file, size, count }]);  // size is 'small', 'medium' or 'large'
  *   scene.swallow(side);     // 0 is left, 1 is right; investments pay
  *   scene.setDead(isDead);
@@ -58,8 +58,8 @@
     const world = global.BadTripWorld.create(root.querySelector('canvas'), picked);
     const family = global.BadTripFamily.create(root, {
       crack: address(pictures.icons.frameCrack),
-      hand: address(pictures.icons.stillCostsHand),
       gold: address(pictures.ui?.portraitFrame),
+      distorted: address(pictures.ui?.distortedFrame),
     }, reducedMotion);
 
     const investments = global.BadTripInvestments.create(root, reducedMotion);
@@ -105,7 +105,7 @@
       setFamily({ spouse, kids, dog, cat }) {
         const people = [
           spouse && { key: 'spouse', src: address(spouse.file ?? spouse) },
-          ...kids.map((kid, index) => ({ key: `kid ${kid.id} ${kid.file ? '' : index}`, src: address(kidPicture(kid)), age: kid.age, stillCosts: kid.stillCosts })),
+          ...kids.map((kid, index) => ({ key: `kid ${kid.id} ${kid.file ? '' : index}`, src: address(kidPicture(kid)), age: kid.age })),
           dog && { key: 'dog', src: address(dog) },
           cat && { key: 'cat', src: address(cat) },
         ].filter(Boolean);
