@@ -10,7 +10,7 @@ globalThis.RatRaceWill = (() => {
     gambler: { name: 'Gambler', text: 'More big money, and it pays +60%. Time gains −10%.' },
     workaholic: { name: 'Workaholic', text: 'Money costs half the time. Half as much family.' },
     romantic: { name: 'Romantic', text: 'Marriage never fades. Divorce costs double.' },
-    bigFamily: { name: 'Big family', text: 'Twice the babies, much cheaper. Fewer investments.' },
+    bigFamily: { name: 'Big family', text: 'Twice the babies, cheap to raise. Fewer investments.' },
     loner: { name: 'Loner', text: 'Time gains +20%. Never marries.' },
     lateBloomer: { name: 'Late bloomer', text: 'Starts with 5 seconds. Time gains shrink slower.' },
   };

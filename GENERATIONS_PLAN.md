@@ -51,6 +51,12 @@ Signed off by Aurore on 2027-01-01, to be changed after playing where it doesn't
 11. Traits are shown in words until there are painted pictures. One new sign explains the will the first time.
 12. The game remembers a best score for each generation, starting over from the jam version. The will shows the best for the next one.
 
+## Children without a spouse
+
+- **A single person is offered a child 3% of the time, instead of 8%, for a flat $5,000, and only with at least $2,500.** So it can lead into debt. Couples pay what they paid before. AURORE, and the 3% from Claude's suggestions. In 120 jam runs, 46% of children were born to single people.
+- **Loners follow the same rule,** so they are often the last of the family. AURORE, from Claude's suggestions.
+- The $5,000 doesn't rise with prices, and a big family doesn't pay less. CLAUDE's reading of "flat".
+
 ## What simulation changed
 
 The stand-in for a good player picked every 0.6 to 1 second, and stopped tapping when there was no hope.

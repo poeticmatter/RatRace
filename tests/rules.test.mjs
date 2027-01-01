@@ -97,10 +97,12 @@ const familySide = run => {
   const side = sideWith(run, option => option.member);
   return side >= 0 ? side : longerSide(run);
 };
-/** Stops a run at the first pair that has a wanted option in it, or returns null. */
+/** Stops a run at the first pair that has a wanted option in it, or returns null. The clock never kills here, so it gives up at some point. */
 function runOffered(seed, wanted, settings) {
+  const MOST_PICKS = 500;
   const run = createRun(seed, settings);
   while (!run.isDead && sideWith(run, wanted) < 0) {
+    if (run.picks >= MOST_PICKS) return null;
     pick(run, familySide(run));
     advanceTo(run, Math.min(run.lifeMs + 300, run.lifeMs + run.timeLeftMs - 1));
   }
@@ -199,13 +201,27 @@ test('a ring costs time and money at once and nothing later', () => {
   }
 });
 
-test('babies get rarer with each one, and divorce brings the chance back', () => {
+test('babies get rarer with each one, and are rare without a spouse', () => {
   const ordinary = createRun(1);
   const chanceAfter = babies => babyChance({ ...ordinary, marriage: { picks: 0, babies } });
   const chanceWhenSingle = babyChance(ordinary);
   assert.ok(chanceAfter(0) > chanceAfter(1) && chanceAfter(1) > chanceAfter(2));
-  assert.ok(chanceAfter(2) < chanceWhenSingle);
-  assert.ok(chanceWhenSingle < chanceAfter(0));
+  assert.ok(chanceWhenSingle < chanceAfter(2));
+});
+
+test('a baby alone costs a flat price and needs some money, and a couple pays nothing at once', () => {
+  const isBaby = ({ member }) => member === 'kid';
+  const settings = { ...DEFAULT_SETTINGS, single: 100, baby: 100, ring: 0 };
+  const babyFor = changes => SEEDS.slice(0, 50).map(seed => {
+    const run = Object.assign(createRun(seed, settings), changes);
+    pick(run, longerSide(run));
+    return run.pair.find(isBaby);
+  });
+  const marriage = { picks: 0, babies: 0 };
+  assert.ok(babyFor({ dollars: 2000 }).every(baby => !baby));
+  assert.ok(babyFor({ dollars: 3000 }).every(baby => baby.money === -5000));
+  assert.ok(babyFor({ dollars: 3000, lifeMs: 60_000 }).every(baby => baby.money === -5000));
+  assert.ok(babyFor({ dollars: 0, marriage, family: { spouse: 1, kid: 0, dog: 0, cat: 0 } }).filter(Boolean).every(baby => baby.money === 0));
 });
 
 test('divorce is only offered to the married, and takes the spouse and leaves alimony', () => {
