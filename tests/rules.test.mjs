@@ -1,6 +1,7 @@
 // Run with: node --test
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import '../js/heirs.js';
 import '../js/rules.js';
 
 const { DEFAULT_SETTINGS, createRun, advanceTo, pick, replay, estate, familyStakes, babyChance, rulesFingerprint } = globalThis.RatRaceRules;
@@ -28,7 +29,7 @@ test('replaying a log gives the same score whatever the screen refresh rate was'
   for (const seed of SEEDS) {
     for (const frameMs of [7, 16, 33, 1000]) {
       const { run, log } = playInFrames(seed, { frameMs, pickEveryMs: 437 });
-      const replayed = replay(seed, log);
+      const [replayed] = replay(seed, [{ picks: log }]);
       assert.equal(replayed.dollars, run.dollars);
       assert.equal(replayed.lifeMs, run.lifeMs);
       assert.deepEqual(replayed.family, run.family);
@@ -44,11 +45,11 @@ test('money stays a whole number of dollars, so sums are exact', () => {
 
 test('a log with a pick after death is refused', () => {
   const { log } = playInFrames(5, { frameMs: 16, pickEveryMs: 500 });
-  assert.equal(replay(5, [...log, [log.at(-1)[0] + 60_000, 0]]), null);
+  assert.equal(replay(5, [{ picks: [...log, [log.at(-1)[0] + 60_000, 0]] }]), null);
 });
 
 test('a log that goes back in time is refused', () => {
-  assert.equal(replay(5, [[0, 0], [300, 0], [100, 0]]), null);
+  assert.equal(replay(5, [{ picks: [[0, 0], [300, 0], [100, 0]] }]), null);
 });
 
 test('the same seed always deals the same first pair, and different seeds vary', () => {
@@ -199,8 +200,9 @@ test('a ring costs time and money at once and nothing later', () => {
 });
 
 test('babies get rarer with each one, and divorce brings the chance back', () => {
-  const chanceAfter = babies => babyChance({ settings: DEFAULT_SETTINGS, marriage: { picks: 0, babies } });
-  const chanceWhenSingle = babyChance({ settings: DEFAULT_SETTINGS, marriage: null });
+  const ordinary = createRun(1);
+  const chanceAfter = babies => babyChance({ ...ordinary, marriage: { picks: 0, babies } });
+  const chanceWhenSingle = babyChance(ordinary);
   assert.ok(chanceAfter(0) > chanceAfter(1) && chanceAfter(1) > chanceAfter(2));
   assert.ok(chanceAfter(2) < chanceWhenSingle);
   assert.ok(chanceWhenSingle < chanceAfter(0));

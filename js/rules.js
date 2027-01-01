@@ -8,10 +8,12 @@
  *   often the screen refreshes;
  * - no Math.pow, whose last digits differ between browsers.
  *
- * A plain script, not a module, so index.html still opens with a double-click.
+ * A plain script, not a module, so index.html still opens with a double-click. Load heirs.js first.
  */
 globalThis.RatRaceRules = (() => {
   'use strict';
+
+  const Heirs = globalThis.RatRaceHeirs;
 
   const START_MS = 10_000;
   const PETS = ['dog', 'cat'];
@@ -84,16 +86,19 @@ globalThis.RatRaceRules = (() => {
   const CHILD_STAKE = .3;       // at birth, gone when they are grown
   const GROWN_CHILD_STAKE = .1; // for good: on gains if they turned out well, on costs if badly
   const PET_STAKE = .1;
+  const SIBLING_STAKE = .1;     // for good, like a pet
 
   /** How much time rewards have shrunk after the picks so far. Costs don't shrink, so nobody is immortal. */
-  const rewardFade = run => wholePower(1 - run.settings.fade / 100, run.picks);
+  const rewardFade = run => wholePower(1 - run.settings.fade / 100 * run.nature.rewardFade, run.picks);
 
-  const spouseStake = (run, picksMarried) => SPOUSE_STAKE * wholePower(1 - run.settings.stale / 100, picksMarried);
+  const spouseStake = (run, picksMarried) =>
+    SPOUSE_STAKE * wholePower(1 - run.settings.stale / 100 * run.nature.marriageFade, picksMarried);
 
   /** How many times bigger the family makes each gain and each cost of time right now. */
   function familyStakes(run) {
     const shared = (run.marriage ? spouseStake(run, run.marriage.picks) : 0)
       + (run.family.dog + run.family.cat) * PET_STAKE
+      + run.siblings * SIBLING_STAKE
       + run.children.reduce((total, { outcome, picks }) =>
         outcome === null ? total + CHILD_STAKE * Math.max(0, 1 - picks / run.settings.childhood) : total, 0);
     const grown = wanted => GROWN_CHILD_STAKE * run.children.filter(({ outcome }) => outcome === wanted).length;
@@ -101,17 +106,24 @@ globalThis.RatRaceRules = (() => {
     return { gain: 1 + warmth * (shared + grown('good')), cost: 1 + warmth * (shared + grown('bad')) };
   }
 
+  /** How many times bigger someone's own nature makes the time in an option. */
+  function natureStakes({ nature, marriage }, { seconds, money }) {
+    if (seconds > 0) return nature.timeGain * (marriage ? 1 : nature.timeGainSingle);
+    return nature.timeCost * (money > 0 ? nature.moneyTimeCost : 1);
+  }
+
   // ---- Expenses ----
 
   /**
    * What every pick adds or takes, whichever side is chosen: investments, minus the expenses.
    * Those are what the family costs, a basic cost of living that rises like all prices, and a
-   * standard of living that follows the most money ever had and never goes down.
+   * standard of living that follows the most money ever had and never goes down. An heir
+   * starts with the parent's: the basic cost only rises again once prices have caught up with it.
    */
   function standingMoney(run) {
     const { living, lifestyle, grow } = run.settings;
-    const basics = living * growthAfter(grow / 100, run.lifeMs);
-    return run.income - Math.round(basics + run.mostDollars * lifestyle / 100);
+    const basics = living * growthAfter(grow / 100, Math.max(run.inheritedExpensesMs, run.pricesStartMs + run.lifeMs));
+    return run.income - Math.round((basics + run.mostDollars * lifestyle / 100) * run.nature.expenses);
   }
 
   // ---- Offers ----
@@ -122,13 +134,15 @@ globalThis.RatRaceRules = (() => {
   const option = parts => ({ money: 0, seconds: 0, income: 0, stake: 0, member: null, leaver: null, ...parts });
 
   function rollerFor(run) {
-    const { settings } = run;
+    const { settings, nature } = run;
     const between = (low, high) => low + nextRandom(run) * (high - low);
+    // By time lived, so mashing can't skip ahead to the big offers.
+    const priceLevel = growthAfter(settings.grow / 100, run.pricesStartMs + run.lifeMs);
     return {
       between,
       chance: percentage => nextRandom(run) < percentage / 100,
-      // By time lived, so mashing can't skip ahead to the big offers.
-      money: (low, high) => roundDollars(between(low, high) * growthAfter(settings.grow / 100, run.lifeMs)),
+      money: (low, high) => roundDollars(between(low, high) * priceLevel), // prices, and what things are worth
+      pay: (low, high) => roundDollars(between(low, high) * priceLevel * nature.money * nature.ordinaryMoney), // offers
       gain: (low, high) => between(low, high) * rewardFade(run), // rounded by raiseStakes
       cost: (low, high) => -roundTenth(between(low, high) * settings.rush / 100),
     };
@@ -143,7 +157,7 @@ globalThis.RatRaceRules = (() => {
     const LIFELINE_MS = 2_000;
     const isMoney = roll.chance(moneyChance) && run.timeLeftMs >= LIFELINE_MS * familyStakes(run).cost;
     return isMoney
-      ? option({ money: roll.money(25, 95), seconds: roll.cost(.2, .8) })
+      ? option({ money: roll.pay(25, 95), seconds: roll.cost(.2, .8) })
       : option({ seconds: roll.gain(3, 5) });
   }
 
@@ -156,7 +170,7 @@ globalThis.RatRaceRules = (() => {
     const baby = option({
       member: 'kid',
       seconds: roll.cost(.3, .8),
-      income: upkeepOf(run.settings, roll.money(60, 110) / 10),
+      income: upkeepOf(run.settings, roll.money(60, 110) / 10 * run.nature.babyCost),
       stake: CHILD_STAKE * run.settings.warm / 100,
     });
     return [baby, everydayOption(run, roll, 65)];
@@ -181,8 +195,8 @@ globalThis.RatRaceRules = (() => {
   function divorcePair(run, roll) {
     const divorce = option({
       leaver: 'spouse',
-      seconds: roll.cost(.3, 1),
-      income: upkeepOf(run.settings, roll.money(60, 110) / 10),
+      seconds: roll.cost(.3, 1) * run.nature.divorceCost,
+      income: upkeepOf(run.settings, roll.money(60, 110) / 10 * run.nature.divorceCost),
       stake: -spouseStake(run, run.marriage.picks) * run.settings.warm / 100,
     });
     return [divorce, roll.chance(50)
@@ -192,26 +206,29 @@ globalThis.RatRaceRules = (() => {
 
   function assetPair(run, roll) {
     const income = dollars => Math.max(1, Math.round(dollars * run.settings.yield / 100));
-    const price = roll.money(60, 160);
+    const { assetPrice } = run.nature;
+    const worth = roll.money(60, 160);
+    const price = roundDollars(worth * assetPrice);
     const seconds = roundTenth(roll.between(.5, 2.5));
     // Bought with money when you can afford it, otherwise (or half the time) with seconds.
     const isBoughtWithMoney = run.dollars >= price && roll.chance(50);
     const asset = isBoughtWithMoney
-      ? option({ money: -price, seconds: roll.cost(.2, .6), income: income(price / roll.between(7, 14)) })
-      : option({ seconds: -seconds, income: income(seconds * roll.money(60, 110) / 12) });
+      ? option({ money: -price, seconds: roll.cost(.2, .6), income: income(worth / roll.between(7, 14)) })
+      : option({ seconds: -seconds * assetPrice, income: income(seconds * roll.money(60, 110) / 12) });
     return [asset, everydayOption(run, roll, 50)];
   }
 
   function greedyPair(run, roll) {
     const cost = roundTenth(roll.between(.5, 3));
-    const bigMoney = option({ money: roundDollars(roll.money(40, 75) * (1 + cost)), seconds: -cost });
-    return [bigMoney, everydayOption(run, roll, 35)];
+    const { money, bigMoney } = run.nature;
+    const offer = option({ money: roundDollars(roll.money(40, 75) * (1 + cost) * money * bigMoney), seconds: -cost });
+    return [offer, everydayOption(run, roll, 35)];
   }
 
   function plainPair(roll) {
     return roll.chance(70)
-      ? [option({ money: roll.money(20, 90), seconds: roll.cost(.2, .8) }), option({ seconds: roll.gain(3, 5) })]
-      : [option({ money: roll.money(50, 90), seconds: roll.cost(.6, 1.4) }), option({ money: roll.money(10, 30), seconds: roll.gain(.5, 1.5) })];
+      ? [option({ money: roll.pay(20, 90), seconds: roll.cost(.2, .8) }), option({ seconds: roll.gain(3, 5) })]
+      : [option({ money: roll.pay(50, 90), seconds: roll.cost(.6, 1.4) }), option({ money: roll.pay(10, 30), seconds: roll.gain(.5, 1.5) })];
   }
 
   /** One button is clearly bad, often with a tempting number on it. The other is plain money. */
@@ -224,42 +241,43 @@ globalThis.RatRaceRules = (() => {
   }
 
   /** Every baby with the same spouse makes the next one rarer. Single people have a small, steady chance. */
-  function babyChance({ settings, marriage }) {
-    return marriage
+  function babyChance({ settings, marriage, nature }) {
+    const chance = marriage
       ? settings.baby * wholePower(1 - settings.babydrop / 100, marriage.babies)
       : settings.single;
+    return chance * nature.babyChance * nature.familyChance;
   }
 
   function familyPair(run, roll) {
     const SAFE_DIVORCE_MS = 3_000; // both sides cost time, so never when she is nearly dead
-    const { settings, marriage, family } = run;
+    const { settings, marriage, family, nature } = run;
     if (marriage) {
       if (run.timeLeftMs >= SAFE_DIVORCE_MS * familyStakes(run).cost && roll.chance(settings.divorce)) return divorcePair(run, roll);
-    } else if (roll.chance(settings.ring)) {
+    } else if (nature.canMarry && roll.chance(settings.ring * nature.familyChance)) {
       const price = settings.upkeep ? roundDollars(roll.money(80, 200) * settings.upkeep / 100) : 0;
       if (run.dollars >= price) return ringPair(run, roll, price);
     }
     if (roll.chance(babyChance(run))) return babyPair(run, roll);
-    if (PETS.some(pet => !family[pet]) && roll.chance(settings.pet)) return petPair(run, roll);
+    if (PETS.some(pet => !family[pet]) && roll.chance(settings.pet * nature.familyChance)) return petPair(run, roll);
     return null;
   }
 
   function regularPair(run, roll) {
-    const { settings } = run;
+    const { settings, nature } = run;
     const pair = familyPair(run, roll);
     if (pair) return pair;
-    if (roll.chance(settings.asset)) return assetPair(run, roll);
-    if (roll.chance(settings.greed)) return greedyPair(run, roll);
+    if (roll.chance(settings.asset * nature.assetChance)) return assetPair(run, roll);
+    if (roll.chance(settings.greed * nature.bigMoneyChance)) return greedyPair(run, roll);
     return plainPair(roll);
   }
 
-  /** Makes the time in an option as big as the family makes it, so the button shows exactly what a pick does. */
+  /** Makes the time in an option as big as the family and her nature make it, so the button shows exactly what a pick does. */
   function raiseStakes(run, base) {
     const { gain, cost } = familyStakes(run);
     const isGain = base.seconds > 0;
     // At least a tenth, so that every choice moves the clock, but no more: a higher floor would let
     // a fast player with a big family live forever.
-    const size = Math.max(.1, roundTenth(Math.abs(base.seconds) * (isGain ? gain : cost)));
+    const size = Math.max(.1, roundTenth(Math.abs(base.seconds) * (isGain ? gain : cost) * natureStakes(run, base)));
     return { ...base, seconds: isGain ? size : -size };
   }
 
@@ -274,15 +292,22 @@ globalThis.RatRaceRules = (() => {
 
   // ---- A run ----
 
-  function createRun(seed, settings = DEFAULT_SETTINGS) {
+  /**
+   * One life, ready for its first pick. `inherited` is what differs from a life that starts from nothing.
+   * A run of several generations is several of these, each made from the one before by `inherit`.
+   */
+  function beginLife(inherited) {
     const run = {
-      settings: { ...settings },
-      randomState: seed | 0,
-      timeLeftMs: START_MS,
+      generation: 1,
+      nature: Heirs.ORDINARY,               // what this person's trait and upbringing change, see heirs.js
+      siblings: 0,
+      pricesStartMs: 0,                     // prices and offers are as high as after living this long
+      inheritedExpensesMs: 0,               // and the basic cost of living never lower than after this long
       lifeMs: 0,
       dollars: 0,
-      mostDollars: 0,                       // the most she ever had, which sets her standard of living
+      mostDollars: 0,                       // the most the family ever had, which sets the standard of living
       income: 0,                            // dollars per pick from investments, minus family and alimony
+      assets: [],                           // dollars per pick from each investment, in the order they were bought
       marriage: null,                       // { picks, babies } with the current spouse
       children: [],                         // { picks, income, outcome }: income is what they cost, outcome is null until grown, then 'good' or 'bad'
       family: { spouse: 0, kid: 0, dog: 0, cat: 0 },  // how many of each she has now
@@ -290,10 +315,14 @@ globalThis.RatRaceRules = (() => {
       isDead: false,
       pair: null,
       standing: 0,                          // what the next pick adds or takes, whichever side it is
+      ...inherited,
     };
+    run.timeLeftMs = START_MS * run.nature.startingTime;
     dealPair(run);
     return run;
   }
+
+  const createRun = (seed, settings = DEFAULT_SETTINGS) => beginLife({ settings: { ...settings }, randomState: seed | 0 });
 
   /** Lets the clock run until `lifeMs` milliseconds after the first pick, or until she dies. */
   function advanceTo(run, lifeMs) {
@@ -346,6 +375,7 @@ globalThis.RatRaceRules = (() => {
     }
     run.timeLeftMs = Math.min(run.settings.cap * 1000, run.timeLeftMs + chosenMs);
     run.income += chosen.income;
+    if (chosen.income > 0) run.assets.push(chosen.income);
     if (run.marriage) run.marriage.picks++;
     ageChildren(run);
     changeFamily(run, chosen);
@@ -356,21 +386,68 @@ globalThis.RatRaceRules = (() => {
   const estate = run => run.dollars;
   const ageAtDeath = lifeMs => 20 + Math.round(lifeMs / 1000);
 
-  /**
-   * Plays a finished run again from its log: [[milliseconds since the first pick, side], ...].
-   * Returns the dead run, or null if the log could not have come from a real run.
-   */
-  function replay(seed, log) {
-    const run = createRun(seed);
+  // ---- The next generation ----
+  // How much of the parent's level an heir starts with. Prices follow a share of the time the parent's
+  // prices had been rising, and not a fixed step back, or every generation would be richer without end.
+  const PRICES_KEPT = { grown: .4, small: .25 };
+  const EXPENSES_KEPT = { grown: 1, small: .9 };
+  const STANDARD_KEPT = { grown: 1, small: .75 };
+
+  /** What each child would start with, or an empty list when nobody can go on: she had no children, or nothing to leave. */
+  function readWill(run) {
+    if (!run.isDead || !run.children.length || run.dollars <= 0) return [];
+    const draws = { randomState: run.randomState }; // a copy, so that reading the will twice gives the same will
+    return Heirs.writeWill(run, () => nextRandom(draws));
+  }
+
+  /** The life of the child that was born as number `child` (from 0), or null if that child can't take over. */
+  function inherit(run, child) {
+    const heir = readWill(run)[child];
+    if (!heir) return null;
+    const age = heir.upbringing === 'child' ? 'small' : 'grown';
+    const assets = heir.assets.map(index => run.assets[index]);
+    const pricesEndMs = run.pricesStartMs + run.lifeMs;
+    return beginLife({
+      settings: run.settings,
+      randomState: (run.randomState + Math.imul(child + 1, 0x9E3779B1)) | 0, // every child has a fate of their own
+      generation: run.generation + 1,
+      nature: Heirs.natureOf(heir.trait, heir.upbringing),
+      siblings: heir.siblings,
+      pricesStartMs: Math.round(pricesEndMs * PRICES_KEPT[age]),
+      inheritedExpensesMs: Math.round(Math.max(run.inheritedExpensesMs, pricesEndMs) * EXPENSES_KEPT[age]),
+      dollars: heir.dollars,
+      mostDollars: Math.max(Math.round(run.mostDollars * STANDARD_KEPT[age]), heir.dollars),
+      income: assets.reduce((total, income) => total + income, 0),
+      assets,
+    });
+  }
+
+  /** Plays one life by its log, [[milliseconds since the first pick, side], ...]. Returns whether that was possible. */
+  function playLog(run, log) {
     let previousMs = 0;
     for (const [atMs, side] of log) {
-      if (atMs < previousMs) return null;
+      if (atMs < previousMs) return false;
       previousMs = atMs;
       advanceTo(run, atMs);
-      if (!pick(run, side)) return null;
+      if (!pick(run, side)) return false;
     }
     advanceTo(run, Number.MAX_SAFE_INTEGER);
-    return run;
+    return true;
+  }
+
+  /**
+   * Plays a finished run again from its lives: [{ child, picks }, ...]. `child` is which child of the last
+   * one this is, and is ignored for the first life. Returns the dead run of every life, or null if the
+   * log could not have come from a real run.
+   */
+  function replay(seed, lives) {
+    const runs = [];
+    for (const { child, picks } of lives) {
+      const run = runs.length ? inherit(runs.at(-1), child) : createRun(seed);
+      if (!run || !playLog(run, picks)) return null;
+      runs.push(run);
+    }
+    return runs;
   }
 
   /**
@@ -379,6 +456,7 @@ globalThis.RatRaceRules = (() => {
    */
   function rulesFingerprint() {
     const SAMPLE_RUNS = 40;
+    const SAMPLE_GENERATIONS = 3;
     let hash = 0x811C9DC5;
     const absorb = text => {
       for (let index = 0; index < text.length; index++) {
@@ -386,19 +464,25 @@ globalThis.RatRaceRules = (() => {
       }
     };
     for (let seed = 1; seed <= SAMPLE_RUNS; seed++) {
-      const run = createRun(seed);
-      for (let turn = 0; !run.isDead; turn++) {
-        absorb(JSON.stringify(run.pair));
-        pick(run, (seed + turn * turn) % 3 ? 0 : 1);
-        advanceTo(run, run.lifeMs + 300 + seed * 20);
+      let run = createRun(seed);
+      while (run && run.generation <= SAMPLE_GENERATIONS) {
+        for (let turn = 0; !run.isDead; turn++) {
+          absorb(JSON.stringify(run.pair));
+          const newChild = run.pair.findIndex(({ member }) => member === 'kid');
+          pick(run, newChild >= 0 ? newChild : (seed + turn * turn) % 3 ? 0 : 1);
+          advanceTo(run, run.lifeMs + 300 + seed * 20);
+        }
+        absorb(`${run.dollars},${run.lifeMs},${run.picks}`);
+        absorb(JSON.stringify(readWill(run)));
+        run = inherit(run, seed % Math.max(1, run.children.length));
       }
-      absorb(`${run.dollars},${run.lifeMs},${run.picks}`);
     }
+    absorb(JSON.stringify([Heirs.TRAITS, Heirs.UPBRINGINGS])); // in case no sample run used all of them
     return (hash >>> 0).toString(36);
   }
 
   return {
     KNOBS, DEFAULT_SETTINGS,
-    createRun, advanceTo, pick, replay, familyStakes, babyChance, estate, ageAtDeath, rulesFingerprint,
+    createRun, advanceTo, pick, readWill, inherit, replay, familyStakes, babyChance, estate, ageAtDeath, rulesFingerprint,
   };
 })();
