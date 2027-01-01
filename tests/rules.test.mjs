@@ -204,14 +204,19 @@ test('a ring costs time and money at once and nothing later', () => {
 test('babies get rarer with each one, and are rare without a spouse', () => {
   const ordinary = createRun(1);
   const chanceAfter = babies => babyChance({ ...ordinary, marriage: { picks: 0, babies } });
-  const chanceWhenSingle = babyChance(ordinary);
+  const chanceWhenSingle = babyChance({ ...ordinary, dollars: 2500 });
   assert.ok(chanceAfter(0) > chanceAfter(1) && chanceAfter(1) > chanceAfter(2));
   assert.ok(chanceWhenSingle < chanceAfter(2));
 });
 
+test('without a spouse, the chance of a baby rises with money from $2,500 to $10,000', () => {
+  const chanceWith = dollars => babyChance({ ...createRun(1), dollars });
+  assert.deepEqual([2499, 2500, 6250, 10_000, 500_000].map(chanceWith), [0, 3, 5.5, 8, 8]);
+});
+
 test('a baby alone costs a flat price and needs some money, and a couple pays nothing at once', () => {
   const isBaby = ({ member }) => member === 'kid';
-  const settings = { ...DEFAULT_SETTINGS, single: 100, baby: 100, ring: 0 };
+  const settings = { ...DEFAULT_SETTINGS, single: 100, richsingle: 100, baby: 100, ring: 0 };
   const babyFor = changes => SEEDS.slice(0, 50).map(seed => {
     const run = Object.assign(createRun(seed, settings), changes);
     pick(run, longerSide(run));

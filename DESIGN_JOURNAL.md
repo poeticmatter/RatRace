@@ -110,3 +110,4 @@ Slapjam #4, theme "10 Seconds". Decisions made before 2026-12-29 are in `BRIEF.m
 - **Everyone is "they", also the first person in the family.** AURORE. This replaces "she" in the obituary, and separate words for sons. Twelve lines became unclear and were reworded, and the children's first names now fit anyone: CLAUDE, waiting for Aurore.
 - **A spouse is always called "spouse".** AURORE. This replaces "wife, husband or spouse" to match the portrait.
 - **Without a spouse, children are rarer and cost a flat $5,000, offered only to those who have at least $2,500.** AURORE. Couples pay nothing extra, and loners get no exception: AURORE, choosing from Claude's suggestions. From 8% to 3% of the offers: suggested by CLAUDE, chosen by AURORE.
+- **Without a spouse, the chance of a child is 3% with $2,500 and rises to 8% with $10,000.** AURORE. This replaces a fixed 3%. It rises evenly and stays at 8% above that: CLAUDE.

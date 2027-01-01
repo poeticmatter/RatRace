@@ -33,9 +33,11 @@ globalThis.RatRaceRules = (() => {
     { id: 'divorce', label: 'How often divorce comes up in a marriage', value: 6, min: 0, max: 50, step: 1, format: percent },
     { id: 'baby', label: 'How often a baby is offered to newlyweds', value: 30, min: 0, max: 100, step: 5, format: percent },
     { id: 'babydrop', label: 'Each baby with a spouse makes the next rarer by', value: 50, min: 0, max: 100, step: 5, format: percent },
-    { id: 'single', label: 'How often a baby is offered when single', value: 3, min: 0, max: 50, step: 1, format: percent },
+    { id: 'single', label: 'How often a baby is offered when single, with just enough money', value: 3, min: 0, max: 50, step: 1, format: percent },
     { id: 'singleprice', label: 'What a baby costs at once when single', value: 5000, min: 0, max: 20_000, step: 500, format: value => '$' + value },
     { id: 'singlemoney', label: 'Money you need for that offer', value: 2500, min: 0, max: 20_000, step: 500, format: value => '$' + value },
+    { id: 'richsingle', label: 'How often a baby is offered when single and rich', value: 8, min: 0, max: 50, step: 1, format: percent },
+    { id: 'richmoney', label: 'Money that counts as rich for that', value: 10_000, min: 0, max: 50_000, step: 500, format: value => '$' + value },
     { id: 'childhood', label: 'How long a child takes to grow up', value: 8, min: 1, max: 30, step: 1, format: value => value + ' picks' },
     { id: 'goodkid', label: 'How often a child turns out well', value: 60, min: 0, max: 100, step: 5, format: percent },
     { id: 'dependent', label: 'How often a grown child still costs money', value: 35, min: 0, max: 100, step: 5, format: percent },
@@ -244,11 +246,20 @@ globalThis.RatRaceRules = (() => {
     return [trap, option({ money: roll.money(30, 90), seconds: roll.cost(.2, .4) })];
   }
 
-  /** Every baby with the same spouse makes the next one rarer. Single people have a small, steady chance, if they have the money. */
-  function babyChance({ settings, marriage, nature }) {
+  /** Without a spouse: nothing below a certain amount of money, then a chance that rises evenly until she is rich. */
+  function singleBabyChance({ settings, dollars }) {
+    const { single, singlemoney, richsingle, richmoney } = settings;
+    if (dollars < singlemoney) return 0;
+    if (dollars >= richmoney) return richsingle;
+    return single + (richsingle - single) * (dollars - singlemoney) / (richmoney - singlemoney);
+  }
+
+  /** Every baby with the same spouse makes the next one rarer. */
+  function babyChance(run) {
+    const { settings, marriage, nature } = run;
     const chance = marriage
       ? settings.baby * wholePower(1 - settings.babydrop / 100, marriage.babies)
-      : settings.single;
+      : singleBabyChance(run);
     return chance * nature.babyChance * nature.familyChance;
   }
 
@@ -261,8 +272,7 @@ globalThis.RatRaceRules = (() => {
       const price = settings.upkeep ? roundDollars(roll.money(80, 200) * settings.upkeep / 100) : 0;
       if (run.dollars >= price) return ringPair(run, roll, price);
     }
-    const canHaveBaby = marriage || run.dollars >= settings.singlemoney;
-    if (roll.chance(babyChance(run)) && canHaveBaby) return babyPair(run, roll);
+    if (roll.chance(babyChance(run))) return babyPair(run, roll);
     if (PETS.some(pet => !family[pet]) && roll.chance(settings.pet * nature.familyChance)) return petPair(run, roll);
     return null;
   }

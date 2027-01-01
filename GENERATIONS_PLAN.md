@@ -53,7 +53,8 @@ Signed off by Aurore on 2027-01-01, to be changed after playing where it doesn't
 
 ## Children without a spouse
 
-- **A single person is offered a child 3% of the time, instead of 8%, for a flat $5,000, and only with at least $2,500.** So it can lead into debt. Couples pay what they paid before. AURORE, and the 3% from Claude's suggestions. In 120 jam runs, 46% of children were born to single people.
+- **A single person is offered a child for a flat $5,000, and only with at least $2,500.** So it can lead into debt. Couples pay what they paid before. AURORE.
+- **The chance is 3% with $2,500 and rises evenly to 8% with $10,000,** where it stays. Before, it was always 8%. AURORE. In 120 jam runs, 46% of children were born to single people.
 - **Loners follow the same rule,** so they are often the last of the family. AURORE, from Claude's suggestions.
 - The $5,000 doesn't rise with prices, and a big family doesn't pay less. CLAUDE's reading of "flat".
 
