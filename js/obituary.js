@@ -2,11 +2,21 @@
 globalThis.RatRaceObituary = (() => {
   'use strict';
 
-  const NAMES = ['Marguerite Bell', 'Odile Marsh', 'Ines Calloway', 'Ruth Pemberton', 'Thea Lindqvist', 'Dalia Roth', 'Wren Adeyemi', 'Colette Finch', 'Noor Haddad', 'Beatrix Stone', 'Yuki Tanabe', 'Paloma Reyes'];
+  const FOUNDER_COUNT = globalThis.RatRaceNames.FOUNDERS.length;
   const COUNT = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
 
-  /** The seed picks the name, so the leaderboard shows the same person who died. */
-  const nameFor = seed => NAMES[seed % NAMES.length];
+  // All the texts are about a woman, and this turns them into the same texts about a man. "Her" is "him" at
+  // the end of a phrase or before one of these words, and "his" everywhere else.
+  const AFTER_HIM = 'rich|happy|broken|poor|do|much|more|until';
+  const WORDS_FOR_SON = [
+    [/\bherself\b/g, 'himself'],
+    [/\bshe\b/g, 'he'],
+    [/\bShe\b/g, 'He'],
+    [new RegExp(`\\bher(?= (?:${AFTER_HIM})\\b|[.,?!]|$)`, 'g'), 'him'],
+    [/\bher\b/g, 'his'],
+    [/\bHer\b/g, 'His'],
+  ];
+  const forSon = text => WORDS_FOR_SON.reduce((changed, [pattern, word]) => changed.replace(pattern, word), text);
 
   function listSurvivors(family, spouseWord) {
     const survivors = [];
@@ -21,7 +31,7 @@ globalThis.RatRaceObituary = (() => {
     return names.length < 3 ? names.join(' and ') : names.slice(0, -1).join(', ') + ', and ' + names.at(-1);
   }
 
-  function obituaryFor(family, spouseWord, estate) {
+  function describeSurvivors(family, spouseWord, estate) {
     const survivors = listSurvivors(family, spouseWord);
     const sum = '$' + Math.abs(estate).toLocaleString('en-US');
     if (!survivors.length) {
@@ -29,6 +39,12 @@ globalThis.RatRaceObituary = (() => {
     }
     const inheritance = estate > 0 ? 'her estate of ' + sum : estate < 0 ? 'her debts of ' + sum : 'nothing';
     return `Survived by ${joinNames(survivors)}${family.dog || family.cat ? '' : ','} who inherited ${inheritance}.`;
+  }
+
+  /** Who is left, and with what. `isSon` is whether this is about a man. */
+  function obituaryFor(family, spouseWord, estate, { isSon = false } = {}) {
+    const text = describeSurvivors(family, spouseWord, estate);
+    return isSon ? forSon(text) : text;
   }
 
   // Some lines only make sense if she left somebody, or nobody, behind.
@@ -174,13 +190,16 @@ globalThis.RatRaceObituary = (() => {
     ] },
   ];
 
-  /** One line about how she lived. `life` comes from life.js. */
-  function lifeLine(life, seed) {
+  /** One line about how she or he lived. `life` comes from life.js. */
+  function lifeLine(life, seed, { isSon = false } = {}) {
     const { lines } = WAYS_OF_LIFE.find(({ isTrue }) => isTrue(life));
     const fitting = lines.filter(line => line.fits?.(life) ?? true).map(line => line.text ?? line);
-    // The remainder already picks her name, so the rest of the seed picks the line. Otherwise each name would keep getting the same one.
-    return fitting[Math.floor(seed / NAMES.length) % fitting.length];
+    // The remainder already picks the founder's name, so the rest of the seed picks the line. Otherwise each name would keep getting the same one.
+    const line = fitting[Math.floor(seed / FOUNDER_COUNT) % fitting.length];
+    return isSon ? forSon(line) : line;
   }
 
-  return { nameFor, obituaryFor, lifeLine };
+  const allLines = () => WAYS_OF_LIFE.flatMap(({ lines }) => lines.map(line => line.text ?? line));
+
+  return { obituaryFor, lifeLine, forSon, allLines };
 })();

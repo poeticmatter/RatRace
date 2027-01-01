@@ -39,6 +39,10 @@ globalThis.RatRaceCast = (() => {
 
     return {
       present,
+      /** For a new life: nobody is there yet, only these inherited investments. Faces go on coming from the same decks. */
+      startLife(investments) {
+        Object.assign(present, { spouse: null, kids: [], dog: null, cat: null, investments });
+      },
       /** The face or thing to show on a button, or null when the option is only about money and time. */
       faceFor(option) {
         if (option.leaver) return present[option.leaver];

@@ -1,6 +1,7 @@
 // Run with: node --test
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import '../js/names.js';
 import '../js/obituary.js';
 
 const { obituaryFor } = globalThis.RatRaceObituary;

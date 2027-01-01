@@ -19,16 +19,16 @@ window.BadTripPictures = {
     { id: 'spouse-12', word: 'spouse',  file: 'img/spouses/spouse-12.webp', note: 'Vitiligo, brass clock hand behind ear' }
   ],
   kids: [
-    { id: 'kid-01', child: 'img/kids/kid-01-child.webp', good: 'img/kids/kid-01-good.webp', bad: 'img/kids/kid-01-bad.webp' },
-    { id: 'kid-02', child: 'img/kids/kid-02-child.webp', good: 'img/kids/kid-02-good.webp', bad: 'img/kids/kid-02-bad.webp' },
-    { id: 'kid-03', child: 'img/kids/kid-03-child.webp', good: 'img/kids/kid-03-good.webp', bad: 'img/kids/kid-03-bad.webp' },
-    { id: 'kid-04', child: 'img/kids/kid-04-child.webp', good: 'img/kids/kid-04-good.webp', bad: 'img/kids/kid-04-bad.webp' },
-    { id: 'kid-05', child: 'img/kids/kid-05-child.webp', good: 'img/kids/kid-05-good.webp', bad: 'img/kids/kid-05-bad.webp' },
-    { id: 'kid-06', child: 'img/kids/kid-06-child.webp', good: 'img/kids/kid-06-good.webp', bad: 'img/kids/kid-06-bad.webp' },
-    { id: 'kid-07', child: 'img/kids/kid-07-child.webp', good: 'img/kids/kid-07-good.webp', bad: 'img/kids/kid-07-bad.webp' },
-    { id: 'kid-08', child: 'img/kids/kid-08-child.webp', good: 'img/kids/kid-08-good.webp', bad: 'img/kids/kid-08-bad.webp' },
-    { id: 'kid-09', child: 'img/kids/kid-09-child.webp', good: 'img/kids/kid-09-good.webp', bad: 'img/kids/kid-09-bad.webp' },
-    { id: 'kid-10', child: 'img/kids/kid-10-child.webp', good: 'img/kids/kid-10-good.webp', bad: 'img/kids/kid-10-bad.webp' }
+    { id: 'kid-01', isSon: false, child: 'img/kids/kid-01-child.webp', good: 'img/kids/kid-01-good.webp', bad: 'img/kids/kid-01-bad.webp' },
+    { id: 'kid-02', isSon: true, child: 'img/kids/kid-02-child.webp', good: 'img/kids/kid-02-good.webp', bad: 'img/kids/kid-02-bad.webp' },
+    { id: 'kid-03', isSon: true, child: 'img/kids/kid-03-child.webp', good: 'img/kids/kid-03-good.webp', bad: 'img/kids/kid-03-bad.webp' },
+    { id: 'kid-04', isSon: true, child: 'img/kids/kid-04-child.webp', good: 'img/kids/kid-04-good.webp', bad: 'img/kids/kid-04-bad.webp' },
+    { id: 'kid-05', isSon: false, child: 'img/kids/kid-05-child.webp', good: 'img/kids/kid-05-good.webp', bad: 'img/kids/kid-05-bad.webp' },
+    { id: 'kid-06', isSon: true, child: 'img/kids/kid-06-child.webp', good: 'img/kids/kid-06-good.webp', bad: 'img/kids/kid-06-bad.webp' },
+    { id: 'kid-07', isSon: false, child: 'img/kids/kid-07-child.webp', good: 'img/kids/kid-07-good.webp', bad: 'img/kids/kid-07-bad.webp' },
+    { id: 'kid-08', isSon: true, child: 'img/kids/kid-08-child.webp', good: 'img/kids/kid-08-good.webp', bad: 'img/kids/kid-08-bad.webp' },
+    { id: 'kid-09', isSon: false, child: 'img/kids/kid-09-child.webp', good: 'img/kids/kid-09-good.webp', bad: 'img/kids/kid-09-bad.webp' },
+    { id: 'kid-10', isSon: true, child: 'img/kids/kid-10-child.webp', good: 'img/kids/kid-10-good.webp', bad: 'img/kids/kid-10-bad.webp' }
   ],
   dogs: [
     'img/dogs/dog-01.webp',

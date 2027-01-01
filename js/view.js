@@ -40,6 +40,7 @@ globalThis.RatRaceView = (() => {
     shownDollars = 0;
     $('effects').replaceChildren();
     $('dead').hidden = true;
+    $('who').hidden = true;
     showClock(FULL_CLOCK_MS);
     showDeadly([false, false]);
     mouths.forEach(mouth => mouth.shut());
@@ -211,13 +212,24 @@ globalThis.RatRaceView = (() => {
 
   // ---- The start screen, the guide to the pictures, and lessons ----
   function showStartScreen() {
-    $('intro').classList.remove('guideonly');
+    $('intro').classList.remove('guideonly', 'heironly');
     $('intro').hidden = false;
     $('help').hidden = true; // the guide is already showing
   }
 
+  /** Before an heir's first pick: the note without the guide. `who` stays at the top for as long as they live. */
+  function showHeirScreen(who) {
+    $('intro').classList.remove('guideonly');
+    $('intro').classList.add('heironly');
+    $('intro').hidden = false;
+    $('help').hidden = true;
+    $('who').textContent = who;
+    $('who').hidden = false;
+  }
+
   function hideStartScreen() {
     $('intro').hidden = true;
+    $('intro').classList.remove('heironly');
     $('intro').classList.add('guideonly');
   }
 
@@ -288,17 +300,31 @@ globalThis.RatRaceView = (() => {
   }
 
   // ---- Death ----
-  function showDeath({ name, obituary, life, summary }) {
+  /** `canGoOn` is whether there is a will to read. */
+  function showDeath({ name, obituary, life, summary, canGoOn }) {
     scene.setDead(true);
     $('help').hidden = false;
     $('cubicle').src = scene.getPickedAssets().death;
     $('name').textContent = name;
     $('obituary').textContent = obituary;
     $('life').textContent = life;
-    $('summary').textContent = summary;
+    showSummary(summary);
+    showDecision(canGoOn);
     $('dead').hidden = false;
     globalThis.RatRaceInheritance.show($('inheritance'), owned);
   }
+
+  const showSummary = text => { $('summary').textContent = text; };
+
+  /** Shows the buttons for stopping or going on, or else the ones for after the run. */
+  function showDecision(isOpen) {
+    $('decision').hidden = !isOpen;
+    $('afterwards').hidden = isOpen;
+  }
+
+  /** What the will shows of a child, and of the investments that child gets, as HTML. */
+  const heirPortrait = (face, upbringing) => framed(face[upbringing], { age: upbringing });
+  const thingPictures = things => things.map(({ file }) => `<img src="${ART + file}" alt="">`).join('');
 
   const effects = globalThis.RatRaceEffects.create({ layer: $('effects'), clock: $('dial'), money: $('totals'), icon });
 
@@ -327,5 +353,5 @@ globalThis.RatRaceView = (() => {
   loadPageIcons();
   preloadPortraits();
 
-  return { money, newScene, showClock, showTotals, openOnPair, showDeadly, landChoice, showFamily, showInvestments, showStartScreen, hideStartScreen, toggleGuide, showLesson, hideLesson, bite, showDeath, showMuted };
+  return { money, newScene, showClock, showTotals, openOnPair, showDeadly, landChoice, showFamily, showInvestments, showStartScreen, showHeirScreen, hideStartScreen, toggleGuide, showLesson, hideLesson, bite, showDeath, showSummary, showDecision, heirPortrait, thingPictures, showMuted };
 })();

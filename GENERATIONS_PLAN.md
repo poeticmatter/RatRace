@@ -1,6 +1,6 @@
 # Generations: plan
 
-Signed off by Aurore on 2027-01-01, to be changed after playing where it doesn't work.
+Signed off by Aurore on 2027-01-01, to be changed after playing where it doesn't work. Built the same day; "What simulation changed" says where the result differs.
 
 ## Decided
 
@@ -50,6 +50,18 @@ Signed off by Aurore on 2027-01-01, to be changed after playing where it doesn't
 10. Closing the game at the will, without choosing, leaves the run unranked.
 11. Traits are shown in words until there are painted pictures. One new sign explains the will the first time.
 12. The game remembers a best score for each generation, starting over from the jam version. The will shows the best for the next one.
+
+## What simulation changed
+
+The stand-in for a good player picked every 0.6 to 1 second, and stopped tapping when there was no hope.
+
+- **Prices start from 40% of the time the parent's prices had been rising** (25% for a small child). With prices only halved, every generation was 20 to 30 times richer than the last, without end.
+- **Basic expenses stay at the parent's level until the heir's own prices have caught up,** and only then rise again. When they went on rising at once, between half and nearly all heirs ended in debt, in a rougher simulation.
+- **The result:** an heir leaves more than the parent in 4 to 5 out of 10 lives, and about 2 in 10 end in debt. The best tenth of third generations reaches about a million. Real players will do worse than the stand-in.
+- **Late bloomer:** time rewards shrink 30% more slowly, instead of never. Never shrinking made them immortal.
+- **Frugal:** expenses 25% lower instead of 40%. **Gambler:** big money pays 60% more, time gains 10% smaller. **Big family:** babies cost a quarter instead of half, investments come up 25% less often instead of half. **Loner:** time gains 20% bigger instead of 30%.
+- **Strongest to weakest, for the shares:** investor and frugal, then workaholic, loner and late bloomer, then romantic, then gambler and big family. A small child counts as stronger than one who grew up well, and that one as stronger than one who grew up badly.
+- **Instead of a sign that shows once, the will always explains itself** in two lines at the top.
 
 ## What the jam runs show (388 finished runs)
 

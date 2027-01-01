@@ -99,3 +99,11 @@ Slapjam #4, theme "10 Seconds". Decisions made before 2026-12-29 are in `BRIEF.m
 ## 2027-01-01
 
 - **The jam version keeps its own leaderboard, and the version in development gets a new one.** AURORE. This way the rules can change without touching the jam's scores. The jam version stays on itch.io, and GitHub Pages has the dev version: AURORE. A second table and server in the same Supabase project: CLAUDE.
+- **The children play on.** When she dies, her estate is divided among the children. The player picks one and starts with that money and with the parent's expenses. Each sibling makes time gains and costs 10% bigger. AURORE.
+- **At a million dollars the clock will stop, and the game becomes much more complex.** AURORE. Only choices will use time then. That part is designed after playing the generations: suggested by CLAUDE, chosen by AURORE.
+- **The player can stop at any death. The last estate is the score.** AURORE. So each death is a choice between keeping the whole estate and risking it on a child with a share.
+- **A leaderboard for each generation.** AURORE. A run counts only where it ended, and the fourth board has all the later generations too: suggested by CLAUDE, accepted by AURORE.
+- **Heirs differ by upbringing, by one of eight traits, and by share: the better the child, the less money.** CLAUDE's suggestions, chosen by AURORE. Traits only show at death: AURORE.
+- **Dying childless or in debt ends the run. Investments are divided too. The heir starts alone, and sons can inherit as well as daughters.** CLAUDE's suggestions, chosen by AURORE.
+- **Prices fall back a long way for an heir, and expenses wait for them to catch up.** AURORE wanted them partly back. The numbers: CLAUDE, found by simulation, waiting for Aurore to play it. Halving the prices made every generation 20 times richer, and a late bloomer whose time never shrinks lived forever.
+- **First names for the children, the texts of the will, which portraits are sons, and the line at the top that says who is playing.** CLAUDE's placeholders, waiting for Aurore.

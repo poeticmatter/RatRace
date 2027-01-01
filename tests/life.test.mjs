@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import '../js/life.js';
+import '../js/names.js';
 import '../js/obituary.js';
 
 const { lifeLine } = globalThis.RatRaceObituary;
@@ -61,9 +62,9 @@ test('a line about her children only comes up when she had some', () => {
 });
 
 test('the same name can get different lines', () => {
-  const { nameFor } = globalThis.RatRaceObituary;
+  const { fullName } = globalThis.RatRaceNames;
   const short = { ...liveThrough([]), picks: 1 };
-  const seeds = Array.from({ length: 1000 }, (_, seed) => seed).filter(seed => nameFor(seed) === nameFor(0));
+  const seeds = Array.from({ length: 1000 }, (_, seed) => seed).filter(seed => fullName(seed) === fullName(0));
   assert.ok(new Set(seeds.map(seed => lifeLine(short, seed))).size > 1);
 });
 
