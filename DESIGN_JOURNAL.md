@@ -106,4 +106,5 @@ Slapjam #4, theme "10 Seconds". Decisions made before 2026-12-29 are in `BRIEF.m
 - **Heirs differ by upbringing, by one of eight traits, and by share: the better the child, the less money.** CLAUDE's suggestions, chosen by AURORE. Traits only show at death: AURORE.
 - **Dying childless or in debt ends the run. Investments are divided too. The heir starts alone, and sons can inherit as well as daughters.** CLAUDE's suggestions, chosen by AURORE.
 - **Prices fall back a long way for an heir, and expenses wait for them to catch up.** AURORE wanted them partly back. The numbers: CLAUDE, found by simulation, waiting for Aurore to play it. Halving the prices made every generation 20 times richer, and a late bloomer whose time never shrinks lived forever.
-- **First names for the children, the texts of the will, which portraits are sons, and the line at the top that says who is playing.** CLAUDE's placeholders, waiting for Aurore.
+- **First names for the children, the texts of the will, and the line at the top that says who is playing.** CLAUDE's placeholders, waiting for Aurore.
+- **Everyone is "they", also the first person in the family.** AURORE. This replaces "she" in the obituary, and separate words for sons. Twelve lines became unclear and were reworded, and the children's first names now fit anyone: CLAUDE, waiting for Aurore.

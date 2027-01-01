@@ -31,7 +31,7 @@ Signed off by Aurore on 2027-01-01, to be changed after playing where it doesn't
   - Late bloomer: starts with half the clock, time rewards never shrink.
 - **Traits are revealed only at death,** when the player chooses an heir. AURORE.
 - **First the obituary, then the will.** The obituary has the buttons "Stop here" and "Read the will". The will shows the children, and the player can still stop from there. AURORE, from Claude's suggestion.
-- **Sons and daughters can both inherit,** and the obituary uses the right words for each. This replaces "the protagonist is always a woman" for heirs. AURORE, from Claude's suggestion.
+- **Any child can inherit, and everyone is "they".** AURORE. This replaces separate words for sons and daughters.
 - **The server times each life separately,** with the same limit as today. AURORE, from Claude's suggestion.
 
 - **A leaderboard for each generation.** AURORE. A run counts only on the board of the generation where it ended. Four boards: 1st, 2nd, 3rd, and 4th or later. CLAUDE's suggestions, accepted by AURORE.
@@ -45,7 +45,7 @@ Signed off by Aurore on 2027-01-01, to be changed after playing where it doesn't
 5. Inherited expenses are the basic costs and the standard of living. They go on rising from there, so every generation has it harder. The parent's alimony, family costs and pets are gone.
 6. Every sibling counts, grown or small, and the effect never fades.
 7. Heirs keep the family name and get a first name of their own. Claude writes placeholder names for Aurore to replace.
-8. The obituary's "she" and "her" are changed by rule for sons. Aurore checks the resulting lines.
+8. The obituary says "they" for everyone. Lines that became unclear were rewritten by Claude, for Aurore to check.
 9. The leaderboard opens on the generation just finished, and shows the last person's name. The last board also shows the exact generation.
 10. Closing the game at the will, without choosing, leaves the run unranked.
 11. Traits are shown in words until there are painted pictures. One new sign explains the will the first time.

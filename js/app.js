@@ -106,10 +106,10 @@ function passLesson() {
 }
 
 /** The parts of the session that are new in every life. `child` is which child of the last one this is, or null. */
-function newLife({ child = null, firstName = null, isSon = false } = {}) {
+function newLife({ child = null, firstName = null } = {}) {
   const picks = [];
   return {
-    lives: [...(session?.lives ?? []), { child, picks }], picks, firstName, isSon,
+    lives: [...(session?.lives ?? []), { child, picks }], picks, firstName,
     startedAt: 0, isRunning: false, waitingSince: null, isOver: false, faces: [],
     life: globalThis.RatRaceLife.create(), isTimeLost: false, pausedAt: null,
   };
@@ -199,7 +199,7 @@ function lockForLastTap(...ids) {
 }
 
 function die() {
-  const { seed, ticket, lives, firstName, isSon, cast, life } = session;
+  const { seed, ticket, lives, firstName, cast, life } = session;
   session.isRunning = false;
   const canGoOn = Rules.readWill(run).length > 0;
   drawStanding();
@@ -208,8 +208,8 @@ function die() {
   if (ticket) leaderboard.endLife(ticket, lives.length - 1);
   View.showDeath({
     name: `${Names.fullName(seed, firstName)}, ${Rules.ageAtDeath(run.lifeMs)}`,
-    obituary: Obituary.obituaryFor(run.family, cast.present.spouse?.word, Rules.estate(run), { isSon }),
-    life: Obituary.lifeLine(life.summary(run), seed + run.generation * LINE_STEP, { isSon }),
+    obituary: Obituary.obituaryFor(run.family, cast.present.spouse?.word, Rules.estate(run)),
+    life: Obituary.lifeLine(life.summary(run), seed + run.generation * LINE_STEP),
     summary: `${bestText(boardOf(run.generation))} ${picksText()}`,
     canGoOn,
   });
@@ -235,11 +235,10 @@ function finishRun() {
 /** A child as the player gets to know them: what the rules leave them, with a face, a name and pictures of the investments. */
 function introduceHeir(inheritance, child) {
   const { kids, investments } = session.cast.present;
-  const { isSon } = kids[child];
   return {
-    ...inheritance, isSon,
+    ...inheritance,
     face: kids[child],
-    firstName: Names.firstNameFor({ seed: session.seed, generation: run.generation + 1, child, isSon }),
+    firstName: Names.firstNameFor({ seed: session.seed, generation: run.generation + 1, child }),
     things: inheritance.assets.map(index => investments[index]),
     income: inheritance.assets.reduce((total, index) => total + run.assets[index], 0),
   };
@@ -263,9 +262,9 @@ function showWill() {
 }
 
 /** Sets the scene for an heir. As in the first life, a tap on a mouth starts the clock. */
-function continueAs(child, { firstName, isSon, trait, things }) {
+function continueAs(child, { firstName, trait, things }) {
   run = Rules.inherit(run, child);
-  session = { ...session, ...newLife({ child, firstName, isSon }), waitingSince: performance.now() };
+  session = { ...session, ...newLife({ child, firstName }), waitingSince: performance.now() };
   session.cast.startLife(things);
   Will.hide();
   View.newScene();

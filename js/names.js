@@ -3,17 +3,18 @@ globalThis.RatRaceNames = (() => {
   'use strict';
 
   const FOUNDERS = ['Marguerite Bell', 'Odile Marsh', 'Ines Calloway', 'Ruth Pemberton', 'Thea Lindqvist', 'Dalia Roth', 'Wren Adeyemi', 'Colette Finch', 'Noor Haddad', 'Beatrix Stone', 'Yuki Tanabe', 'Paloma Reyes'];
-  const DAUGHTERS = ['Ada', 'Mina', 'Clara', 'Juno', 'Esther', 'Lena', 'Maya', 'Rosa', 'Hana', 'Greta', 'Nadia', 'Vera'];
-  const SONS = ['Theo', 'Amos', 'Felix', 'Omar', 'Hugo', 'Kenji', 'Leo', 'Silas', 'Milo', 'Rafael', 'Jonas', 'Ezra'];
-  const FIRST_NAMES = [...DAUGHTERS, ...SONS]; // the leaderboard stores places in this list, so keep the order
+  // The leaderboard stores places in this list, so keep the order. They fit anyone, because nobody's gender is told.
+  const FIRST_NAMES = [
+    'Robin', 'Sasha', 'Quinn', 'Noa', 'Jules', 'Remy', 'Ariel', 'Kit', 'Yuval', 'Charlie', 'Rowan', 'Sam',
+    'Alex', 'Shai', 'Morgan', 'Andrea', 'Jamie', 'Hikaru', 'Nico', 'Lior', 'Frankie', 'Ash', 'Billie', 'Eden',
+  ];
 
   const founderName = seed => FOUNDERS[seed % FOUNDERS.length];
 
-  /** The place in FIRST_NAMES of a child's name. Brothers and sisters get different ones. */
-  function firstNameFor({ seed, generation, child, isSon }) {
+  /** The place in FIRST_NAMES of a child's name. Siblings get different ones. */
+  function firstNameFor({ seed, generation, child }) {
     const GENERATION_STEP = 5; // so that a child isn't named like the parent
-    const place = (seed + generation * GENERATION_STEP + child) % DAUGHTERS.length;
-    return isSon ? DAUGHTERS.length + place : place;
+    return (seed + generation * GENERATION_STEP + child) % FIRST_NAMES.length;
   }
 
   /** The full name of the person playing. `firstName` is null for the one who started the family. */
