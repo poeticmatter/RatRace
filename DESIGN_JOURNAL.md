@@ -95,3 +95,7 @@ Slapjam #4, theme "10 Seconds". Decisions made before 2026-12-29 are in `BRIEF.m
 - **An itch.io upload with only the files the game loads.** AURORE. `python itch/build.py` makes it again: CLAUDE.
 - **A cover image for itch.io, from the game's own paintings: the mouth with the title inside, the clock, a husband, a child, a coin and a dripping eye.** AURORE asked for it. The composition: CLAUDE, waiting for Aurore. `python itch/cover.py` makes it again.
 - **A sign the first time a pick brings more time than the clock can hold, saying that 10 seconds is the most.** AURORE. The wording, and that it comes up at once and lights the clock: CLAUDE, waiting for Aurore.
+
+## 2027-01-01
+
+- **The jam version keeps its own leaderboard, and the version in development gets a new one.** AURORE. This way the rules can change without touching the jam's scores. The jam version stays on itch.io, and GitHub Pages has the dev version: AURORE. A second table and server in the same Supabase project: CLAUDE.

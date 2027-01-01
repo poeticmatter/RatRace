@@ -91,7 +91,7 @@ async function hashNetwork(request: Request): Promise<string> {
 async function issueTickets(request: Request, count: number) {
   const networkHash = await hashNetwork(request);
   const anHourAgo = new Date(Date.now() - 60 * 60 * 1000).toISOString();
-  const recent = await database.from("ratrace_runs").select("id", { count: "exact", head: true })
+  const recent = await database.from("ratrace_dev_runs").select("id", { count: "exact", head: true })
     .eq("network_hash", networkHash).gte("issued_at", anHourAgo);
   if (recent.error) throw new Error(`Counting tickets failed: ${recent.error.message}`);
   if ((recent.count ?? 0) >= TICKETS_PER_HOUR_PER_NETWORK) throw new Refusal("too-many-runs", 429);
@@ -102,7 +102,7 @@ async function issueTickets(request: Request, count: number) {
     rules_fingerprint: FINGERPRINT,
     network_hash: networkHash,
   }));
-  return requireRow(await database.from("ratrace_runs").insert(rows).select("id, seed"));
+  return requireRow(await database.from("ratrace_dev_runs").insert(rows).select("id, seed"));
 }
 
 async function handleTickets(request: Request, body: Record<string, unknown>) {
@@ -114,7 +114,7 @@ async function handleTickets(request: Request, body: Record<string, unknown>) {
 async function handleStart(body: Record<string, unknown>) {
   const oldestAllowed = new Date(Date.now() - TICKET_LIFETIME_MS).toISOString();
   const started = requireRow(
-    await database.from("ratrace_runs").update({ started_at: new Date().toISOString() })
+    await database.from("ratrace_dev_runs").update({ started_at: new Date().toISOString() })
       .eq("id", readUuid(body.runId)).is("started_at", null).gte("issued_at", oldestAllowed)
       .select("id"),
   );
@@ -145,7 +145,7 @@ async function handleFinish(body: Record<string, unknown>) {
   const initials = body.initials == null ? null : readInitials(body.initials);
 
   const ticket = requireRow(
-    await database.from("ratrace_runs").select("seed, started_at, finished_at, rules_fingerprint")
+    await database.from("ratrace_dev_runs").select("seed, started_at, finished_at, rules_fingerprint")
       .eq("id", runId).maybeSingle(),
   );
   if (!ticket?.started_at || ticket.finished_at) throw new Refusal("not-counted");
@@ -156,7 +156,7 @@ async function handleFinish(body: Record<string, unknown>) {
 
   const score = rules.estate(run);
   const saved = requireRow(
-    await database.from("ratrace_runs").update({
+    await database.from("ratrace_dev_runs").update({
       finished_at: new Date().toISOString(),
       picks,
       score,
@@ -175,14 +175,14 @@ async function handleFinish(body: Record<string, unknown>) {
 
 async function placeOf(score: number, playerId: string): Promise<number> {
   return requireRow(
-    await database.rpc("ratrace_place_of", { p_fingerprint: FINGERPRINT, p_score: score, p_player_id: playerId }),
+    await database.rpc("ratrace_dev_place_of", { p_fingerprint: FINGERPRINT, p_score: score, p_player_id: playerId }),
   );
 }
 
 /** Puts initials on all of a player's unsigned runs. Only that player's browser knows the player id. */
 async function handleSign(body: Record<string, unknown>) {
   const signed = requireRow(
-    await database.from("ratrace_runs").update({ initials: readInitials(body.initials) })
+    await database.from("ratrace_dev_runs").update({ initials: readInitials(body.initials) })
       .eq("player_id", readUuid(body.playerId))
       .not("finished_at", "is", null).is("initials", null).select("id"),
   );
@@ -205,7 +205,7 @@ interface BoardRow {
 async function handleBoard(body: Record<string, unknown>) {
   if (body.fingerprint !== FINGERPRINT) throw new Refusal("different-rules", 409);
   const rows: BoardRow[] = requireRow(
-    await database.rpc("ratrace_board", { p_fingerprint: FINGERPRINT }).limit(BOARD_LENGTH),
+    await database.rpc("ratrace_dev_board", { p_fingerprint: FINGERPRINT }).limit(BOARD_LENGTH),
   );
   // Player ids stay private: anyone who knew one could sign scores as that player.
   return {

@@ -5,7 +5,7 @@
 globalThis.RatRaceLeaderboard = (() => {
   'use strict';
 
-  const ENDPOINT = 'https://zavdrnttsfcupopdidda.supabase.co/functions/v1/ratrace-leaderboard';
+  const ENDPOINT = 'https://zavdrnttsfcupopdidda.supabase.co/functions/v1/ratrace-dev-leaderboard';
   const REQUEST_TIMEOUT_MS = 8_000;
   const TICKET_USABLE_MS = 5 * 60 * 60 * 1000; // the server accepts them for six hours
   const TICKETS_IN_HAND = 2; // one to play now, one so that Again never has to wait
