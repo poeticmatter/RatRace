@@ -1,6 +1,7 @@
 // The leaderboard server. Browsers never send a score: they send when each button was pressed,
 // and the run is replayed here with the game's own rules. See LEADERBOARD.md.
 import { createClient } from "npm:@supabase/supabase-js@2";
+import "../../../js/heirs.js";
 import "../../../js/rules.js";
 
 interface RunState {
@@ -9,8 +10,13 @@ interface RunState {
   family: { spouse: number; kid: number; dog: number; cat: number };
 }
 type PickLog = [atMs: number, side: number][];
+/** One generation. `child` is which child of the last one this is, and null for the first. */
+interface Life {
+  child: number | null;
+  picks: PickLog;
+}
 interface Rules {
-  replay(seed: number, log: PickLog): RunState | null;
+  replay(seed: number, lives: Life[]): RunState[] | null;
   estate(run: RunState): number;
   rulesFingerprint(): string;
 }
@@ -20,12 +26,16 @@ const rules = (globalThis as unknown as { RatRaceRules: Rules }).RatRaceRules;
 const FINGERPRINT = rules.rulesFingerprint();
 
 const MAX_BODY_BYTES = 64_000;
-const MAX_PICKS = 3_000;
+const MAX_PICKS = 3_000; // in the whole run
+const MAX_LIVES = 100;
+const MAX_CHILDREN = 1_000;
+const FIRST_NAME_COUNT = 24; // in js/names.js
+const LAST_BOARD = 4; // one board per generation, and this one also has all the later ones
 const MAX_TICKETS_PER_REQUEST = 2;
 const TICKETS_PER_HOUR_PER_NETWORK = 600;
 const TICKET_LIFETIME_MS = 6 * 60 * 60 * 1000;
 const BOARD_LENGTH = 50;
-// How far the run's own length may differ from the time that passed on the server's clock.
+// How far the length of a life may differ from the time that passed on the server's clock.
 const MAX_SHORTER_MS = 4_000;
 const MAX_LONGER_MS = 120_000; // the clock stands still while a new player reads the signs
 
@@ -66,14 +76,30 @@ function readInitials(value: unknown): string {
   return value;
 }
 
+function readWhole(value: unknown, { from, to }: { from: number; to: number }): number {
+  if (!Number.isSafeInteger(value) || (value as number) < from || (value as number) > to) throw new Refusal("bad-request");
+  return value as number;
+}
+
 function readPicks(value: unknown): PickLog {
-  if (!Array.isArray(value) || value.length === 0 || value.length > MAX_PICKS) throw new Refusal("bad-request");
+  if (!Array.isArray(value)) throw new Refusal("bad-request");
   for (const entry of value) {
     const isPick = Array.isArray(entry) && entry.length === 2 &&
       Number.isSafeInteger(entry[0]) && entry[0] >= 0 && (entry[1] === 0 || entry[1] === 1);
     if (!isPick) throw new Refusal("bad-request");
   }
   return value as PickLog;
+}
+
+function readLives(value: unknown): Life[] {
+  if (!Array.isArray(value) || value.length === 0 || value.length > MAX_LIVES) throw new Refusal("bad-request");
+  const lives = value.map((life, index) => ({
+    child: index === 0 ? null : readWhole(life?.child, { from: 0, to: MAX_CHILDREN }),
+    picks: readPicks(life?.picks),
+  }));
+  const pickCount = lives.reduce((total, { picks }) => total + picks.length, 0);
+  if (lives[0].picks.length === 0 || pickCount > MAX_PICKS) throw new Refusal("bad-request");
+  return lives;
 }
 
 /** A one-way code for the caller's network, so attempts can be limited without storing addresses. */
@@ -111,14 +137,31 @@ async function handleTickets(request: Request, body: Record<string, unknown>) {
   return { tickets: await issueTickets(request, count) };
 }
 
+/** The clock of a life starts. Only the first time counts, because a life can't be added twice. */
 async function handleStart(body: Record<string, unknown>) {
+  const runId = readUuid(body.runId);
+  const life = readWhole(body.life, { from: 0, to: MAX_LIVES - 1 });
   const oldestAllowed = new Date(Date.now() - TICKET_LIFETIME_MS).toISOString();
-  const started = requireRow(
-    await database.from("ratrace_dev_runs").update({ started_at: new Date().toISOString() })
-      .eq("id", readUuid(body.runId)).is("started_at", null).gte("issued_at", oldestAllowed)
-      .select("id"),
+  const open = requireRow(
+    await database.from("ratrace_dev_runs").select("id")
+      .eq("id", runId).is("finished_at", null).gte("issued_at", oldestAllowed).maybeSingle(),
   );
-  if (!started.length) throw new Refusal("not-counted");
+  if (!open) throw new Refusal("not-counted");
+  const added = await database.from("ratrace_dev_lives").insert({ run_id: runId, life });
+  const ALREADY_EXISTS = "23505";
+  if (added.error?.code === ALREADY_EXISTS) throw new Refusal("not-counted");
+  requireRow(added);
+  return {};
+}
+
+/** The clock of a life stops, because it ended. */
+async function handleEnd(body: Record<string, unknown>) {
+  const ended = requireRow(
+    await database.from("ratrace_dev_lives").update({ ended_at: new Date().toISOString() })
+      .eq("run_id", readUuid(body.runId)).eq("life", readWhole(body.life, { from: 0, to: MAX_LIVES - 1 }))
+      .is("ended_at", null).select("life"),
+  );
+  if (!ended.length) throw new Refusal("not-counted");
   return {};
 }
 
@@ -133,49 +176,73 @@ function looksInhuman(picks: PickLog): boolean {
   return average < FASTEST_HUMAN_MS || spread < STEADIEST_HUMAN_MS;
 }
 
-function didClocksAgree(startedAt: string, lifeMs: number): boolean {
-  const passedMs = Date.now() - Date.parse(startedAt);
-  return passedMs >= lifeMs - MAX_SHORTER_MS && passedMs <= lifeMs + MAX_LONGER_MS;
+interface LifeTimes {
+  started_at: string;
+  ended_at: string | null;
+}
+
+/** Whether every life took about as long as its own clock says. Time between lives is free: that is for reading the will. */
+function didClocksAgree(times: LifeTimes[], runs: RunState[]): boolean {
+  if (times.length !== runs.length) return false;
+  return times.every(({ started_at, ended_at }, index) => {
+    if (!ended_at) return false;
+    const passedMs = Date.parse(ended_at) - Date.parse(started_at);
+    const isAfterLast = index === 0 || Date.parse(started_at) >= Date.parse(times[index - 1].ended_at!);
+    return isAfterLast && passedMs >= runs[index].lifeMs - MAX_SHORTER_MS && passedMs <= runs[index].lifeMs + MAX_LONGER_MS;
+  });
 }
 
 async function handleFinish(body: Record<string, unknown>) {
   const runId = readUuid(body.runId);
   const playerId = readUuid(body.playerId);
-  const picks = readPicks(body.picks);
+  const lives = readLives(body.lives);
+  const firstName = lives.length === 1 ? null : readWhole(body.firstName, { from: 0, to: FIRST_NAME_COUNT - 1 });
   const initials = body.initials == null ? null : readInitials(body.initials);
 
   const ticket = requireRow(
-    await database.from("ratrace_dev_runs").select("seed, started_at, finished_at, rules_fingerprint")
-      .eq("id", runId).maybeSingle(),
+    await database.from("ratrace_dev_runs").select("seed, finished_at, rules_fingerprint").eq("id", runId).maybeSingle(),
   );
-  if (!ticket?.started_at || ticket.finished_at) throw new Refusal("not-counted");
+  if (!ticket || ticket.finished_at) throw new Refusal("not-counted");
   if (ticket.rules_fingerprint !== FINGERPRINT) throw new Refusal("different-rules", 409);
 
-  const run = rules.replay(ticket.seed, picks);
-  if (!run || !didClocksAgree(ticket.started_at, run.lifeMs)) throw new Refusal("not-counted");
+  const times: LifeTimes[] = requireRow(
+    await database.from("ratrace_dev_lives").select("started_at, ended_at").eq("run_id", runId).order("life"),
+  );
+  const runs = rules.replay(ticket.seed, lives);
+  if (!runs || !didClocksAgree(times, runs)) throw new Refusal("not-counted");
 
-  const score = rules.estate(run);
+  const last = runs[runs.length - 1];
+  const score = rules.estate(last); // only the last estate counts
   const saved = requireRow(
     await database.from("ratrace_dev_runs").update({
+      started_at: times[0].started_at,
       finished_at: new Date().toISOString(),
-      picks,
+      picks: lives,
       score,
-      life_ms: run.lifeMs,
-      wives: run.family.spouse, // a spouse of any gender; the column is older than that rule
-      kids: run.family.kid,
-      dogs: run.family.dog,
+      generation: runs.length,
+      first_name: firstName,
+      life_ms: last.lifeMs,
+      wives: last.family.spouse, // a spouse of any gender; the column is older than that rule
+      kids: last.family.kid,
+      dogs: last.family.dog,
       player_id: playerId,
       initials,
-      is_suspicious: looksInhuman(picks),
+      is_suspicious: lives.some(({ picks }) => looksInhuman(picks)),
     }).eq("id", runId).is("finished_at", null).select("id"), // a second copy finds nothing to update
   );
   if (!saved.length) throw new Refusal("not-counted");
-  return { score, place: await placeOf(score, playerId) };
+  return { score, place: await placeOf({ score, playerId, board: Math.min(runs.length, LAST_BOARD) }) };
 }
 
-async function placeOf(score: number, playerId: string): Promise<number> {
+async function placeOf({ score, playerId, board }: { score: number; playerId: string; board: number }): Promise<number> {
   return requireRow(
-    await database.rpc("ratrace_dev_place_of", { p_fingerprint: FINGERPRINT, p_score: score, p_player_id: playerId }),
+    await database.rpc("ratrace_dev_place_of", {
+      p_fingerprint: FINGERPRINT,
+      p_board: board,
+      p_last_board: LAST_BOARD,
+      p_score: score,
+      p_player_id: playerId,
+    }),
   );
 }
 
@@ -200,18 +267,23 @@ interface BoardRow {
   wives: number;
   kids: number;
   dogs: number;
+  generation: number;
+  first_name: number | null;
 }
 
 async function handleBoard(body: Record<string, unknown>) {
   if (body.fingerprint !== FINGERPRINT) throw new Refusal("different-rules", 409);
+  const board = readWhole(body.board, { from: 1, to: LAST_BOARD });
   const rows: BoardRow[] = requireRow(
-    await database.rpc("ratrace_dev_board", { p_fingerprint: FINGERPRINT }).limit(BOARD_LENGTH),
+    await database.rpc("ratrace_dev_board", { p_fingerprint: FINGERPRINT, p_board: board, p_last_board: LAST_BOARD })
+      .limit(BOARD_LENGTH),
   );
   // Player ids stay private: anyone who knew one could sign scores as that player.
   return {
-    entries: rows.map(({ player_id, life_ms, wives, ...entry }) => ({
+    entries: rows.map(({ player_id, life_ms, wives, first_name, ...entry }) => ({
       ...entry,
       spouses: wives,
+      firstName: first_name,
       lifeMs: life_ms,
       isYou: player_id === body.playerId,
     })),
@@ -236,6 +308,7 @@ async function route(request: Request): Promise<unknown> {
   switch (body?.action) {
     case "tickets": return await handleTickets(request, body);
     case "start": return await handleStart(body);
+    case "end": return await handleEnd(body);
     case "finish": return await handleFinish(body);
     case "sign": return await handleSign(body);
     case "board": return await handleBoard(body);

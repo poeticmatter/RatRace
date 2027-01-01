@@ -8,6 +8,7 @@ globalThis.RatRaceLeaderboard = (() => {
   const ENDPOINT = 'https://zavdrnttsfcupopdidda.supabase.co/functions/v1/ratrace-dev-leaderboard';
   const REQUEST_TIMEOUT_MS = 8_000;
   const TICKET_USABLE_MS = 5 * 60 * 60 * 1000; // the server accepts them for six hours
+  const LAST_BOARD = 4; // one board per generation, and this one also has all the later ones
   const TICKETS_IN_HAND = 2; // one to play now, one so that Again never has to wait
 
   /** `code` is the server's reason, or 'offline' when it could not be reached. */
@@ -68,16 +69,19 @@ globalThis.RatRaceLeaderboard = (() => {
       return ticket;
     }
 
-    /** Tells the server that the clock has started. A failure is reported by finishRun. */
-    function startRun(ticket) {
-      ticket.started = send({ action: 'start', runId: ticket.id });
-      ticket.started.catch(() => {});
+    /** Messages about a run go out one after the other. A failure is reported by finishRun. */
+    function report(ticket, message) {
+      ticket.reported = Promise.resolve(ticket.reported).then(() => send({ ...message, runId: ticket.id }));
+      ticket.reported.catch(() => {});
     }
+    /** Tells the server that the clock of a life has started or stopped. `life` counts from 0. */
+    const startLife = (ticket, life) => report(ticket, { action: 'start', life });
+    const endLife = (ticket, life) => report(ticket, { action: 'end', life });
 
-    /** Sends a finished run. Resolves to the server's own { score, place }. */
-    async function finishRun(ticket, picks) {
-      await ticket.started;
-      return send({ action: 'finish', runId: ticket.id, playerId, picks, initials });
+    /** Sends a finished run: { lives: [{ child, picks }], firstName }. Resolves to the server's own { score, place }. */
+    async function finishRun(ticket, { lives, firstName }) {
+      await ticket.reported;
+      return send({ action: 'finish', runId: ticket.id, playerId, lives, firstName, initials });
     }
 
     /** Puts initials on this player's unsigned runs, and on every later one. */
@@ -87,10 +91,12 @@ globalThis.RatRaceLeaderboard = (() => {
       store.set('rr-initials', initials);
     }
 
-    const loadBoard = async () => (await send({ action: 'board', fingerprint, playerId })).entries;
+    const loadBoard = async board => (await send({ action: 'board', fingerprint, playerId, board })).entries;
 
-    return { fetchTickets, takeTicket, startRun, finishRun, sign, loadBoard, hasSigned: () => Boolean(initials) };
+    return { fetchTickets, takeTicket, startLife, endLife, finishRun, sign, loadBoard, hasSigned: () => Boolean(initials) };
   }
 
-  return { create };
+  const boardOf = generation => Math.min(generation, LAST_BOARD);
+
+  return { create, boardOf, LAST_BOARD };
 })();

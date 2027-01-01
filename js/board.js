@@ -13,24 +13,34 @@ globalThis.RatRaceBoard = (() => {
   };
   const problemText = error => PROBLEM_TEXT[error.code] ?? 'The leaderboard has a problem. Try again later.';
 
+  const { boardOf, LAST_BOARD } = globalThis.RatRaceLeaderboard;
+  const ORDINAL_ENDINGS = { one: 'st', two: 'nd', few: 'rd', other: 'th' };
+  const ordinalRules = new Intl.PluralRules('en', { type: 'ordinal' });
+  const ordinal = number => number + ORDINAL_ENDINGS[ordinalRules.select(number)];
+  const boardName = board => ordinal(board) + (board === LAST_BOARD ? '+' : '');
+  const placeText = ({ place, lives }) => `#${place} of the ${boardName(boardOf(lives.length))} generation`;
+
   function create({ leaderboard, describeEntry, money }) {
     let shownRun = null; // the run on the death screen; answers about older runs are ignored
+    let openBoard = 1;   // the generation that the window shows
 
     function showPlace(text, { canSign = false } = {}) {
       $('place').textContent = text;
       $('sign').hidden = !canSign;
     }
 
+    /** `finished` is { ticket, lives, firstName }. */
     async function rank(finished) {
       shownRun = finished;
+      openBoard = boardOf(finished.lives.length);
       const showIfCurrent = (...message) => { if (shownRun === finished) showPlace(...message); };
-      if (!finished.ticket || !finished.picks.length) return showIfCurrent('This run is not ranked.');
+      if (!finished.ticket || !finished.lives[0].picks.length) return showIfCurrent('This run is not ranked.');
       showIfCurrent('Finding your place…');
       try {
-        const { place } = await leaderboard.finishRun(finished.ticket, finished.picks);
+        const { place } = await leaderboard.finishRun(finished.ticket, finished);
         finished.place = place;
-        if (leaderboard.hasSigned()) showIfCurrent(`#${place} on the leaderboard`);
-        else showIfCurrent(`This run is #${place}. Sign it:`, { canSign: true });
+        if (leaderboard.hasSigned()) showIfCurrent(placeText(finished));
+        else showIfCurrent(`${placeText(finished)}. Sign it:`, { canSign: true });
       } catch (error) {
         showIfCurrent(problemText(error));
       }
@@ -48,7 +58,7 @@ globalThis.RatRaceBoard = (() => {
       button.disabled = true;
       try {
         await leaderboard.sign($('initials').value.trim().toUpperCase());
-        if (shownRun === signing) showPlace(`#${signing.place} on the leaderboard`);
+        if (shownRun === signing) showPlace(placeText(signing));
       } catch (error) {
         if (shownRun === signing) showPlace(problemText(error), { canSign: true });
       } finally {
@@ -65,17 +75,31 @@ globalThis.RatRaceBoard = (() => {
       return item;
     }
 
-    async function open() {
-      $('entries').replaceChildren();
-      $('boardnote').textContent = 'Loading…';
-      $('board').showModal();
+    const tabs = Array.from({ length: LAST_BOARD }, (_, index) =>
+      Object.assign(document.createElement('button'), { textContent: boardName(index + 1), onclick: () => showBoard(index + 1) }));
+    $('generations').append(...tabs);
+
+    /** Loads the board of one generation into the window. */
+    async function showBoard(board) {
+      openBoard = board;
+      tabs.forEach((tab, index) => tab.setAttribute('aria-pressed', String(index + 1 === board)));
+      const showIfCurrent = (note, rows = []) => {
+        if (openBoard !== board) return; // another tab was opened meanwhile
+        $('boardnote').textContent = note;
+        $('entries').replaceChildren(...rows);
+      };
+      showIfCurrent('Loading…');
       try {
-        const entries = await leaderboard.loadBoard();
-        $('entries').replaceChildren(...entries.map(row));
-        $('boardnote').textContent = entries.length ? '' : 'Nobody has died yet.';
+        const entries = await leaderboard.loadBoard(board);
+        showIfCurrent(entries.length ? '' : 'No run has ended here yet.', entries.map(row));
       } catch (error) {
-        $('boardnote').textContent = problemText(error);
+        showIfCurrent(problemText(error));
       }
+    }
+
+    function open() {
+      $('board').showModal();
+      showBoard(openBoard);
     }
 
     $('closeboard').onclick = () => $('board').close();
@@ -83,5 +107,5 @@ globalThis.RatRaceBoard = (() => {
     return { rank, clear, open, isOpen: () => $('board').open };
   }
 
-  return { create };
+  return { create, ordinal };
 })();
