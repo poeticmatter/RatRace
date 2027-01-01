@@ -193,7 +193,7 @@
   function showPictures() {
     const { spouses, kids, dogs, cats, her, worlds, sky, death, icons, mouth, ui, investments } = pictures;
     $('portraits').innerHTML = [
-      group('Spouses', spouses.map(({ file, word }) => figure(file, `${baseName(file)} (${word})`))),
+      group('Spouses', spouses.map(({ file }) => figure(file, baseName(file)))),
       group('Children, then grown up well, then badly', kids.map(({ child, good, bad }) =>
         `<div class="trio">${figure(child)}${figure(good)}${figure(bad)}</div>`), 'trios'),
       group('Dogs', dogs.map(file => figure(file))),

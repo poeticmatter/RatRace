@@ -199,7 +199,7 @@ function lockForLastTap(...ids) {
 }
 
 function die() {
-  const { seed, ticket, lives, firstName, cast, life } = session;
+  const { seed, ticket, lives, firstName, life } = session;
   session.isRunning = false;
   const canGoOn = Rules.readWill(run).length > 0;
   drawStanding();
@@ -208,7 +208,7 @@ function die() {
   if (ticket) leaderboard.endLife(ticket, lives.length - 1);
   View.showDeath({
     name: `${Names.fullName(seed, firstName)}, ${Rules.ageAtDeath(run.lifeMs)}`,
-    obituary: Obituary.obituaryFor(run.family, cast.present.spouse?.word, Rules.estate(run)),
+    obituary: Obituary.obituaryFor(run.family, Rules.estate(run)),
     life: Obituary.lifeLine(life.summary(run), seed + run.generation * LINE_STEP),
     summary: `${bestText(boardOf(run.generation))} ${picksText()}`,
     canGoOn,

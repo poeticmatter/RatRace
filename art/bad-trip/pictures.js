@@ -5,18 +5,18 @@
  */
 window.BadTripPictures = {
   spouses: [
-    { id: 'spouse-01', word: 'wife',    file: 'img/spouses/spouse-01.webp', note: 'Cloud hair & crescent moon' },
-    { id: 'spouse-02', word: 'husband', file: 'img/spouses/spouse-02.webp', note: 'Luna moth bow tie, starry doorway in chest' },
-    { id: 'spouse-03', word: 'spouse',  file: 'img/spouses/spouse-03.webp', note: 'Hearing aid, freckles, cloud collar' },
-    { id: 'spouse-04', word: 'wife',    file: 'img/spouses/spouse-04.webp', note: 'Starry headscarf, forehead door' },
-    { id: 'spouse-05', word: 'wife',    file: 'img/spouses/spouse-05.webp', note: 'Silver locs, fish in glasses' },
-    { id: 'spouse-06', word: 'husband', file: 'img/spouses/spouse-06.webp', note: 'Beard, wheelchair, shoulder bird' },
-    { id: 'spouse-07', word: 'husband', file: 'img/spouses/spouse-07.webp', note: 'Glasses, golden key crown' },
-    { id: 'spouse-08', word: 'spouse',  file: 'img/spouses/spouse-08.webp', note: 'Red curls, freckles, moon earrings' },
-    { id: 'spouse-09', word: 'spouse',  file: 'img/spouses/spouse-09.webp', note: 'Braids, miniature shoulder sailboat' },
-    { id: 'spouse-10', word: 'wife',    file: 'img/spouses/spouse-10.webp', note: 'White bun, sky-and-cloud gold locket' },
-    { id: 'spouse-11', word: 'husband', file: 'img/spouses/spouse-11.webp', note: 'Burgundy turban, glowing fireflies' },
-    { id: 'spouse-12', word: 'spouse',  file: 'img/spouses/spouse-12.webp', note: 'Vitiligo, brass clock hand behind ear' }
+    { id: 'spouse-01', file: 'img/spouses/spouse-01.webp', note: 'Cloud hair & crescent moon' },
+    { id: 'spouse-02', file: 'img/spouses/spouse-02.webp', note: 'Luna moth bow tie, starry doorway in chest' },
+    { id: 'spouse-03', file: 'img/spouses/spouse-03.webp', note: 'Hearing aid, freckles, cloud collar' },
+    { id: 'spouse-04', file: 'img/spouses/spouse-04.webp', note: 'Starry headscarf, forehead door' },
+    { id: 'spouse-05', file: 'img/spouses/spouse-05.webp', note: 'Silver locs, fish in glasses' },
+    { id: 'spouse-06', file: 'img/spouses/spouse-06.webp', note: 'Beard, wheelchair, shoulder bird' },
+    { id: 'spouse-07', file: 'img/spouses/spouse-07.webp', note: 'Glasses, golden key crown' },
+    { id: 'spouse-08', file: 'img/spouses/spouse-08.webp', note: 'Red curls, freckles, moon earrings' },
+    { id: 'spouse-09', file: 'img/spouses/spouse-09.webp', note: 'Braids, miniature shoulder sailboat' },
+    { id: 'spouse-10', file: 'img/spouses/spouse-10.webp', note: 'White bun, sky-and-cloud gold locket' },
+    { id: 'spouse-11', file: 'img/spouses/spouse-11.webp', note: 'Burgundy turban, glowing fireflies' },
+    { id: 'spouse-12', file: 'img/spouses/spouse-12.webp', note: 'Vitiligo, brass clock hand behind ear' }
   ],
   kids: [
     { id: 'kid-01', child: 'img/kids/kid-01-child.webp', good: 'img/kids/kid-01-good.webp', bad: 'img/kids/kid-01-bad.webp' },

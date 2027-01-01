@@ -4,7 +4,7 @@ import test from 'node:test';
 import '../js/cast.js';
 
 const PICTURES = {
-  spouses: [{ id: 's1', word: 'wife' }, { id: 's2', word: 'husband' }, { id: 's3', word: 'spouse' }],
+  spouses: [{ id: 's1' }, { id: 's2' }, { id: 's3' }],
   kids: [{ id: 'k1' }, { id: 'k2' }],
   dogs: ['dog.webp'],
   cats: ['cat.webp'],

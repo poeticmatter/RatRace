@@ -5,9 +5,9 @@ globalThis.RatRaceObituary = (() => {
   const FOUNDER_COUNT = globalThis.RatRaceNames.FOUNDERS.length;
   const COUNT = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
 
-  function listSurvivors(family, spouseWord) {
+  function listSurvivors(family) {
     const survivors = [];
-    if (family.spouse) survivors.push('their ' + spouseWord);
+    if (family.spouse) survivors.push('their spouse');
     if (family.kid) survivors.push(family.kid === 1 ? 'one kid' : (COUNT[family.kid] ?? family.kid) + ' kids');
     if (family.dog) survivors.push('a dog');
     if (family.cat) survivors.push('a cat');
@@ -19,8 +19,8 @@ globalThis.RatRaceObituary = (() => {
   }
 
   /** Who is left, and with what. */
-  function obituaryFor(family, spouseWord, estate) {
-    const survivors = listSurvivors(family, spouseWord);
+  function obituaryFor(family, estate) {
+    const survivors = listSurvivors(family);
     const sum = '$' + Math.abs(estate).toLocaleString('en-US');
     if (!survivors.length) {
       return estate > 0 ? `Survived by no one. Their estate of ${sum} went unclaimed.` : 'Survived by no one.';
